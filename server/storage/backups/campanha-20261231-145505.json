@@ -1,0 +1,1914 @@
+{
+  "versaoCampanha": 1,
+  "campanhaId": "camp-my9q2atc-pr3hd",
+  "nomeCampanha": "Sobreviventes da Virgínia",
+  "diaAtual": 1,
+  "horaMinutos": 480,
+  "timerProporcional": {
+    "ativo": false,
+    "pausado": false,
+    "tituloEvento": "",
+    "duracaoRealSegundos": 600,
+    "restanteRealSegundos": 600,
+    "diaInicial": 1,
+    "minutoInicial": 480,
+    "diaAlvo": 1,
+    "minutoAlvo": 720,
+    "tempoDecorridoBaseSeg": 0,
+    "retomadoEmMs": 0,
+    "tocarAlertaSonoro": true,
+    "concluidoEm": 0
+  },
+  "cenariosSetores": {
+    "virginia:F6": [
+      {
+        "id": "cen-mybtp00q-whdzx",
+        "titulo": "WhatsApp Image 2026-12-31 at 12.32.21",
+        "url": "/uploads/cenarios/virginia-f6-whatsapp-image-2026-12-31-at-12-32-2-mybtp00o.webp",
+        "visibilidade": "mestre",
+        "clima": "limpo",
+        "criadoEm": 1798737212762,
+        "pinos": []
+      }
+    ]
+  },
+  "spotlight": {
+    "ativo": false,
+    "id": "",
+    "tipo": "cenario",
+    "titulo": "",
+    "subtitulo": "",
+    "imagemUrl": "",
+    "clima": "limpo",
+    "pinos": [],
+    "destinatarios": "todos",
+    "atualizadoEm": 1798737219415
+  },
+  "ambienciaSonora": {
+    "loopAtivo": "nenhum",
+    "loopAtivoUrl": "",
+    "loopAtivoNome": "",
+    "tocando": false,
+    "ultimoEfeito": null,
+    "faixasCustom": []
+  },
+  "solicitacoesTeste": [],
+  "sinalizadoresMesa": {},
+  "rolagensAtivas": [],
+  "muralGrupo": {
+    "planosExpedicao": "",
+    "prioridadesColeta": "",
+    "notasFaccoes": "",
+    "atualizadoPor": "",
+    "atualizadoEm": 0
+  },
+  "anotacoesPnjs": {},
+  "nivelAmeacaGlobal": 6,
+  "edicaoColetiva": false,
+  "trancarSelecaoPnjs": true,
+  "iconesPersonalizados": {},
+  "atualizadoEm": "2026-12-31T17:48:10.634Z",
+  "governanca": {
+    "liberacaoLivre": false,
+    "exigirAprovacao": {
+      "atributosPericias": true,
+      "talentos": true,
+      "experiencia": true,
+      "curaLesoes": true,
+      "retiradaEstoqueRefugio": true,
+      "trocasJogadores": false
+    }
+  },
+  "filaAprovacoes": [],
+  "historicoSessao": [
+    {
+      "id": "log-mya622ba-gz5dy",
+      "timestamp": 1798637045302,
+      "hora": "10:24",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 2 — Baixa.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya6245m-85l14",
+      "timestamp": 1798637047690,
+      "hora": "10:24",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 6 — Horda / Enxame.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya626t1-alkxt",
+      "timestamp": 1798637051125,
+      "hora": "10:24",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 1 — Risco Mínimo.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya63wdc-5mhbv",
+      "timestamp": 1798637130912,
+      "hora": "10:25",
+      "dia": 1,
+      "categoria": "viagem",
+      "autor": "Mestre",
+      "texto": "Grupo (2 sobrevivente(s)) movido para o Setor H8.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya63z53-2y4ws",
+      "timestamp": 1798637134503,
+      "hora": "10:25",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 6 — Horda / Enxame.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya6a9wa-vkbnd",
+      "timestamp": 1798637428378,
+      "hora": "10:30",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya6er2m-tfqsq",
+      "timestamp": 1798637637262,
+      "hora": "10:33",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Mestre",
+      "texto": "Mestre enviou \"Arma improvisada\" para Daryl.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya6fqhg-staiw",
+      "timestamp": 1798637683156,
+      "hora": "10:34",
+      "dia": 1,
+      "categoria": "pista",
+      "autor": "Mestre",
+      "texto": "Pista enviada: \"teste\" (Todos).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya6zhfv-7250r",
+      "timestamp": 1798638604555,
+      "hora": "10:50",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 6 — Horda / Enxame.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya6zkiv-1mlv4",
+      "timestamp": 1798638608551,
+      "hora": "10:50",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 5 — Crítica.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya717ak-oqj5t",
+      "timestamp": 1798638684716,
+      "hora": "10:51",
+      "dia": 1,
+      "categoria": "pista",
+      "autor": "Mestre",
+      "texto": "Pista enviada: \"teste 2\" (Todos).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-1798638846662-11",
+      "timestamp": 1798638846662,
+      "hora": "10:54",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Gui",
+      "texto": "Gui aceitou \"Arma improvisada\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya74swr-mn9v5",
+      "timestamp": 1798638852699,
+      "hora": "10:54",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 6 — Horda / Enxame.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-1798638861381-13",
+      "timestamp": 1798638861381,
+      "hora": "10:54",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Zezuom",
+      "texto": "Enviou oferta de \"Rifle de assalto\" para Daryl.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya75214-3h8kb",
+      "timestamp": 1798638864520,
+      "hora": "10:54",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Mestre",
+      "texto": "Daryl aceitou \"Rifle de assalto\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya76f3c-4pplv",
+      "timestamp": 1798638928104,
+      "hora": "10:55",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Aprovado: Troca de \"Granadas de mão\" → Daryl (Zezuom)",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya781fp-eyppq",
+      "timestamp": 1798639003717,
+      "hora": "10:56",
+      "dia": 1,
+      "categoria": "viagem",
+      "autor": "Mestre",
+      "texto": "Grupo (2 sobrevivente(s)) movido para o Setor G6.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-1798639058900-17",
+      "timestamp": 1798639058900,
+      "hora": "10:57",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Gui",
+      "texto": "Gui aceitou \"Granadas de mão\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya7oa9d-76b91",
+      "timestamp": 1798639761649,
+      "hora": "11:09",
+      "dia": 1,
+      "categoria": "viagem",
+      "autor": "Mestre",
+      "texto": "Grupo (2 sobrevivente(s)) retornou ao Refúgio (F6).",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya800o3-do0oo",
+      "timestamp": 1798640309091,
+      "hora": "11:18",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 5 — Crítica.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya800s6-58h4e",
+      "timestamp": 1798640309238,
+      "hora": "11:18",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 1 — Risco Mínimo.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya80175-n05jc",
+      "timestamp": 1798640309777,
+      "hora": "11:18",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya802px-2o989",
+      "timestamp": 1798640311749,
+      "hora": "11:18",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 1 — Risco Mínimo.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya803y7-f7qih",
+      "timestamp": 1798640313343,
+      "hora": "11:18",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya82n6w-byx8z",
+      "timestamp": 1798640431592,
+      "hora": "11:20",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 5 — Crítica.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya82r9z-j9icw",
+      "timestamp": 1798640436887,
+      "hora": "11:20",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 4 — Alta.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya82sfd-pisx1",
+      "timestamp": 1798640438377,
+      "hora": "11:20",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya8w263-5z03s",
+      "timestamp": 1798641804027,
+      "hora": "11:43",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 6 — Horda / Enxame.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya8w5re-t0i3v",
+      "timestamp": 1798641808682,
+      "hora": "11:43",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya8yrs3-iec5d",
+      "timestamp": 1798641930531,
+      "hora": "11:45",
+      "dia": 1,
+      "categoria": "vida",
+      "autor": "Mestre",
+      "texto": "Lesão Crítica aplicada a Joseph \"Zezão\" Grimes: [d66 63] Corpo esmagado (Você morre)",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya8zln9-uwf0o",
+      "timestamp": 1798641969237,
+      "hora": "11:46",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Mestre",
+      "texto": "Mestre enviou \"Lança-granadas\" para Joseph \"Zezão\" Grimes.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya8zsuy-0dxp4",
+      "timestamp": 1798641978586,
+      "hora": "11:46",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Mestre",
+      "texto": "Joseph \"Zezão\" Grimes aceitou \"Lança-granadas\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9437d-kyne7",
+      "timestamp": 1798642178617,
+      "hora": "11:49",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Retirar \"Caixa de Munição\" do estoque do Refúgio (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya943on-8b4tv",
+      "timestamp": 1798642179239,
+      "hora": "11:49",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Retirar \"Caixa de Munição\" do estoque do Refúgio (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya944kr-0vpmi",
+      "timestamp": 1798642180395,
+      "hora": "11:49",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Retirar \"Caixa de Munição\" do estoque do Refúgio (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya944sl-gzilv",
+      "timestamp": 1798642180677,
+      "hora": "11:49",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Retirar \"Caixa de Munição\" do estoque do Refúgio (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya944x6-bw6kw",
+      "timestamp": 1798642180842,
+      "hora": "11:49",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Retirar \"Caixa de Munição\" do estoque do Refúgio (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9451e-jshzr",
+      "timestamp": 1798642180994,
+      "hora": "11:49",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Retirar \"Caixa de Munição\" do estoque do Refúgio (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9455m-ntgmb",
+      "timestamp": 1798642181146,
+      "hora": "11:49",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Retirar \"Caixa de Munição\" do estoque do Refúgio (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya94ap0-1jt8x",
+      "timestamp": 1798642188324,
+      "hora": "11:49",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Aprovado: Retirar \"Caixa de Munição\" do estoque do Refúgio (Gugs)",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9b37l-a9sba",
+      "timestamp": 1798642505217,
+      "hora": "11:55",
+      "dia": 1,
+      "categoria": "pista",
+      "autor": "Mestre",
+      "texto": "Pista enviada: \"Foto de um passado esquecido\" (Joseph \"Zezão\" Grimes).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9ku01-0ujlk",
+      "timestamp": 1798642959841,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Talentos em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kuhb-ic03z",
+      "timestamp": 1798642960463,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Talentos em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9ky23-2yfbr",
+      "timestamp": 1798642965099,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9ky5x-g9xz4",
+      "timestamp": 1798642965238,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kya8-j9w66",
+      "timestamp": 1798642965392,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kyf7-z8roe",
+      "timestamp": 1798642965571,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kyk5-h0kc6",
+      "timestamp": 1798642965749,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kyo7-4mp8n",
+      "timestamp": 1798642965895,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kyxb-a8x0n",
+      "timestamp": 1798642966223,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kz1h-bj49a",
+      "timestamp": 1798642966373,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kz5p-utozd",
+      "timestamp": 1798642966525,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kza2-j6ode",
+      "timestamp": 1798642966682,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kzeh-9uzpq",
+      "timestamp": 1798642966841,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kzis-yqewn",
+      "timestamp": 1798642966996,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kzmu-b9icp",
+      "timestamp": 1798642967142,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kzqy-usnbq",
+      "timestamp": 1798642967290,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9kzyk-kv6pc",
+      "timestamp": 1798642967564,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l028-nl5gz",
+      "timestamp": 1798642967696,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l06x-q3q45",
+      "timestamp": 1798642967865,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l0bf-y1r6c",
+      "timestamp": 1798642968027,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l0fm-brcve",
+      "timestamp": 1798642968178,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l0k3-cinvt",
+      "timestamp": 1798642968339,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l0oq-zuzhr",
+      "timestamp": 1798642968506,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l0ub-rcynx",
+      "timestamp": 1798642968707,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l0yg-1wozr",
+      "timestamp": 1798642968856,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Perícias em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l13i-hliqj",
+      "timestamp": 1798642969038,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Talentos em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l18g-x1qh9",
+      "timestamp": 1798642969216,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Talentos em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l1h9-dddvv",
+      "timestamp": 1798642969533,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Talentos em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l1m3-99fzp",
+      "timestamp": 1798642969707,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Talentos em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mya9l1vv-f8jp3",
+      "timestamp": 1798642970059,
+      "hora": "12:02",
+      "dia": 1,
+      "categoria": "aprovacao",
+      "autor": "Mestre",
+      "texto": "Recusado: Alteração de Talentos em Joseph \"Zezão\" Grimes (Gugs)",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybrb80i-vizgq",
+      "timestamp": 1798733210706,
+      "hora": "13:06",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 1 — Risco Mínimo.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybrb98d-uxgic",
+      "timestamp": 1798733212285,
+      "hora": "13:06",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 2 — Baixa.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybrblfj-pcvtw",
+      "timestamp": 1798733228095,
+      "hora": "13:07",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 3 — Moderada.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybrbn6g-y2t4z",
+      "timestamp": 1798733230360,
+      "hora": "13:07",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybsg6vn-bqigm",
+      "timestamp": 1798735122131,
+      "hora": "13:38",
+      "dia": 2,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio da campanha avançou para o Dia 2.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybsg84j-rlvvu",
+      "timestamp": 1798735123748,
+      "hora": "13:38",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio da campanha avançou para o Dia 1.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybsjiij-wpfwv",
+      "timestamp": 1798735277179,
+      "hora": "13:41",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 1 — Risco Mínimo.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybsjj7j-2pe3a",
+      "timestamp": 1798735278079,
+      "hora": "13:41",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybsjjz6-hnmlc",
+      "timestamp": 1798735279074,
+      "hora": "13:41",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 1 — Risco Mínimo.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybsjkk3-hz8o7",
+      "timestamp": 1798735279827,
+      "hora": "13:41",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybszscq-i7luj",
+      "timestamp": 1798736036426,
+      "hora": "13:53",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 1 — Risco Mínimo.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybszu0y-0kmyw",
+      "timestamp": 1798736038594,
+      "hora": "13:53",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 3 — Moderada.",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybszuok-wq1rv",
+      "timestamp": 1798736039444,
+      "hora": "13:53",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 5 — Crítica.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybszvdi-b6qm3",
+      "timestamp": 1798736040342,
+      "hora": "13:54",
+      "dia": 1,
+      "categoria": "ameaca",
+      "autor": "Mestre",
+      "texto": "Nível de Ameaça Global alterado para 6 — Horda / Enxame.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybtp24y-jubuu",
+      "timestamp": 1798737215506,
+      "hora": "14:13",
+      "dia": 1,
+      "categoria": "cena",
+      "autor": "Mestre",
+      "texto": "Projeção de cena iniciada: \"WhatsApp Image 2026-12-31 at 12.32.21\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    }
+  ],
+  "pistasHandouts": [
+    {
+      "id": "pista-mya6fqhg-3t21e",
+      "timestamp": 1798637683156,
+      "dia": 1,
+      "titulo": "teste",
+      "estilo": "bilhete",
+      "texto": "teste",
+      "imagemDataUrl": "",
+      "destinatarioTipo": "todos",
+      "destinatarioPjId": "",
+      "destinatarioPlayerId": "",
+      "destinatarioNome": "Todos"
+    },
+    {
+      "id": "pista-mya717ak-1vn80",
+      "timestamp": 1798638684716,
+      "dia": 1,
+      "titulo": "teste 2",
+      "estilo": "bilhete",
+      "texto": "teste 2",
+      "imagemDataUrl": "",
+      "destinatarioTipo": "todos",
+      "destinatarioPjId": "",
+      "destinatarioPlayerId": "",
+      "destinatarioNome": "Todos"
+    },
+    {
+      "id": "pista-mya9b37k-5u87k",
+      "timestamp": 1798642505216,
+      "dia": 1,
+      "titulo": "Foto de um passado esquecido",
+      "estilo": "foto",
+      "texto": "Foto de um ente querido",
+      "imagemDataUrl": "data:image/webp;base64,UklGRuqeAABXRUJQVlA4WAoAAAAgAAAAlAEAzwIASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg/JwAANCIAp0BKpUB0AI+eTaWSSSioiqmFRupUA8JZ2w+6ti7idtfvtLLUBtPiV42eCZ136OzA2yBODuf3/t+Pr66w/V5ap/DKWHjfxjjWZnv3hA+4850d8S/Lv0afLv6n/leIv5r9t/tfzR/xXu65s/df8vzT/o35k/lf4P2if5H/k8cfoB/veoj+bf1T/feo/+d34/Df9D/x+o17kfff/J/lPVN+5/+Hp59rf/J7gX9A/u//m/w/uF/1fGV/H/9P2Bf6F/mf/f/qPd3/1P/x/vfRz+tf7n9u/gK/of+I9Ov//+5794////4fhd/bP//hyehL9l985pXHRxREtKd341jjqefmxRpI2rX6w0RPkXwWFNHeaGtUOFc/P6d44EO1VMd45LlChXFgnKxMgCKWmUbljDNHqg/ducUaHQzQEsujRRzgpzf+48b1reNJ9CqN7GwQfozAQ6fX5zR4demI8/mpTQ0chPKP0P7MiJ5C2IhZV21G9YV3ABqeDmx9IMHOQlZbjiiUiNj2UcFQAY1iGHhg79F6Ac1d4Fyj038+GycElUnCWvJWxVzOmnItyKmudJPjjPVdn8G74XXaZWkgFA70CbpXYQSHWHk94bQBYpnPX7AGCYmOpCW473oD7QC405W5cI4ERvFr34CHDx5SR9hRRmZpY+3HpGM1CTb0ao0n4J5guRYc1TuCv5tsyLdrAu/yW+I0R+VE0ikYtBI6rokzmg5G8I6CdsPXxD4Goy8aP5lTQp33i4fYQQhg5+dLMSn2Jtt/vZfVOYaRM2vbRNECyfLLwLE4DxcNe0DdLJ4phj49qhKdPEPm8Tx+Uu29vtApC1bkJxH+dVeE563u7aPtbY2gX5V9zGLGqkLkzMK2riK88ImaWY2Ea7oqvnx1ybDb9W5hIpJcGSseKNFKpaTNMokya/edD4ZEavCs3YFTWZjwbt78kn3h8+YRXWYB+/6nE8evz5jjdV1fDvA23AeArk2r4m3+t/UAvnlm9sAQKMF8dHf7xOcQez3klsdUq0NTzPKOvqfknJnjYOG6VMbhOS5JQ9g8YmSl8MqdHkzerBpKStq+ZVDnz6ygbq9piMZI0sp5kJQ0vjshzy2FWU/2XT8degTwyNhY4zH3muBLVlphs6NtgN5KCep1w5hlEv3R7NO4nmgznV5S9AIqX4DQe8wCR3m4s0QGp65KaX9wulMBTRWb2v0DarDFWV57W2R+rrz90EYAeNb+9zzi6mDIktBI6nDtYuVYdIROE+JA6SWHQG788+hy97EgKGlyRfDG3Y8zVECsw7+tfVgs1HRQ1KB7A9jui0XRQ1rkU8wcBJ9Ch5UfWuAkLjzAkCNEFmbkWom+6Bi0t+46O1nqZ0sXRTbqbhUCqx1x6jhcpkhbFWNmcWaHBxz+/iInMsQzk6W3unYWz7Omg6bYLE+52NvY14XWvm2ZufswMPa9axQisytnsO2hcVbcUGONUiMEkrzrrY/mmdVHCkwoYkHnv+nc/3GBhiv2fQfV2sExK1dUaPm42RbFuRu6fhGWAkYffvFVMeOM4Dl3WlnEJxRidgflsQtdDevqhlWixXD39z45BZM7D5qH1wE0LSdAeygu9MSowjI7T63fWwKlC1R/6TGQT6ZhS2vOfdZpfOftjsbPZbaz9wbOMIHy9SmaQqolyf3bLrsFaj/huQtAZbe9OrudaDABkuiV1GaEf8A6vm7xIBPcusxwKW7YXMLWU8fPS3LVPXnKjA9BxGTc2dZ8ibOIlHCnt86SQH9FnRNYfd5chaM2yJhTrNw2qJp8DYJn1p1atEA+57RP002qUPNnJvpHmRVHJ2mwRbRWqo84HFzrghB/2mUavcgUb3uLh/1uz4PhTCv6g5tDSBRoL8Vn1CMM+GK/jfTFFvW+eRlozo+94tINruyp6nLyORfC2hgHiyD8buGLyjJX0wE4im7ETRLd3XczC10B8+5boc3FDJz8dPN8vNVdJNtvu1db/YBB+AVl38a8zYF6eMd1JKv1+pcjixhTj2XvtOrJ4zEhaNB5mHy0uV1gnIl4ThC1FjRenObLGXSaaKvw5grno+hic+/NI3Pft9csrNtBF6PIfKFBKll67zNaLF1v79t9LgtvurKOceLcsKRO8j9/zx+wlyXCTGaARJNBpAkeIH8gMrjRiSQHiwuPWIFIfWKPIKnyX07cor+1VGq8egYJj5q197xUq9y1/re9HC6xx2zjUnzcJBB+iQMaZHggHriYEhEXmM/fOa54c5XNuiUUC0pfic1w3SLKTPpq9DxfzrwSBmj0cRUA3dioHIxkQ2W2x4gEUbYq16MJjDs5TEScGMN/ZSiajC3bzM3ZpQHtkBjfNnLw8IhPDg1+duHE6APbOsy8vs7EtRAW2V0tspGoA6NRmPUfJLrpuCNFK+dDAq63fdU+tw/OBA4beCohHJLfOlhaG1qtZrWYYxoLtdh+zI1P2ESvD6ang9l/wZK5exSA8fiaaBA0NrN8YWF88yIsBIXxHWfjyg0tjKn0zyBxPq2GN+/Z6491poRAvZELGWdaBlnCJbBOGxfmWsPZtD58Skm79EvbeNf9jYaHjv96jb34roRo+qnzZasrIOiMk1kzhp+GXwIDwsYuEEImYwcNTH3eAGIzX7lCAnrUfGmeqD2p56XA7FVHDwqJ3LI4+CBFMCgrVyKRBaLs3zmeTIRcSkzDiGGIWZka8GxWnaGsamY2nMYg0a09yBYwGn4+4VD0ChAoiO0GKBSXeiXm/R5LgAQ727n75l8pW1aNoW+CSdZtRRRARcnfDMtU3rA/JSwrESjg8kXvquKYoZwrc/WfB3dnNirr4l469eYl39FYkg9Yey/3jVO9Rpjy4h+NcHK+oghH9ehqiUKnrQ8a8Le/BJb0GdZaZk0tUzrk0jLTGsY7z/U8rIvQNI1pcrfB8Mh9OPVFsjfGTEHd/WjkO6Gidv5/mtbebPo8k7bzX8zgTJNr7b/EgPVZMGxJ7cSKgb7ksqt6J8y6hESisLxxaNVl4UPoJfLTYME8faM1YjyjwZG8Ik92wh+tPTSZxkbnJqZ2HWGPhFuTeNTW5MGlHr/75aIDYT8GcoVE4uBhAYaXuUrexVKgnxHV/h4SpTAxUtDVtvCstEM3OeH+O6579sHNRLjR07nKNsuP7Y0bNIl+XRg1zw1GsLxOFL2pMCBJL6/twrl7Fk2m5KT5XuZAO6kDLr11FqMN4Zu3pj01b0ugXf1l7fYW7HdFHqR+O2kAKEW+Wr/uj9x7J8CioRNxlCMQLXW7lecJPspOpdIIlhJSbOQKFwTn/WNFzzl46GgZ/AO0njLfAqfjJYYBwVK7cvDl/g5BnPZjL488xvb+LUrehaFe+rh4glwAImfEg7X1NqJNfVo0TXdcKZzibwe52vTu5v8Y3JXOeF+GiC8T0wbotEpHmY/Ts1WmP4yDsJISFiqDpZI0rQZP4uK+UQOB5tiCZyVNchiWathkBtNeGuryifoEQmkrrGdJ7ZR3nmPzntWv8zsxp0n9BUDhVWIwVZaydyzMxrrlSSqOYHKgs+Rt6U7fZmmYwNbuVGVCQWgtl3M2WOtJjSyOVIGa7W+nWXb8lv5ERuqKNN9G+ahOqUS9M2YujzEwsj+T9E0G0uAlCl/v1QsDpu9al9kp2h7TrkZDJhAYRHz7W0XgnjsNysDd0YvdX2S0GMSOse4vrolGaTvDD89YhzLr1u2xv7gd3e/ewBFQSNnVq4myobQpbKkDhw8OzBwRwz8ZMRI6l7q1Q0KoNplai7X0NiXFLjTserkm8Iobuwc4ktFmjX7xW7CDWjFv0BT513IcSArrWuVvIf2PRVNCbVt41Cl39nXSZo4UwAQqR6pqNEcMmvHp09kZx7+/VDTmans7a92csMwEi/2gFKBt7rncughPbtAd4pGSxzupt0OdPsGd563xSmTk6RYNuaQZLdF46hIEpOTWD+5RacFkIvupuOLNDi4Qa1kDMGGpw8uARuwBRSeAhT3XvyQGLNUJo3TnKtaOML2CyN56UPCtvSA3Fns/lrUT3JYUrF7H/LHmsMAlPzz/nn1nnZPoDu1XobvBzb0sGfMyj7jpROMVGKM/PjapgBFRtCB/oyNnZqbdm5VjJwdD3w34L2vwJUgbDPhGRWt8X+sU7gOdvRlb4iYIgXZjyKk4cV1bfCHgMx8fzCZzZXzDZjYPDIaF0Y4ofb5P8wLmGFKpPe5TAqzWkrNAWanK+Lr/OF8LQiaVeZEX8wo0Ib7UdAhpnWeY8EjIttcwppGwf4Dn3gGoiwWtP530f2f+RWK6W5H0yCkO4PlYhZVtp2r/znru8gQfB8SuuML06HptmDR2TyohJwCNYCQ/pVmpOOpqQ/8zO6ccy5kWfHoQIZqe4TxAXUAVS8PivCwGscZ8B5lKWTpHwC1p8AiQmySHxtbNepDXq/ANyCc/BNj2eyTwJ9zc9R59RRKhlSuw905p26aEi3qdF8aK7RgK4rCpvF5m71Y+nSQXv/lNCNTD4d8nHRa3S0uL8Rz9wR4/GljoxPXXVIjSj+38mW395LZoagKnRWfr6pCcpvFtd53NYeizz1Qo6UbSzsrWHvKsykZ34BB3vmr7cE2QrHvH7zk3NNgstvhZAe4ATv5MBNkrbyFWMz5LvbxMxaMn+d5ze9uox0vl9gbZKBdLft/yCQUA5LIDSattjuuM3rjs7JV+CrX//14VcNebAU85CfXnMDndjhQUq9R0XdEGW/xBOIoluauU2zoDpk+x39ZM/tzG0LMvpYCjF5Y4L0l7GiduAhuOYU6ILiRS7HI5xPtW9LNzJ4Ag8cyLbri9Eu5fkYYO42SkYVXHlt6lvuBwnhXwT+2+7aKMPwxo+fjXjoxx5nt3r1gJYk6MwAtTsRuH9fMsCewpB02+9PaS+AJHDhk+NAlbHIhJAJDOa6MYLymZPmiZPlYjT+maJesm9xD4S2vk+y18yWKmdvkQDCtJ+NE9XpsCo3k5841hvb8VE0XB0xamFkKcEkkqSon81IJCyZEkstyVWL34xijAuar27lbOduUEOPyJsUMHLMUV81mWpCgpSWlTRLbk8jEkK7fNvO0zza/Lou+pLWXEvP7qG/pFHN5Swzd5qAN1nzXeK1KANo/er+BrBP1KlknXfxxAOH3iIa8C1QeaFtVWHuznoMiur76GU1zBe2xRkc7GVlKFd1Y24ruNFnQvtidYCejcu5j2YWyBVFv9N9k0MtDeylQnNCyxxMGPoCsauXF+Sz/71Fx9r5mIwWZYueN6FAifosvdFNsbma5DVnWWK8/gOHrPc9dHLpOsaz9fFaXkQA6Pg3X9u5G2cOIjprCru+gJeUes7kokc+WupAJgzmBzkrasi1/i6vAqVfU/vVgOLLB30tESEiroD1jefKSCjsGUFw4j4I6a26XzKRRRS2ai3pISTQctRRRTqO4BKQAVdnrFAd9UrRFXiLvxCkOji6L6/r4Gh0K47BQi0ZikmWXLZJGdcqve7loGz/iYRZD8SaPQHGhblL8fkwgoaQhDezK4hLQUYTy2Va0XLG6FZQbSyvx+mX+Anp1rSPc+ysH0TzTiANWaC1o7T5raAuzB8SbblPuJJrp1f6dpd1f2Kn3KuUZWxzdYY9bIhK3GuwiybHmwGtTZCdB24GWGSxFidKCmKd491Qe184GIDqY8WhSDkIHMldjjyRy0EEtYQEjc/xoOcrKVygIU0QgPy9RAwafHHjj0Pkua0k7Jiv9bP3YZStye31y8n0fUfr+tWN4ApvZ6BT+Efvas1XovrB/kWyGffhj4vN0Jp82LU7ZTgCLQUGKLR1OoEDCM6JB+pM56NhXBS3rX0bFsdVbEunj/EYFu/UmugkI248GsE+WA2yEAeaMYBRw3kqrWuTwuacM6rI8o+VZTK1kuFVGslnl9/tBKz71bGLqNQJDlGLasxL/7m/8M1vnmsxDjHAMyzU/A/fj37y4cp6IawVZuRiy5w52VaaK58kt++FBfQgBMITMA0hF/EHUKaGamh3ovdw2LwU+4nIAJKmwvnoNPwbpzxfFhJ6LzX2QdT++zaAGLlA6rTKvg/KQ/s3AatZ5v/b2EEz/XYBUs89EWjvWkmTpbfd5nMdISpv2Qc8/2dMGvdwhST8c8GI4J1sLDZ8lT3FUgzkUyxLGVNSr1DgYYuK9fis/BSJgthM6IriFoSN0n5G02KXUlfA83kFNIbB8EunNPKxjwqfgNXLtAQkAftik9EducEGujU7hpO3e9+b2W+UltVWKHNl8sKtcIuG/V+PHPDxV+txJF3q3Vw1E6Xv4DRg3QsqNsa5yw+OyZa7CBFYnZ7UWpUh/Lz3LfsLIxjc7jFh3hnQUKReDaj/m7B+ClMYjvMbaZ8kv/tWFqraSF7Xm9ji3NNvSq2GFwGrZwBqfmOUx5fiI80KJHeLoZmzR1GqU+4KilSt+S1phGnHtaEXNVViCwuZQbOrXeKe214txgEfl/NV991+HnRwoNagkWPlx93HShzZp3J0NzC/sQRtCCUpic0ESwjjgMmJk7YyO8DkIpz80r7+XNBOyTdr/fgAYTjedGhBphAVqtNokwSRzkaNKRPDVVpsUEtMszuPt5noiTNToMB2juf515lx03zP6o+9kpX/yVSp17oyZ3yK3JDL7UFWunykdJ67RJyHYBgEq1KbZ9Y1B8aKHlbk2ef4svBkKP6xmWYRFC+Febi4ZeflGDVgoeq+FE8CPfNDgndfDSqvhwyaqYW5yzqqLQ6fz43Rz9eP/f+J9wXObmOkltcKO0j7fbMykzx6msP8JjL4ILW/wRSDi+gJnMZuUanUNXBNTGdnuM3OKKHEjNDLYhT61wuLItWquLKxmmg7gLb2IYRnYAwoSLI21iwo96QnRQaMnLZqv0fBEehPCiPf40RkPAcLqyTMhxi1KTs9zZ6YU2UT5lEQ94VvfeGq9u828GdljUXxSvVHvQhd2hmwmAAD+lPFfyGaLjse+bZJIdWJvzgDbdQFY+O5vb4tSyB6nfoaHfeC8fLA6VnQ+5dsF1FSIBi1zDDmPr03rg/QZy60dGZPvY4ZLbNWBi6h078q5COvNc+KSkWqYedQsgkLND+ML7Xi2AysH+JObfXPQR2s7aouxjzQO7GORfJKii64z8cHsPniTJjiG1gik7OsFKtupquL4XlyM7f6+Ht0xp88aaDkG8DzNdm7r+lhGbFXF+AzLjipmk6Ni0Lyu4fE+wL7L+29tvS2HL40VdzzvquB3rSh2tZygN51PBAGcheuyCRKD3YJFs9e9/p6MXjKxOugaxFgt3VlcZ2c6pB1UXZ8Y3n9i7u6SneXXIeeY1lNR9CZ0Ri2+C7bmAVjZB7lzmfB5NYi4nDJNYMVtOH2YtpBDKtvEEV4pxpotsjk2kSbVAQhoaePWPbFqBmFxZrpxaxk9n80dofyFUKUzFsc5miAjkK8TvsRQnry6hGxYAcjR2xkvKjyeqDAjtWhmjdGuF5foc4qpiu57F1YMMobDZ8oMuEbFG8nVYk94BdFwMQhkxf6HJTugPK8KUC/6X5/IIXbI5emgy3HXwfIZYHInf5gxi3DEHwjWAx0dzYwo45ejdEn6+nMzTt3a2IrZWcGFW5nF6yBn/CZJsnOI9lfHDZByIKo/n3BkUNaQL//D2+rD6H8nX3hrhFlxz/9Os5RBsQ2jo9nK7Ge3+ga0mi0zTf95DaiS4dTUQUdyw5XvFrqY82VorIdJRE8/vFQIL4ssBEFShhkkX48szjSBeWoZq2AjsDOVMz2EAJDJdtGG7oWEnFJW3ecxHC9Ml4svi9sRJOPy+KNR6VfkQ/WNpmCquMH2l1OpgcWl6svLhU9d2sQzHFX5uwhS5dKAy3Uqpw6/EXw3li1FPJ3MLfnEsfZquIEzwaxkTzxCxxKsfawx9+a7JVvUdO46uVrGXMWmz+UmdTedOIwZ7/1knWeDv3hB/PLy9DVakzpAZxbd3WWw3aMsA6U9qyuOLXcHF0rNV6wYitrpevCmlMnbOsly0FQbzh/umQxCuH/6yvEjO+OVT3NE6wcprCS7020GFLNCCie8rH46oS164bRF52YtRxsSg+/ao3rAb20AmApmKRSwVhtpHeI4FA0alpknOjbf3nu/fg+3BMlUJToBLYjHEh6G/mcgebfhuVuWvff0PtRluG7O0ckH/smYS8JghcAXmvJirrDJbOrrAGkTE4I3O0EM96EbfJYt5HkhRX2h+UoUdWYkSbvyOtK6pjN7zmPienhqD7k7RPCkJp5RAv6bVQ66DZnBfFxxWa61fESbRoXTzOVeQPpFUahYIzI6aXDG7H6K7P+my8imQrQKWjnkgf4hZkvMkXcgernBY7NEHnE98ufvhWZvM1VwyXI6Riur6X9DJ96HwhECiV3FAFgZRKL4oQkutFwLImCRgSqrO7v8NAOlwY/8FSDgoVUcnyunQjmO28F1a+yHk5Gdr6KD8Uo8JxYNskrkGtAB2XaLmki/G+wkFGqQNOtaVSXd+MrYlW5RH0Nkz3FVThojlDlxbrM/If95wvBS1YDLSd8ZEnvxFOen5b/FdjStKYK+HoQq6kObvEuTJEFPRo15RO2O8PnBNE3XeLeBizCXBR5nmWcxUnflqylOiqmP+wrrHCeGYamnuFqHmLleK0uKeITXyxv88mspHKZ3h647qBfofTbTAO3igJSWpTh0dIePctpiMEHBQeyG8RlMe+W8wSEEe/LV6ne0IbEmSpGtS1XrCg83MWbUtsxfG7N0NvLaVyLMUDWU1NIPSqlmB5tYZlQWesiQcAKDz+1C0pQ0YB05Hc+T5EAaieuUUuCTBkAJ2+5lXRzZLqVL8jkOvQ6MPd+OoK+HGWjgAE7lIfr+9ZNlwACF5QqKIABXjWqivpvXMSEEuRh9wU+VlYH6ljllf+32EusKVT2TvBmj3h4PFiNWg/deabHSiXpM1pWGX7wN6lSabC+Y7/9vpaDePACKoyTwp7lRedBojqcRX5HUivYqIrvPoW1Qf6Pl3Sn28731JhWqFAzj4qTjuUU79nTQzctYmUGihCqK+XgnKw9423xftSseNtSTWPXKV+yd6QtmmsVyGL7a5K8bWR9xWnxIPgOhpV3+gWku5lAga9bHzchaQrP60/Ob3KeygI7vduH+PPONzIH3mDvY43QPNzn3CqpQlz9sc3tScNbeJkOKaNdeqVruYVA/lKpOa3uVrnE6HFVHhe63FBtf67zb7XwWZANhM/KteJtj4TQUBUSZkCiC9rza6gHbsr2t7RnFVfmrccgvQ3foLyVoGD/tYvtRu5Bj3CjarRV7d9eobMxrn2c7ajLhONC7PqG0YHlsibiiUamrV+Ed/jofZgTxgVT9hMFP8k6yEbJ/Rypefu+6dgx640MXZGR6ZXTyadlZ6zbWEQ42OB+L0sBdMHmwD9gken+E657zuFACI/0MjJxVGjTMgDFUgy79exBgdvJk7olPFFV9eF/ntDXoJblHV3RTBVmC29W610vAgBYenlS/MIfPqHNerGBQi8JKFiW0SPVlpRihIUeSXbdSF17fjWb9a70pM96CBCOTtBBJYgkt7+OmF+nHygJGLMCDtFQVdwrpmLaN1pVpOC7raopB4itXp5fN9B3UP20YKx9HA9PYEesqlqP2qU8cCqAF1hqpOyHBNkRR8UPJ6ZDIgXVhOIi2FHHAdwLMIjS7razZVHvNNPCCUpaIlvhVDkaeIGcXYgct8bgJ4JWzboTz0NJry4Q0NbxLeT4bf/xp2jEjIP6/Ab+VdcuH8EuBObCtJyxtrCFUaKCeGP80ABO0AAAAAHP79O+iK2n23qDiuwlx0UgEhpd08tflQQ3dAP5euBwBMW+GiH8MuUKRAc9r7c3cinl+gwdSXtdQVHz2UqFDEGGV6aliI3uwv4xbTL8pmh8f/fgpiBaxK0xyp6xgyMqvSkM7plKJ2hVx6KUogDsiH+sv3NhmUkAQJCRqWYSSLamrLHstJAwVY1wQQv4Gk2ed/Qffac4bltlpRZRBzkWw0XYNdHGD9v4rnXJ3OhI1QYvBmx5UszCSLC4xaCjkm0mFqG89QVQTb4qwXxtIRkz+9V6N3NKKfoYZXc9EP7u6nWIb1kCkrLx3IEFIjjwyDZIs7jP4lTplPr2bNc+9EB+wjfkxkAsqP38sSjQKphr7+ABouCy9r3CvD3G3e6xMOf0SvcUkQmIcNr4ZjMvTg6qhSKLAx47pDf8jhsQOyaNpPFIpD5ipgPvEWr6E6qVie8kzsX0WAmXLFjjUH2e91dwRdzn6BEjTuhmjNcfaKel6uM0xVpXaWerIyIU3XiSzcpO7nDSQYgxeczcZRTYgXwqZ7u8NCFpi8APBEQzUEYokZ3awElb9YuRLUk7nZTyK7kfjf8/URd5o8OneBsx2CHlNnsl6+PGf9INl9KLW6jkdSI5qoHisEeEgCSBV1wZNaQT3eTqtoZAVDKC+PaI2nKNTZAQN0CTccbrrRoz2u2iYr4GBcjHOVW5b7BnQDJcHa8LhOoGvSEvxyod3sIiN8ZPBRVX7Rd5rEJ1EceZTS9qBJ0cQZnj53fmyGsPNli9u8gF6CMPr41+qvQBO20Af501+1k47Vl5BQ9wQjayujgxvvU3pNkR7s00IEZcXnzJigI7fNktgLzfBkx1i5ScArqXAegru82xb72mHBQfuQ3y0oyHABbPmwqyH3EJMytQgUkwAAOJfCWPTKdqiVV0Oo+HhtC+rI5/edDUnvBaiD0Fyp7HMVpqoVN+jAh+A83HQOQstWzyeur0XVjTijgXoSqB1GviGfClO5QboD+JHeGo6galFgzIWZnbSrSiqRx5ONIOXm4LSvWv+qsM/ZAnLDsov1emW9jWWzhrm55gUILxmZP5ys9iNAeqUBtqmd7RL6RjUAcywqMIT3Hysmg/8m27kmbQTX06ocCA5VW2aGBfGg/ZaRQwrqa6Tr9tNmdSYvykgS8d0y+5Vxb2oOjZqtnixLwzZ5lmDx5Am58i1hR9A7wujpPN3MOflgcp3s4PeTYFS5XlMPo/w3n0EK3FrB9y2tIgQyKcXygv3Dh5GDmlmZZ6Knu3enKj4hOlZulpbrqpDFYW9kfQsIHpZ58f+AWKrar/mzFDRPqx93tFtsnOa4uG7Xpy2vai/MNzhte+lmpY7eHcHwJXJBm0cRFSVZ8k5s7kyqBGDCOT2DBzPtrdMKypHpa+oakGb0UDOCJIE3tdqErQinwUO2n59CnEp6rYVOwhvhCvWkVmEGkUQZ9F8G7ECa66XaqYznp6N7CJk40cHu9aJGuv3MQDdlaIx3WhnkwgxTXjLaAc5Cug2I8RDI8urtadquvvqcH9IQRyNpSzZgkME/Nv1HrsVlh082yJY/Q9ui6Hvvr9qMq2PwN4jfCQQfflK9iLvo4KH7Izg6L67sOjJ2+xnq1kuIMpkZZPMq4tRoxk9nJyXHwLORfo21Pd+HSgbDB810KMQauYAc1R+Es0MrVshAAaKTVzPMyvaCOdM/JjnpOgonziUr0Ajl2YLCAb5S2mrx1eEAuCUz/fL8T8IfaR1PVxt6j7Kj/mKZOtb0acJIRlOsHTDdYgKSUPA92IQH75rixzo2G65SXCdZX7qSQk85lp/kmOvVKobrJKVotloRsEufcjmcte/BOSR41GutxWLt+LEQJ9J32XGzOoixYRU6txHhE1rGyVM5tAcY2p03AT8fq+1cDVJYKEjZtlLNPnufRW7YHhQZECFDza51sgUmweq7H5YlxzpXLwA6H6sXN3yKlBS//Zy3CISA6Pp3cMkMkjJ7l5BROOzfqpSo7mFTAFGizerrllgwRJWpT/urAABHMLxBYTB6r6DyHIGM7G57miZYu73DkrrMOAAsdsU9gsq3lZfACCLJKuoGs/A5MJ2je/ZsL+tBZZHzcTc0YBFQiU6RB6iHEU+Qb1toRgwbVjV5ggBN477qBwm4WUsH2f04fG1hBz0Vwj6wEv+W4BVHKK6MD9Y/lYPKSApPh6NoUnkwdDmpKWAl7GJhSTP6HGH3u1Srt6rMz8Y4RU3YCEXwKikn6m0ElaAkdo3NnjRTDiZt6XlG1MAMm6GdxkOynzALh00zfa+vK03CHz/QI//cP+ixK5GZyCx68ZYfUnzfpzMnPYKyC88d3yKGJNnK1GiqOZMQvrLSZlOvY3RskKegoL82yr4f9Q6I03KredHMdwxR14K//C1vZ7wlz7wFHpa5/tIgpNrjFPwXwBJdyh9Fralp3vsDPg/EfVmPgU/JdhiifvJvYUbivU09DwMZKMzY8gKKQVlqXW1IMf/4Gw4anOT1p0bnnuVs3cbP4WDNB+dqTtJeJ0dyo0CyC4V8Vww/Wa600dLGaHoJQRJss6z8jeXhFhefMe3Tw7DMI8pIIJD7Xp6zSUMpnT9hp60v7pmtXatOH/ZxJ9HbjoCn6SPAp7P4uP3o6n4DmZpcwxxsLe673wAn0L5oCJN6M0i2zGFrH71wrPBWcd2a/DVJusses17P43MMC+GBoTyHvW5FrQF4y3P54uz7yw3jx459Q0R0p976ZKW5lSXlVWNG3tYo6n1kzjN9kdGuGTXxIwujKEDYtqb9lkxRLqsTz88ZErDZkk6KiJu4Xa45tGL/pnxMY+dpup5Nxx9prS11E6N6mqc4OCfZpImKtsZrddwMZMRn5vJPN8nxVbNa0Vonz5I6xDndJpyywzKsxoBeOAS55dUb+6B74YHjqI6UTe+CCfd0Y1SHE3VeouAtA1DzT/DD2zidYt+FD1sd8zFwiKPVcUAL+G4FOOpSttUT3XDYrVXUdikBtPbn3uPParDGaniVfR9CigawUmZRSBj/Vt5EaoRHcrqEhAsMDO7cAh1vSOGgFpoMhduuwIT8O+S7w3AZASa+6WSd51HtcFP+1krlleNic+631sKaMhCFThG3+c8X5KNIqumlacEgfUcrds9uDycWBKizCsEtsYz0Q74u3RGud/0pRHR/vlBsZX3jVpAfM6YBA3E7o9mQfZ3pvlpndxTo4zuWoHiD86nb1V3uDOMmp4gHJOuUrOIzjXbPmsGFa9PWEEHJjnrBijGuzFsi4n10+3d5J2dmRWokMWNq7g2otA8mCnNnya2/FuCh4UP7bZl2KGK24W5G2+0O8Dp0k/4GyBDXgyyxgKbcVJCNnom82EdJLPEv4puD9wxH22qTq3ApBMzB3VKuYGMJI+x/baeaDw8QRLOFR4M99f9Hqhzq9kCLBdQFPHWL2luvqXiSxXG46GJIumb4d0uLtd8aeuuwUtFenuerFPrCs3hm3GSLjST97VnrVf8MQc5mevrffRkbfWV5mmU6rfIIL4WQZOnyyA3qcjj+pjgH6+rE+HNfWI0BGP1+LU0srqfiXwRcyHgFxTKdN4HClsVozB+eUPq5i+EsN5YrDvt+l8xFUZ3nUfZ07E8WY4wl0hT/eginKneeMWmFMBe5Hpf+Y/AcG/aGlH+nrjd1wyCzDaUNqy0QRfdnsAn/4r4wky9EEwVkDFTbDPILJjugdDPcoADSLeSKq4NnvAijT5yZJ/BCsVKvKMqCHl5FVwCELlpJbcrd6IsgkfQV0q4Mh1ZJi+ZtHduIsNSTtBqvr/dKGj3mWei9zfxI4VeNRCGj9osbOfq2A0t9IZm8025zuXtXxa93hCjuqL4enKueUiU+TzWyne3GP87WPZ6nXNgtb3QY9uLD7PCEX1gPp2qFYP8/PM/9k82Z4DpmjOUKB6OgTGwR6whT6jhphapuICeuJLRlzFAeFl+rQ5SMAj2KoiD9E0nnt8/cyteUaFHdeK3D41+uwg+5c3+P2DBYmS/DivhK2m17PJG1F7ghYGhZYVDTkkKZ5SnqLe2Nruqu8wSrxWuBjeCNNmTt5RIoh/6YhNB8U5qUyZjt6Cx5SgCuoZV+3j/QeUgUVPhr9zdRQuoo8XLlJcrEaKEC2KUm3K44l5gi+7SQWPK2tREHHxh0c0N5yiV2L2P2qe6Rt7joburxGEY9Y9DJ703YZ3AXTY2yDHjkuaEgWuovZGRukgtxHLTPE/v8voUMF2uleanBx7DFoUDD9502Zz3s71o+mGlhvDLC2nWQUjA964YVgyihmkcUpfFjsQK3a4K14WHtc0T/vi4fLBLFnDHBlgdeDuDs1KbyC2tyJ6ldpnTj4jFulbrUWTqH+M0uJ4/RH+1Pz4dpDdIMoFTLGz8l7El1CkzZ/6acW07cF7kiQHilVfLOh2k1AHOceaBhYexXnp9Em+JOY5Xugo/Y06bSIOt/i+eEHrVa/HpTIeMAzRFZAWXJ6tfNwM/0Drjh8IlloG0xfSOBq+XM3RN24P4XeMOSp+kNUj4Eez2AcFo3em5JCgqqIGS4BeSlidlj5s9oFhfFqUIP1XR3MEf8SsPNXjEHg5x0tmE5s9vnHJBYMlalAjedYn40TKMNONQ2BVIXstgIZrY4DXBP+c0iIvVbFcQSZOlZQ/uNr13pF3mNKRFmU+d8xJ4+tKK3O+2f6ETT0QFc7ev453csBqOafIqGrxYVBvgj4E8JkD/vZYGXdY7N+czniTuw3Bz/aPGBH3uwgTqok85Cf75QtB56rn7XgfeORxV1/cfYnjn7akd6IkJlpyR1rvP3Wuo7rf+cU3wHzuwXEfdlC8ZSAAPN7Rvwu2cnuk6t80bTEhp3y6KmHrqr4hclA4w8pBKlRo0u7J5A7PiR/khHNyPgivUDyA6x2uWn3/7FrDWisHgqCl/DtPOg6sy2nhc9N6lickWx02eo5PTc2rXvgwQQZwSyJcY6q0Lipy/lxyLAbg0znlnvYRr3xIkum7zIiLEbKc6TmyH4GiUlVByp5Be3sH/6POmDDRYtzm8WnlnPF+U96nsKGs3vLja4yYsXQpN+mwucIL+sCwP9kSpKukkqbdB61u4mdqMph826dI0Xlplv5XMn75gKr+8XlD/h+JECsB6djVBnqfeN0B7Z64QyaZTDoQYQU1cJjvdCfS1aQPAkIEdYSU5m13wOM9BjxAPqccRPdjEUZeOroEDN5IdOPcDC7t/a2aaikUsLdAquvhrQbUvJA89eJSnuvq7y9ze/+tUGiJuOFjmr/ERqA4SWIF229jUz3Ar/teL7QYXGJsJkhd/EBITJMrTxXsctIUptfXSc09lXG/L7rMN5+lWPn8aPF2t1PnHSJ4uSCij6Yq9joAy9B4R+lYVEF/gmhXo84TOlzrYUcY+hKZZLM5qc0Pv7VfLZdBJcWrbs6tQCH3MNd+x25UCa4brFiCP+6xBbp2rOufZBElApP3gwpfiBIdc8ORYAGKpY3gr+hsHUNjZyaNke74sbMFtpsQ0iQs8rI9K+npO63p0CHr8viuRcxlhqi7uCiZCseW47ck1cJwnqr2JaU0fxm2/IKNrPbXlN7/RPbKoEvpRbLlfHzg+5o6AVKQu/xNXRSjTMJ+X8V0PuynW2k3VjKCvOhANB1Z0JDrJlUEqcjUjkcwu72XlMFXeu6ovP5LpFToSpJuBTcmRdFiRoNONB5pfiSvHPaec7XBHjEgbKN1KN+Jls5kYRH9dyBC2FbeCcl5387uc6Zb4YD+0eZ/GthioRWSrf3Y9zF6VJpnF45AhybCsDWipau2jm2FA6+mb2SvPjY+VBW0lgAlPht7WIDT7Rlj3Al9gTF2paD56GtmuQGBRyJojrBILStKjQ48ySts88BPXXGYMuz9tli8tAeyVTfjL7OyPMWkHxPFZhcgqVcflcS5kRQS/UaifeBjxL0hBrzoeO3SvfyCQsHy2qxlWdCDm6qqSyGY8ri/gyfDHyuluu28ndxsNb+b4mnBHbdB9gzsOzXsXejJsv2LZel2lC/c1BU1QYhRY2q/SKEGQy1Wskc0sy24DVaZ3Nzv4Wi3aXzZGLxynX7yGTamjYvGUWVE5nk7isLPgYtdEeK+vXsY7gh4qWjyAUflgKvKwEpsKGhDsxBVDqbs1D1tZR2Ir4D7LAf6QX+g9KB3AtMXyYzmsTUlHoO4jYbm41ocxpB7J1w/T0QlsbqKGKhZzAo72Ew8+zJ91kCJ14P81FgACAGejFgywugzOaS6ijxBSfv3olFsa3NoxLWckJciryPzyNFYRJiNFRtb2RFYMLoYLkkdmuEV6cV2Uynkk3yqZKSmg52vmxTpPyq7/rNv7FpZpAS1X88tQsAAKEJUhJUuHVDgKdUr6xI2Rnkw0Blu9pATGI8YXveLasjdFaZhuZ5JxZ0l1DecCGZad1xZfSYU/AZtY9b4xJsLtI4k4SxqcmMe+WYGOtGFp9Z9dGg16tVJyqlX2brci3w4QxPxifqkEyIIg4o7oiNQsxuH9AGQPzWq/iPx6QY6gMCxdLxa+nzWp3onU5CgV0E1byeyMvX4pS4ELR03a001mQc+Jmdom81ikCDSWBfWkJ7iETAsEdYfRJTnfxiHTEI7j9yGD35puA6an7+xXsg3HWX4EkSlY0QI7oIhFiG2S7cG/o1URDucDdl3tTowZDmADTtutIA8FwzKiaTJ9yc2TtDHpwHC24oZnU5SBDxT8G5HHWSDmzqqN67A0XziyE/xumMmKptHa9raJSTngi7Q9gllWQB/d6fOobuWfe5OShv5Y8RizID4mGvDcftT9jbP4ZovV7elRyWK0omTPABIwypBkTxnP3IQmCBc3GGT5SU/1IJnA4VPKuflQQKiP1DjVLoyvw4RkTSFLMQrrr5ro7ddcrMtayixiZZ3dOYuXI/Q43tDqrjVj0ybUXWmG75L0bu0+D5usZg4K1Cf2PBwkFCHOnxlSxKrALYNHoRNxuvcxfs5nXlEM5fErH7WdmlnczopYa4kY3hsLcyyEvLFPc0YtUsvCa1hFkpOHUKwpiK3ld0FUKYLTRbIDlBgBY8RUP2E60Ihqe9lwbmURuaApMF9N1jz6f00NUgDTpwO9r95WhCCemtJ5LHqURPDSpFKbO2uckcl9kNd77rKuCrpl/Gy0b8OzKBA8d0WSJnDZrU1WRNN9RtR1GvDMMu4k2QhBcK8s8Crm35ZE4dbni6OETppdTIbJkikhHn2Ub+BtHx2WPEWDLwhfLYS25VHmm1RyiD/wjitQv9Ex+gC49GGCddNfbzG0mRew4IOl4QleMbcBVbnqQl92XUjY76O/V9a5iuRDaT1eBgG+in0uFFR21d9ydCyA46oo08cAWVR11ZjytOkWbzJhEcOQV+odaUS/a9cLZVkvwMLtu1KByAv3UvPQk9psMTjfC1UEGIldh/V4DG3e126oDaVFNrlgE43dC1UPRQtt8is+b7vpTOoFrToLgIACJouAKfFxe63DmgERqjEqdN3vuDN9Z0kHfGTMrDVekblIc6ZXqXOY2WIz34NNfL9Qvc64w+jhslVhLqbgu0RtbfoEH9aUicfixyWk/S64xDUi6Qn2vfsEquCOmcpsc/do/2EejYjgqHZf6JlgOB5qvDyePj52ue+4bCIkVcVLFLbUgJIZZEK7z1Cam8cpeJlVjA48ebYSld+saqEkClRcFm+uO1JOfHQ8UoYAw6Fr6dBBvlX1ED8a9CRJPJ1GxYkjn241/hRu+gPVUEi0ddQYED65TSRdsS7Qy+JacjQgY2rLwC4yE4kv+pT5JFrzhtVd8xJqJASJqsSZT50vB5i7IgYB3iNYXlPW3ibDauyJpbjEqwGHHfAthOnTWMnvXbPLT/u+pwLaWji7oLkhfGa4HTw68R38owYMzDwFDSBoAo0cN5ZVrww/8l+EigRaz/YbppwmsyuxfO/W4ux1JzRgiM1hr/fXX7WFY/os1hRI5Kk5a+AetpGPBpg8sIcy5cVCUjozxWDnAmnF9Nvay9Voez/uEE9PTqlM/IMcqnP7hqO6+6/FAMRCwKjvi5T1IgZ5cvnb7aPF3tRH1OgoEHuC9Faq8vnA7FquUA5X+2OGevmqsGLc9tUh/auTJLg9zBd7qayl/2/A7hXA7Rf2jjwhUBdgAebvQt3ml/sBxvhivWfC5uHPOHGvNlG6FzW328O7qN2IRrJRwJPyDIssWy1MmeFpaNABnfqoV6ncuq51JturHbf3TuXNKDsVdt3QvN/z0rI7qkXelAgYFWQoyqso17eXh9gt3nStJsR46z9C5VmdmuZLites+dzk40jpnGDhCVBSdvUCr7/7t234MAskNKwn+Z+zkB/SqCF1hsfWNrBCxpbHNafEuomWOjOIl223dgSLZIMTy1uk5bsLKKX0iTF2UMFy6UaHxSesO6UVEyG4eRzb6JAx5oUeixepJzT4NMxafhGRMEl1BziK9tu1PK+p2UegP/jcfIRO8e9YZ9/FJTwob4eRsiAZ6HhSyT+9lSlmInFxFetmIZAE47XOC3Y6mjBpYnY+mockQa2zCaiw4dDdU7LDIQKuSYOUljZuGo8K5Oey0s1764gKBeFgVDH6JXuafwxAaegPpSDp+gdo9dwTthNb0Qduu51tTixOOqKSlrkLhkDH1SynY8TxIbkDWz+KP2kkzWvjKCXISUgvKPh9z+B6JolKvkyETCXICGn84zN9PmDVI6Uy3QT+e6ClXtlbDia+s77Yai05viTGuq9XCAyn+XbzdTmLddCiRI4nxJ08VZ2Hyd/UfWberXxySOh575r8g6laYMR/2gT731zl6opsunwjPmB2MuyaLgQnfGo8kmYNUQ5NTrqmV89bTF2je7VF2AtxJCyj+a0saAaycrNrYBla40RiFtaiO0GGyNMbdG1J7wFYPt79HmjFwQjvg9Zrpw9Q3w8Zp6Mby/U9k2PSl6VYL5G8rgg8rcPVWFr/NIgprD6OncpJW6DNAmpMRqTehqDLH1HUTI0PgY8AxJWv3w9EN1yeZJsIqzSMukiH+AKYF9t1FUs+iCaPC5F93cY8Kftj28Z6Zq9Zs7neubrv0LxiVXOUEPAWkgTi6I3ELLiKV9pJ0P707lJe2xPAX2B6VJkxNKFdLBmYuSnVMuV6wvHHz5ruaCzkXudTvG0Mk2fJGbI1M9IGOZViVUWxNrj6v3pm5G61lnYsveJhK8/LN1bBE5nwcdDP8hbdUujxCT0B/rjTPnUK0bs7yo2qq4YSvVIJL0bHbRS1hH1sFQIuIT5+i5jE0OntbrJ7Gu//UwOArrjHHuysWOujkWD2dZI/ol+g/j4JU4YW1/gy7bYf7RsG5G+cyPMRHlhJ7oeURsKDwyo7K6BoLRfA7dq8w5fon9j0R4pkuffjbC4fC/V3dZKcqe2oiFN6ldOvHtvdVrt6EZa/rUOuBor9HNnIH3hPfq/dZwK5D+Lbw/d8TKL+aB4zbakjdSOF6JNVtYGsuaoGXpZd2P0Vs4Hosh7RsB3sa095uewiiXU+PA1jXMumGGnVSj8TZ7NRBqHXbG5dx6ahE0F2cNZPgXv/2FP7SS/s2hvWiR1bUC0GOK5vM6RGTbsjH3gEAaVWtJHoDMOQJWoIDPwjnI98kYU5mqXaVE3UI5Ya+P2TZLH4vxF23Of05a4/k6QB5r50EseiZ8fL45vFTjRDwvso3EyZR6OYqR3tmNB3MzhsmHu5LWLpD3+qiFMmkLHJ+LSO2ic3nXVvtrJjCqDyQ4ZtS2KE2vCnayFgAYjzFxI0wUFs+aMIimlJQGJqyasQRpEfafyQAw6495XNLg3ic5f2HAsSEGa5xIv5gKwPX5LEeKXRKPxm8dugMBokcEAo+nERk6IT6hKzCIQrZ4w6pMVYPwsZOlb/P/VvEKszIhHvV+VMpi9HmJ1IaAZ8bs+hmTkn5LFL+Xn+1LEZ3A8z0VDcRSRfxoud2LBDWk+rpyVUBTo4S5pfCO6lbn3+qXpq2pucmuyZNvK8xab+nxMCJOdAY132DuaTrCjwt4MnHt61ai3oF/fH3ksuycdHWjR5IYlYJVH4tClisVRicLIPhvti/ihGBFFDtC7RifkAoGt+gHPgYf63dOGCkpgwOUOplklnKnoV4oydsIkD+AxGKIb9FPT4PGFON7Z7WkwtQVt6h40bfMfjN/4tmLvchoh1LsWS6FFaR22pfh1RyfgFmIa+dZupKOrbJ0mtavIgILHZAYKcT1sYowZ8YcWdmKCxWDjAQte92IEXNtTPXgXmCvhFAliFTn1DgHj7eJGLU4AkkdsVKaf7zWgyoDdfTiES4kBtOeSue+47xU++jVk7BT2AtmDom7Yms40r4tbDUWo4cBopOFZ4Qq3gy6wEdBwmxDFurAndGHTFBEsBSKvpfYIZakfO11I1sqMU3xgJjr9n0bHWVADTGGNPYQS2V2XWYiTdDtjMpmcLLrsj3vIpS1vVVIDH4dhBW1AcjDbYjDVNfxbJWtV5RL5RqlTYwUYaDqGJ0kl57TERF0uv/fvKcHB0+Ud2fmr/jwoqPInVGuwT/Khu5naoH7b6sPtGL65SCgzK3C+o/syxDOe8P23gPjAhxsz6YpP+IEHgBvn62EstZd5RaEV5LSeR+QJn5FiDg3VuPSJTeaRgWBqKHs+e1YLxnDQzjPRSna3nRVMfA1pIWavbqaC6og96TC53om5GiGRFqXKlj65DOEdvHEz7kzmtD5mdCSf4YhldzWkXXYqS5SuZJHGoau0N+K8xQexBdhaih435PklHsMuHeLh95U/oP7AQWM3D9Qfm7EXZk89mgyt/wqjYqomelyrnCLaUKolCtbrp5u5/tnaWwu1qBAzCmvufkQakUpnGfmaT/F23L0SaLYexmaTWvWzLo5qsc/n7/ZYIt66SQQvC4ujqLr5dohEelshWO5TzlYcMCS8qoPX40Wpgr1Jsk9wP528MB6/LMyLB6Mbkm77Va5ViOu/9w95ZDkiSdpISFjmObOrnMhVJOmv/GL6dBSz7ELa6nFJ5LEX/2shSfNZwsUnrZZkQJdqsCKsRWxhtOEAW79jEEXmw1znfwAIshITrSXkYtPRkx77CJ0e3+E35r/Bvhoz2QGXaRYELYJ3y1rGZmI3YqgI3zuutP/Rat0rku61bk9ud0i3zcl/NjXFq9UTnMBmh2ympJ7nU7iuCDK9eYYCrQfv6TsEq/IpLPSzluEyKgh2ok/TRgs6Z2bXSkraAsAkeTKDpMXcriZE2YzqpAPvgTjulJ/UG/EOiBn+Rg5gVEP8nqda4kO0hojgflMyG6b4pkWzHeySpRnMRAtCrQwSGF02Ljle5qVwnZqpJ3xnZGzYpp3Oc2jAhUUN+z1WkZkyoyUdDA0JYnA5j+UwloWDvokHh1A715qwKfo5wOuFVUw2sbc4YfKi58nQACJwKzXrKfzyRZEISuyOPrWl87LxRyJnsxBw1+dYJyQn2lvmnz+uzz+F+T5eEPfPbEraQZTbK21MQwRiiv8rUTs59lXWnQcrI1ufwKumSziHRC2lWIIxtOkgY5XgnGoCPH+Y+Hhq2wrMvvEF+T493AL8rEJFj/wMU+GKP4yqlnquG08EG8TorDjcLk40sExKm1km3DiDutp1Q+3s8RkWJltAsdihtsf0Xp8IvzzrEcO3QpCXllLjZ2Q/VNiRQmcr/a21S3yocRz350UaipbiWRLvABMjaBfvuD8E/d2oFPCoKG6cJ28kvvnDbozyH0AkMQPto5lvINNt4ydOPbuZGpy/ix0/MyTKzJtZM99m9yvKb5mCUJ4EAaFcsJBjK0tHnrdeJyhXkUoys7Z3SIigPG5kX7Tu7h6LCz4iwgwM1wzn1ortUbj5yKO+S6h+pO6ktPEAWGXooStnALx9SThkxQol8zmPGp8RozjrsaNRX/c7pC+GeE7+ZQd25icZY/3QXnG9jcnK3DBDR9UWhEAAG4yNazyhQZy7mqw0id0r8oE/co40FDiXNb0YrDhsSzXnpPEbYZnWTlBW6cOPCy8QtS1VCPbWy1eig6lU9BJK9ZsueAAKytIMjQh5Z7pc+ZWRfyLFaN+FHHl2Ahoslyc5QTwioFcdIUfgLN/a9eDIJEbkr5PZayaW357KHMQlkLebITsZWlAWr+9jqhlORHsJpAfEXJLPi4QFHYAyZIrB9iMt+eGPFHiQ2ARbI9kEC5J/w/yyL54shEZ+Pm3H5ALRR2l6uOHGRwfiD2L5cQzGDhRPQ929flIFIoHaGIUR//8hMCH9Ebc5oLNszhEMKdkL/hYvzXmX0wuiC80Rp2gdbKmWWHaEdcCaO3SOAFpn27yx5DOz/TFIYNIm+hXoEMpXvXx4PSI7KlIQQ65xRvfHXk3DWPbsbThvLc7+DE7e9cdluAtFy9C+BuX0P1DjvB1DXgF71Ny8wsznAZzDK96CYA0h6xpdtxxcbM/ynGC0s38aFVZZdkmb6S7JyO5s8twmfUSeAAx7nfXNNdmoLRas9vRbLhPYssfcuinQMAo00lNFk5riKH+UbPwhnaOwbo+4qvwi5sjbCoV04nQf0qMQyHkrRNkBfovpZS2T+Er+CR7SynmFEpj9Mw25a7iAWitJz9YF4FGsAZXH12h/XHs0eNzgEbQ1LzYRWnhGClR9bbowQCZe0FPexrGDOPB0+5q6xSjQYwUahQIPC9zp9bVaKEOgf5Wjmz7WyoZRRhnDeJ/4yyJA9UQsVP/w5vHq2Ej6CukdBONuijD4fKKvJd6W589Cnvho+82i1+TOemvFRIzwFcVuKmKlqN/pV4SGy4Vy76T1nDIwqwClPfoJbltYYFVg/jlNgMI/C0YPFEeNQSVN6VvgihrcqbCgxV6+Ez4jDyyQQvSWbIbjjYw8J8x+a+x457FqQcKf6h6wVxUDisLkHyyM9VekuChauuq1FypF8ba7kvkmOycpT1plkYAbxfW5L03ThJxL+b7ovy5biqIwsnG2ob34B0KV8r7IeyWcEOq0YTDmPSmgHV9kk/88kS0bI8Dxj77C6F8BP5UnT1q0Xwn/oFq/RA1PXV/wIJrIapj9dMq7/PKQkPJ87jl8MrE6CoUvArT8ErRwy/VimFd8QZ7bRcj0dmdUAHimaBg458Ma5hI08h4pjSJoLqQROAD5+673oBbKaRW2cvys74Tck379HxtqMdN0m6WmrZYxQPB1jDWSrfN4WnZhFLyE4s0JF9qBOH4tdK61P2UUvwi+zaJTPeNWPykEF/L4VxXbxPJhd3HDwR2Bn4kXgPLpdtCzpmb3Y02p1uxO5Y/xoqlLMixhM5zcoRFInd8aQj+hNlsf5UUtW0dphxxuN1kWLn5ZFnxyqi45v7vBSso0fKCcrvSseiNzMpFkXs1eEx+vs75IT6QUzUjzkIYYPNfIVaSs/1zh/Tpnoutkg9+kCzZVps3W0o7iMVDDRZxrf+jGFdxkqqPdL1y5vv4RdkkKRBgJ38iEGroeGUSFInoNipTWIRlaqbfpLJx4tbz6GeZ8mhDoWqaBD/X6J/Qjd1/C2Ls3ltxBUPj76CfJMQQz+gIvXBXfVC3fmbcGg7dxtrQ4PRWbCfuW6V7lA37KeMRfrdn41M69N/3Ld5z94epz9VeQPzoplpEEgZDB+bFQxLJO5mo2N9uTAxyb1NjkvnOjfbPI4OmJBETKRiFHNBejc5qtxoR2ppzi3I0qfjsYhosNaYyAzJuxPOC4mLeLVW+LGEcNttItYdkIxUZ9y440rtcuOwfdo/wJHyp7YuUKbd4WhNRbiuX/zuTOLP8ozN+V9C2zwJhYX0hYBBIWt0fqCZRVf2JuUoeE4VlUU7SlvyqLj6Zs08D3iFuGh4G1DiQgIGE5Dslg5XJXSPDT7cn2lrHWRi3I17siK38r7rnvhLUSVQbwyeZajWpfe61zIj2rxKTtF7axEiqC4abig1mtHLVVPRrxJmM4uwr+C3SU2/2jfjzvAahIBBVRslGYopgUw3T0GZ1t5cX7BvUg75Kq0SsLiohh47DMcJEwtrEneqlFS3sGUNRW2VXik3VkiBWl5kqttAFG3zG7JcSiU/OPVpJ+BFf67tHR1ZWOUK3NEYaMzl9pm8VXbRRt6eRtYAER6OXzsd0uoZ3GX2j9nBe1+Fb6/nL6mVAZ+rFBxLCXDZOr9SXYyA1GGeiWH02hAXg7V1HzkQeBJPmr3P1q7Pjyn3vn+5Z/P3DIiLrhhoyAbrVB6fhEAlgz7ZSZxvb8RYEbmDlMf8DvoBJz7xpcAMv9c5qybsI/yvGYYS9x45LM6Y9pRDVyJBlLGloMtshkGJnDAJnzaxdttr8WmCwBCZ4i2lSxSNFRVJwPyX3De3HpfPz5oCSdw4H1K5JxVXIsAInGhm+zOv4hdSzcvSqVlqciTM26YSuoXz7oR+2bsx358/Mb0XvhE6bRLom6IGh/TAhK5lo60UBz/85kJPdmHugwoxq56Ci7i4jOgStQdk0orgX//3q80u6mHu2DNmTw0hbXGsLH1XEbxEdQoUbbYSPWlPxltvd3LsDSMQ1m8gLLDe0TtCPKRt0dXdwPFDEDmtcdWelRgzr2/sAqyAgV4W26YXnzH0TAf8SIGF44V80+el35Ovre+lIrRsG0qeKoXyp6EDEhfIVY2kTlChRbyZfpb9OD9Q3dzP8IA7o/YgAkGFCm/L+ux4nwd6gfi2Z5HB7TCIUePHADlDSC2JIrpHl6vxB5WDahR3MjrWquFVwPH+41UvOVA6i+Knwk6a16eeZNhI/yeMhgx4eanlHwFOg9cbIH1Rm1ywh/vk33sxbBzYHVlDWwn+GZribU1ufkQOuqS6vG9m2CCFxJ+m0+OKr/WQPv8/jS7LaDEqdz3qLWwXtxWCi9kcBn1Nqz/O2C/rjHpBUWOb8/jsW95r8WN8VXSPmWl7i8Oqmyu3tRi6SoopBRJO7j6gEAmm3H0MgouLYesMNC2RszD3qc9x3KDWaw2+hP+BGPLCraB9P+qZYkSbup+6s6MVsfVYOF6VJ800zNDd4PtrnmDtjAZHwiYVcYeJsjkD7S76h1PIjHIV9GO+dmMsJrXSuoiUMXAgos2l/8FVgCNT6iweI/AFJAi9KbjO0X/9HCuRPj3xZLR+iPGncwmCLr1ADog9LSKoeCFX2amh0YFHvFMHc3p9ubJ+CdNDFKjKIOo10vxnNwLpKbe2KuQIu5MDch2jvmmJ5af7TpZ3b221gFFWp8BNT9lDroOFVfKwdu18W+fJLJL/pWRh6xxvMJ4OOUJ/opJ4NjfWUnTgm8rHoqtt1WZAjq1rwX0s5zOaC9ZGJDx3N0SIGoF7HyHz6XgPyTi+8ZeWywrSkwqXXJEq098hVj0mDcXOfSpJZx9DmdGAh12ebKnEZCyNdsvd292QunxD+k49mf6uONOi+N0yb8q2y4ZwpyHimGIml57eMLEjI6l4QZAv1kNCBOGZCiu/Ra5SgoBsYM8/1xrp0L9pQsyGDYjivVf5yf9LfyACwl6w5UCSAmBwQ2pdV3sKBmd8xFEvHUDpjr+1aaFU/ZapKr+UqEJBRrLXBs8NnzSArc1tSqtf059fKwhKqBQZMLT6wsTjbb3YCQwweji0Bh6IlbhJrRL1WLOtPhKT6jAmj5z9kSIxh9O9O/DQn1iVtD2vV7w1uaWqY+LsFJd8ZHZxDZHPiwM89UIKaPwki2EQZFbog2nWbCgnCQ5OzwS8AUOplwT7Qhc+TspwX5+QyC68oJi/zgr9OFOUQMahIr432jDZ5Y55udiQANAVLoNPI9TCh7X9gg1+3lHQhSl/qZjaRSQMdXQpv9PUFzigtDLLe7l/S2yJYphj+Ig2Vpx30eui/ex9caanJrs3s14MM97FA4aboE2SNURx7Q3f+TAYIJZWCXm1lCPy9ARKw9VtsRf/99KgG5kxMBhOicdNxcf8zBs/9XW8B1MviaHo8iIRV9PpNkG4CcaIFLToitEclueWRpZa7zMtLpqNAuNYj8Il9zxSedE+YFsaruWPmhGda7dJHmGAm8EigFuqTgNJ842xKov8Wv+1dUt5TOWYXk2f8tJe7IUGmJrNrxQ4nTlFr8ng5Bynp8jA1EqUbk12O9QdWXgNuN4LnjzE5MuF0eBo4TvTAY8dqbkRhgbEHn0XNUpLQflFUy0x+zP6JL2iALdV1PYTLf/DvzKB5uIJKngKORXvhWO0J0Lb892hEnsMx8nSynZlJqY4Q6phSDjiiAHWLiWdORHIEUlwGEOc95TOP/64ALxh9l8ZY/32Vu6TezFE8HB7+j5euDKyzi/9jVI1KrQA1ruDbezdKfVJ+NwLPn10+iQbiUNTzev6DYt7ChASTiHKEIozB+01G1t5+kQ1MD2dsTHUgcsnKnxANEvAOd2Lyr0oc5vB2bh2I6mOO986Bh413iW8Wl1Nm17MSnoAxOqvaPOz7oCnfi5DTI9GFE09oNLQOzl35cYYphXUmObO+7cKoDitGuY2+kwFeXHLCmanCqPcACx0XB5yT1qaTAvTR5mDgNDoNWMOMv2kY75xAM1A0fnqiXT85qbu+iRAYszPmn+rJ+6eiEBUF0bbQMXdnL3jWPm/S2JU82HlrawY2I29XyIL1qBowfZz5qk9zchaKhp52gdxBi+yueQtd/U4xZ+samL6Wcm57WunYxWC5b2ulGj0NbVZBabgJHpja0FdRSWfhvcUB1Uvru/OcC/nR7rG5S0d4hOLfAKkSRpyUKqI4rUzLU5FbOvEleTK6hVQL2edUp8omEzBSSkBnBwtEg15ajMfGHtYEioo71LqYvWcjwbggx+UCzUUgIsrhg/IDcICz6+r85Wp8p0d1szisj8UPndjmDGso9UpbyLSzGXfBatrfdxwmeYU4sMTRX2jbstV0JnbRsGwTZvK4CHQEtAaJtPhUEVpqJKknpZ69AGgcC8HhHC3AQ8elMnEME+nbEB+mG17zV/rYO1yWbW0lyezFn4i5izs26LKOlE6MEb9qpwrgXGirnJ8jVIsLGS7okXx5ApfOcgjas139eocO8JyeZ6rDBUucE47OLOldcpK+5kTcKNKQdHc5f70JMYsGSMjqrSM3ewWQhux6WZ4MTRaNMdXI4d+8q1cjcBbgp3WQket5yWZvWiFMD/PPOdR28DH3TCkb/DAHCijpjrgk0FUmAlwyApF1vgOX/dzCHwEcy+hsI/97K6gTdPukMWTbvTj7A/AKFuUfO9xC+FYhSc+6menQXCXZGcmyZlLkza1ijO9z6qkY66av3w3FVt9XNU3LSLJAoPkRpCSzPo9sVVRKcBZEnc5/3L2czXVL/4lXY4p5TexZKx1+eTYKRMUXLjdA25bj+B25yAh7U3CklKfUrAqM7EIsgqp4IN33quUtDv3LGYX308cYa2Qzo/fKFEfjZiR1Z1DNT+7WF1bGKY4v0hFAg35gTuUK90+NwjPRCeCYtD+aM/bYja9PKTb8d+HovlkwYawfLEC/U2HG3gbaQZ8HQG4i5PXR/Q3oQoTebMej6zeTbM3k810YsfpAFmYSOQEr1jBZHbsvOXjACXS88B8Wq2+0mCQAiGFvmwGrXt5iu1QRHTY1ev+vLubUiEZD4M0O02Y6YXogFQG4rYv7tDK/q5iKvidnE+SSZ/IAwnm8yea4Qt0CQFnBfun0ICT2BxkRyDoTmTJtncPGXYzadhjbVly2nPPsNxGNFKDaFtmmBLVk9o2MO55SeogIuC1vMLILUjD3iBrH+91jf8/8JN1EqpOoXTspUI5zqL+IvXXlZ+vzJ3JScYfBWnFfQrhPSPnPVfXYio386B81n8ruuMDD7HCSj8dKj6kVmqYvmLJE5b+Dz20TGdySXuMWUnU+yr3I5W1ZE1Ca373bgVmsuK4Z51vlx4FQhN5AI1UQa4VUFkPlutW/9Yn3COxvUPF1qpy+ueXAM6VriVr5Xw9ZYXMnyJH5nvpyyB5MjLe8BP3auHaOokGPQdzPg4JmR/z69fWEW0/+TmTuDRRxMAA/eQg9Qlao2LS8IKv8iXuiEqqEUFBPZt9LwPdYvWGjoJfaRvt/FyEdEeYk/pA1giVy/wdHiFrl1KWwTsWNE3Imcd0oxMRLvkfJR0F/sJ65e/ztUQWTNmI8gHQCPGE/wq9UtC+7Ymu2g0skBnETPqRIEyfe5DrK2IzJt9R4L43QctlPNApS1OEU+NNwEhqlViJM1sAJC5doevuK+uzOk5fKxvoduHeCnuLdy6WbjdmyQPdT6Csv4n+rX2pR65RcYyo/pYBzdtwB12B+O+4nVc9pfcUiGgh2733wDCYShh2vtCFJLPoZbQc4NwmnGZh9HM754ROYDtltOSk+YOZcJhdDcTtu6xX+LoHTPWx9OeUn7ydVwsQ03KJ0ZBrB7dZMUDL20gXpl6URjos8APfdbX35fIBIvFIiQH8fYmmUM5zUK6Iq3o+JxVushK5XGjNXjadGTCUPsreCJFAOyRlyTGlHNtW1pWDh2oxpJ43EEezsI6gEvRoGhRzh+bZYNLxPPEs9iQJ4rl8ZjOe5t4DdR0I7n4cG/2fcAHuk+VU6spOL3VQaJQpPajnuQH+2jFu7PYeCEpiXN7CPAuQyyachCVc0+TiGpET9pc1IxmEswlJkEcYfJkz4qbFyLcDVosRs9MWxGe3X1ZkCWKV/wdZKVObsdbP5itVy34BqY7vr8I7sLbAhr6xPMqCJ72l4QdvO+iiVEZmq41Ge/cgSbCQ8YWbLvjv9n5IetzqtS9u/EmaxfcqNZ+ZHGOAF9jfMSAAM73/bqYzUbsqIR2k8Y0PAIZmOW8YXnmGZPuS8wrlfu5KnpbaSAYWL+vHrGBddtgkYG3nnHW/TwO43SF1OpJmYI0+/uboRYfNpHd6h31ldGRkGbAo/YZ8sfIZJa/Y3+NEYdKB+xxJJ1NVvL0Bu2ZszgGCmB+psPSsr6xPQYaIMo+yuvVeFPOBJpEN27Q3jagpcEMTldfkBde1mv6noYNwSZfI6GwcOtTCgvNalPra7Yf9bhs3P6h4HRbpoJtmuq9q0NH8rFDJKfEkD2f8mNI8Oacc7n0KMvZPTctjpaPCWoxV9mCihYBYc/gd7S0tIEjVVVztDP160AjMk1b2ZdJF2Mem3HmO5VmWTKlzcXuic4V7f/hThUeuwtaV6HW087cJX4bUUh7xA8MwDAj1jkQZjHCCwTFdi4aat5QVBInN3JFFUGGpnbi9qey3oQSWlkuVpX/rTbBjo5rIvubIHKgNycKo4Pv3auyjcW6FzoGf8Zf5cS4SqEU0Ma3HKY0DknT8nXnKNIn4yZsoglny5935XceXtpMM2+epWHX6sRcqJOGG20UEeJsRPTy26Wt5mCFmeOtuIsfiWJp+iVNl52rZPrnZaNWTKEife5M0HbiiI6rlNUFPI8f6t2YhYm3lMOCXKeiFMz5C1iJVR47inqb1I3XWMEym6FSki6ui9KUrUUdPoC8Zdg4sIitP6j0blmtxo4DiDlxjtztRRJwZcxf+UxlNjQ1w+U5rXDBvqN/jXRUjnKYJZFsjLLRppd/2gZQNCoFq/e7uRTbcYL7HnUhoifOxN1/n6OM90Syo8UtSniARW3v9EsUy09CMBLp5Sk+3WovzBcMlDWdEBJPa2yWSlVQrARwNTxk/PtLcRuUHsjtAakh0MV3HKsa9K6YnWOKxPnGK6oihJ9FU2QOuIb4BIab8LTHm3FzbQiBYBUjPgIXTKZvUoZIU+SL9+ASxBaLauSGHgBmJ9m+56XuWaEJgQITLg9xlVc3coiyljqcTODmYTBN/cKXKixf0Sw7rE63WrzkKMqZ9/M7ef3UluvZoERRURCJ/mqZ6GW+f1rNunEbu96DzIHVBW5jD0iSi7JEY/Bk5PSw+r/jW4RtBhlxZLK3AOCaL0jIxcVVNumJpng+ts7mbt2WZnw/S0vAdzUxZZwKw/IJlLcDm1ENAs4dCnJMNGHWycY52n91h8iB0U/ee8wXZz1Ix20cTQUSBc32hk0SvIGJg0FV+LMilE+40fxOs/4wY5LabZRDHHvo1XWsShfsjWr+XOyZaeqOduCjPofKnNhG+w5Qp4FRgtS6Ws6sfyYzhNqGRtIJxYifZa7vQiBQP4qSnAUGF/ndLMld633TYiLwrDDwP05MuBs/wdeMm0OW+qIr5eAVHcDOtsyORsshptOb/4Vn/uhy/k6/TGKoUyOKiYmNhEh8/OIQcZIKsgzMZq9kcyXzBmQilm9aDM6UWUvjjux6Kn+rWvBSy18OzGDGKSWLZJT9Htt9Cr5NamtmKBbY0vIPk8xH2ata+RfP8j67zKCh/rx+HnGX+N28hSWrf8Y+Ukl+bq0Oo9u23a+II+UvCdmjAGpEvYmzJaESLm4BTIJrC80nLIUG0K9yqY9z0tMd/253tY3jrZlFKaI1PXokO3iZH4MD/7eftIXwMjc4Ls8iy/bVw4XiqiR8AB19Y5pfRpscz4KXPZYdg262UWSJtu6BeuEo1U9NFyCYZ2bnkRhbiPJCWpla4b0H8KDxkNcQYZp0AzHABlVvJapGs6G33TSpwz/sAi1DD8d8LF58xeep03ja66kldyoO8eJtZx+SoAHVSwDJo6SomZbqY9X0L2bK2kDMx+QBLntTjNH8fCZKSN7LHPkDLPSAV6yX3iv30c3yJtdcTNkJX5NDoozbx88VNj8vdheXl7+A6Fd5fzzy5DD0mxHD/kFp4gz2scGFmC3MtYMnC9kgPxILZUJoL50VKDQi93ZiKGXXdB5EeUIocrPetcZShlrJuwb9nDM/WNXqm2ykrZrV0Cu4ANDUc5ERe3/eHpdXmjOPoVc7jhsOEbSmpNBHBKb/cpr2RpsiXnogpt0m27XdEi+rScr9XjBoGlnt2DL1RNKA445IAskWLqy30EhMkM4VmcEHOB0e/V8BHkr7K8cpiPRr3UD8z7WwmbmRrqEfk3GGf7Ir95SumUaGtwtV9+PE3Hf11scsv6lK3bwge1hYBc9Rw7jTBSndUg4JYSQaInO8J2BT7wojneo+dDOKmPMw6cstM0XOdSZs3R9BuhkJFemZsPplZeic4QuRtkDenprt4KpSnul1KtWWceJ9slopMDfWEgIYfpK04qMzN6gsrfQkfyrFUA0MztlMWsbLnSaQTF3gRMyZw1MKt/Oz42ziZnAgH3tm/3BtSX5QjGtUrBt/JkWCj1Sj0qPT6zS6hVCpVpufLRh7hRWqAzX8QoWApSmriA218ZAQId1WSOnETAAFrvns2ybeJmUxYHmZrmCrPRicOYanc0xDtMnhtG57tqajHaxJUQwmPBtWBj2TfcGZwwGZmxBM2zWFfYB8utmQ6JUatlD/vqJEZdKBVMkOSYwDHEWBTG6yL68A6OqRpRg0GsNoneYk7NhNjK/ECYYMRUI7xlQFJmQxaYC111BJlYFTwHX3xzHvXmGcQpaUVaERXWjRR2wj6FUQEUvE4fyf7IpFcrlpEMy1nwXbZaQ54Mra2qBm8BycLRxM9CvXFA7MJOxV9K62N/2MwD/N7Am+mNMmWwMEtNdhv7TT2/ujFhWvl2cMOBcgPWpKU0lCzAwk5bYrB80nyg2Un1KEO1YHF5U/rmZ6Rze+AXExTmfC7+4fFvR46A2QrnpdsIJ7N9J7CGhk7Sk5H5ZPa9Rbu10ctM/ljt163QthM5UyccXPwfDBqTAMOx9YumLu6/lcETh2lwBjY+117x+6qG8r7s2HnzUuMRn/3TEVMsXw5j7s01SarOVlWGPQ2pqaOv5WodWmk7FH3CDrT3WibBV4wqMtqVbXdfKW68cNP+60D9KmoGZ6QLr0+A5s/j/X9e+7XRRbaHUWDWki1fY9qU5w0Y0PHxwsMyetubm4Rqs95zI/dxy033H+2LeQgJvalN2xrJ0Zhd5rlzdBzGX7pVS5C0gdZcA30rz3XFOwL+jsaiMb0oxM2w9YbbB11WKCrimJWOpeHm+lw4FFoINB3/VDzolecy4/FaP8sKyQjIFAPriz2RbMHjCEUyV551eNo9J36T595k5pbA2a7ktcuuHLZgG6oXSrStsLnYFGiobLQ8UcGWZXYdHfe7L3Hmj2Y7I3V53EtdCMokvp8HSYvDnUXh9QyG51+t4S3UTjoL/d2Rd0cg2rStJ2Qsb70P+Kysj0kg+PYP33/wDMxtUJ2bXB7d8WNeWT9KLJlqq4WGmp8EAn4jPbSGMgsqiaVMbvTKeobOQXcDh+kHd6fWZQBswOf4+YYusP8DBOWjJ4QD/p184WfF82nubm76lLkGcRr9aAw0cNZ/QiX/p8/DEn48/6lxVvbTZmgBKaYKzhpQF2z+xz43T4zkUM2J7Hx6AJJREwsZZqMupRtBp6WICka+rWtabSQ2rXhZp2Ade/21zuRAP/3MirAK4zvqrVkRyVBoWXdXZxaxBXcEJsGTFf+z+6mq/Oqv/9gViSmuShuWTFqAdxGqLbzeo/vJ6iDwHOFd/GXQq3xrgizRmdKUmXwGw3HbeIzK4nqIGNNjje6n0lgo+pnzKlQgLRtDUeCcDA90WA0ioeIrv3C9h8KZec2u4JhqK9Eu5IXzeRcvxs4Vqul7T7vClG29vs3dxvZ+DOxy4DOPbCBl16f7zeBEUIGRDxRtyWdqcexVFSdXtllaTlpN+mEQ1xJeGHlAJbHZr4eq92y9aSmkSRgw7BFwmdWgU519wHVcdMcc3sHatGxVy6/cPAuXF3A/eiHSC0eBHK7a7rzejdvZdonG26ezVzwP7VhA7QrrushfzFl4IjQpmN+CLRhsiZ3FWQINKuhqcvmQfMsUGcWz/I7xiIAdjNz1r29uqxOqnDe4x5X4IGN9p49ElqLov9y7G9WttNZ4PIyBqUREgofK/MbW5XqiUBAfKg0AV7HO+48lj8hOp1uzCzbFtZ3H31hZbqopO+hDJTaNlg9RLiFQU1z1gz/Z/JqGex3n5oT9femStpEQsDAPPyV4EuRcuPCwI8rsureCJH1LIjuvl9UccgHaHc5/rETIsMpcyyKqF8Vx5X2uXjhB2pfSp+dEQbmk/h6+fCIfTTwD3n4wFMvntDht6vK4lNolqdGTVsQ2ktUC0QMRFaLA+89575ZGa1uj3alzXNb+9NsrSpIg6xMcwJ5npPXdparfvhyC/Rir6f/ynZTm/8Q5u/uy8wP/w//Dg6O5uKkiuEZijKh5DmQoaNXAhgpCmhmOdRVIH9GZIcCSHYhY7hiGCpo0IxTaWCgZi6HnqY+el6+hKuzWBJ36k0Q+baD4sgk22pT63owGgYKhGxEFYNh2+CUgROHD8KwJBT5UwNrSiVWbX9CdYPkQ9zGJ82rMy7CpAFmR0vq6I00Ddp0SF0HNibU3KjYS8wafsdfWCDICC7GreKsYsLOM9nFK4r9qHlnEJVuprdTsy0gLSOhY2VSdBe+xAlTavpUNeUE2haaA2piVLEQzvguEU+zQDLMRJ2j70KkVv7cBtle03RLTwK47nTCN368+FRLhBkeOOFPgf0dtqfrbm9bECaKl7qIvi6khwahZUV4J7a+zWKy91PCLVF8MZPh+bIVxhI7ftdHDvlEyYUJlNp4QPNTLAm7WSuWV7LLVSLPz8XrM6OPBbfoNGcZke1GVmUPR/sHWc56nhyTIw1r9TlROsbUJJu+Mrdrm9RbdekYOwlt3YSGSwsDrmFhvww9qEZT8EEzSiVbrNjzJbgrDFcTcE/7CZMcVzc6Tdt5ytCE3lREc5C79ow4qzzc1iipNqMnSwGPQ3CnR9JxbYgn/mIngQR/5sx0UNzr7UtcKxnbs5y8D/EjVqSAa5NaUxnJYIIvGLJZKzicZeKPTdc8/1WIDIeBrpHaRcg/vSmuoNPQXtYp5kbpMfJ0oKGmlzmW+GDBoAjHPLYa2sLChxEIu6OxXYS1M8gFnn/np30y9+WEjYd7d9ONCupScF/6DEzIblFuqKw6FU8gVBtfU3F1mFbITvWfwv/3nE5ejSMi0DXxZ6fFI90BKzStw36K20SzZjPs6EdW+SO9rNbHDl1IZIVIc///ohoRPg7p9DSGm6o6EFCu9Es4oDbkTbiAgSMRZcrCHYJakb2eHLYowLbxfdsFN2QIt/HW6kjtxjkpgGWhYIyFmPlwi7QYA1ul4FQEHWRaSqVOSAS/4vsHIeaDkuCe39gPpVg4ibtFVcNRRh4wuhouU/wfy5LENKgjmHAt7Q1PZxXhf8rDPY3a80PeYP/ih7oEMqwMr7hWw847xsqNU+hhqOp3PUiQdUJaHSy/wNai6b1CZn3cNlk1xaRDUX2TOmjtpjcoEaykC3Ff1DzXUv8JRndcyasTK12k/2XokFUfeJv8cufT+Vg2LKJ6UuD7vvizznimIppPNMPhvpMvoO3zF09VzvC0+d8CglW/cRSHcpfojvHJJ2NnV8LmdfOeNYdW1ZiCgeKgdfoGZkuo7pTHZeOXxAINlxesbdeNFgRfHXbHtuUIhQ+LEYVvRj7ntzv0gMwJuYHkAffqq7Vg1b825pllPFo+5ceNu/LY2Xq+7gx9/1ltAsveqCwNyEnT6UgXPOG/G1nRD97eN1y+mvwBa+DAhhjXKh2dzb2ei/6BxDD3CVVhEXkKQcCjjLd/2osWgHCv5o765RtbPKJkqhs95I+2YS3bLVNWDgObGD+LXQ27oxyZIJhcbq20OTTPWj9yFHpS2LdY2R0BBWJMsfk6MmdLP4MOwmJiDKE2SmXWgzhzxGibl5inhxQAzpyaiDyYs0AbNjwuPCB3zXc4gPNQe+ZoDLIfie1r55DWDRossAU2bWurRkn5Y4ViNNBajcfaQZpuxABhc7GDgJIJUTGeIMEGi5ILSVfA9tT3vlwrgdnMwFFogKO+9zVIi1jfgTpS63oOJz3oPCr+9dvnVvtXkQ2hxMD0tvpWYVg1XRvQAkfSkcEqWMqameM+5C6eYgwzHqW5Gym2nH/6orbXD+6itjTcnXEj29zRcQWVlzvGVvCAtd5W4tCgAiTFPISycR4ShvCiloLhlAMte/1Ut6mOYShye1RjwWPqQVBGC4Lct09SMpyycebDziY8gt++/6gmFkL4DI+vGlUtQCtHEScDfnA0V2NQVQBBRx9OegxcxR4Ow0Dg7qUlvvcy25tgjtfkPq9SM0eKESVAc/hNWEQ/zif5L3ADlIUm7cgioso54DjSukD4eKHj5wTMIYwDbRX6RuyFuuGn7yEITzIKnmJ9YaER8Y14esOmnwtx+BBWQXN4pS4r3u3QAyyoHnG5TrJkuv3tZfY95j5OniCdOaig88MOn5LdG5kGk9K+9dNv5//mmZm0C5geEvfLsGnMtY2uLU3z0Va73ZX3THj1ToLFgfAC7eAHh5piyJC+lM0grnKfHpR4gBiCG6Zn5pibOh9P4KeIFxKEgvbKn/YbQMYKROhSDFDmySj+n0/Sr+W9MOOrKFWVZ2Ji1eZy7DWnMjltwg7DBikRe/GWacHkhkQuAo9c2nbGbatwblbyJzRlSB1zlJp5BTItyWnbLi72U9pqe982T6Ll38WtgAdWylDBR+vYG3hfOqESTfojre/jyhCIWK/s4m2qGd/cWvWwTALels/5TdZRqpvuqdwtmhxxeGTSw5TtwyQbe7xjxX1VDD94uxSgvSajF3HrHyF8WAfihhe1yMyq77gV6EvOTzHCdUKBTiZ26dYrYjL0dtNQKnfYtcPQUOySx6rt96TMM6m/+vfbWwWTOyi4dhMiVlmeza5SWCB+3XB0LPXFj63N9L6xFZXOffIeBQTkMtNLWz1Qad3vQahKwl/ud9oTvKOZ+u5lEtGak9alXO0wi+W/OdJTeXMWRbhLHIrpcSjzkC6lyj/EYZBZcCuqF6amR75pNTBtXxwa3XDDCt1BCqzQEX3IYRu9vL75hSDLW9fuGblb/4cx7RUIVIhcUb219ynsoXyoHKxIzTu/4GoKMkncRbGAPvXmVzuevxQJs9cB/1BLcWeYt/LmL+YOGl1ljyaqrDmjTakNuGhjr7tPEbTLZWVcEM2MY8KMyzrITILUbS612v806dyWHW8lxyZxhzeSrMLKiYiI+GEbn1w/ucE3WwWTeCOqeRStDECbTyz1D8fg09sSx90iUBSDTVD+IdsQTAFjdxkw1/i865ILIVV/BLqOaWzyRGJ1PJWOS5ro+uN9XR1rKLU43H24PS6ePfNhgoA6cJoTyOPYCnQfpEqNgWPYpjGysZv+0A0Bnz3RNgQzugWK4Cd4zK4nAQ4P5QNyGI62DDBnffg5i7wSP4Vb9KKiFben9VVLHrcg9BSLdSgt9+jRqZoGfxhoB4S8YolV1xbRQiOBEMoPp4TQ6o9vcYN2tH7Y+0Zlj0AEHo06mBpSj91xOlwcD+3V+D19AGQgr8ucXn1U3WCLSCV/mD62MGe2nRuUQUNT7SOON2axZbKOofVyUe3TkF7D6D3QjUMEZNJZxFu9+p0WrNwljJgWROZJoyIFBeFVw1Snl28PbUquqrHOjw/NfqD/P0oJ+rc76ceXZ+1CxPj/k3Jn9tDTCVyDJly652eBOTfthkI4jc7P9TZqSkMhmJ2nMUTK35FbhwJskNufd2ZX/g916/1r2ArjXCLkdk66fLGnmJaoQTUmnIHlQNQ8zImmmcczEMT4tSRW5iGXjsXgzMb8pN1SM94bd0qK5hW2AYaDfTQda+YZbNnC1oTZT0uDPkxGUgl8U6BOsSBXlkv7/y9TGiYUhCY0plsSBqgfyAxnuyfEDObhxNCP5Lc0NxTZ68sTgFGXvHsqDb8AX3INRHv2njeob0MXRl7febX2RST4/3QH7lJ2qbdBsqLa57hLePeNnhOSoA+oK4tLdk/qkZWb3C/eLN6nNO6a3M+xeT7WZrJ8HWQteb/WxWvZ31EsD5njx4g1qYK9BB9R9btugrIaeWdQ4sHg7BhP5Wbond+eB8Kvc4ctNu/cIhaB5FvOiKTR+nfLqniqxIw4tqYXWI0EF4IT5pireCkol7NW7AaBsCuXGqeK+zYnKfxcYjH7R3YCSfczQtWUHN66sdRfAin2zVz0NFxA46dT2UsS04duCg4ONeTqV9CV3zKgSmRR2MSrC9w+smEGhDHC+ZL75xU7JQsIaHitRcmHM1tEosHi3n43LTwc3bOVKgTxMOsNomiSVos9Y6NyEwCyZu6DI6x9p2f3YJOlQGjE3CRjE5Hd3XcuymW9ovL1kcF/XxPQdjRCunDTFYKUWoSIZmZ3+kTNohMBdG9JpbUfwp4AC19e9pOOd4s6DfdHCnZAUpVb4TaCMH1BryQl7xVRnJJ7r/rjFMeV2JBaABCZeirFdKXZBozdskcv4W/yRqjdazaCs4rWpmFk8ti3n52UBryU02gX+6knfhUBSLrNtdc4SeMOx6NFVwiqx3G58c5jv+9ibMgdpzTVtlBd2JyLJG6mpklYzKSdXQzLXh3tyDsDenSw3+FYEJywEhvVCvo4D5Y7osF+7h8Vwn02fdxddkvQbpDp9tihetHAdYXdEwHOtblZJMb3jXgZ2t7CbAyccFQmgcrKicfHrzfUGpgWzJoVaWN+zBcwFWTnK5Nu9yzf5Kgi5Si+J7IiUd3IHVfOADVA+7UvrVuzejH77B48PsRs++xdl+1rHWptu6834PDI260xv0v4cI7JWjEK5fM/KwUfT4Uyjqhm6m6vyAbJ3UIY5O7g6Ds0CJY+QYS4h6oCNuDsO5rX+caIFCRkVlmcJmbOZf1jm3yFvR5xgE/1lNHAhrHFRPbgfcmFNkMP6x/arDu2e0F9K+2CvbInEZY7M2iPKU8ZxqKzmYzb3h0GK5XWtipVaR0ZMmgs2ZAJMXWcrMR1rWvVJUNrkjnaOERmVkeSlMAukhB3zOKOIV/a+dNDszAIzDH7rMRVMyQ7hrW1eAvTW47CK4WHcCT2Ne90qv5oKogiNTaxkaMRkgSRboAO04wGPxCY4wp7zh9tZqsWu5aRfGY+bpNNVkVlPT5jkDdYRBno4iDACha0cooW4cm5uBWmiLS8aAOdAgzOwIa/Xiw3Zd01Kt/pm8sXCTEYcBGlz9/qkrj2WBpIGLVZ3FWJ2zFeqCgEgpHPetCJlCkcWlErajVbv/+Z7ECIP+LgEhSozVXuEdiBMgMGo0s7y7sc+KLYrGBl/1oJIbDupjYKaE+eyuDewaE4HW+ceJDpaa8r/8f9ACPoIQFvelv+I6MNac15AxbDlZwE7wnKxBL1F9aRb4P39ktAfzZxMZZcjBSLD6U8EnmVMK+NKQrvyGq3XXOqtNkN8c1dNLIORHtCNHLtXycArw3NyIgLpQnWmaWYj6xcyFwGV638JY9DO2QN7JJ/LnbuHlYnySq0rCGwascqbbEKVh7WwSqhuTh9nvZI/oDMRnCxndfqPQ6ppooFHZRWvjonbtqLkmEvZ6STZe5FJS5uty86TK3tjcz4jYPoNI1hmx6pznSZFWsINaskmPqVjhh6vZoEF/d/d8Iz8R4mtu55RWqGRSe29zfIBiWg7h7z3crUWXuuo0TAPciif0aBOdvAyCMDpz8woJS3Ie2vSbCE2REy584Cmmtqgxat8XSJhxMPl9eSwtp7lAvRXb5wd2af3oWze4oBJFkHXaoKYUiDjBxiHBAajdupxmnZgaN66R1HaL9RxLVgi9NrYUbIWPD3AGQ4KjhZK25JSxuMvAGIWvqME7Fmiq7HQLmIc/L9QAwdJ/dWNxwwCjOBN4oo20z+zhJ/m7oW42HMsGMYN/4FmLM7v4vsOEWSjXjpxy2SwVvKOZpQfX2+Rym4fohEzL6D01K/0L52peSB/Nea+hWBoZg2q/uA8o/5fQn7JiU3oWpQT2pEUdxQnQAoGTFyXlm6VoMQ4EdRubxq65cRr6FyYwJ8TccYzvDQe26BWqYL4NHzZ7ZAEaUQORz2BXaApakWhYzpp36A4FbTA6kJfh9KzEbAgKPPoPk1F3hZnotoNYY6CxepcOtP7S+PnxiaLmdwwe39LuJL3H8HyL/dmtRZGJ/3fUnuzS6XSH6tFoH4v1fbP4RrshcaUJxEr+smhe7dDoOnPn7AQZOAJ8DTrJb2YgrdJwsCoGCH54RJBMVmC8NIg+FGjyBpIhf/t3MA1rZTSl83EECyUxjZVydTQ4D4p6pNltRdWZN6YiKqWRQhZlb9U09dM5yHctuJN63QQ9j4VRVRFqUATlVkmOdHc8REksVzlsoC6Kj6mlcQs9DjFeYIVNnr5qVYE3NhI6gdjQ3iIz0k/l89fK671VEk2VFm/JqlGWe8PWBMt0+b/vuglvU8kgSniPgjwy5YyJ/U6FFRgvL2IJMOn4S6xGmTrP+fJqwd1ECWKnTgL5Or2l1sErbYOznNVi0crnqqTSVSgtNN4G2YuiZZyjC5nXgA+qGv+cKtcGNmHty7hyKwM2TpxX+yGXoX8zEAcm1cInrfswPspzTnyhT2ED4bZfow8u2VWZ9LJ31tBdx+tnRIvtXjIafz307Au+soeHbwoxtyxN/ocTYyVXDVe87I584KTJ3nIWotUC/enbp3KWYul8TPbqOf7DZ3fObPx1M1Q8RxbcaCboHSDNGCQJXL3z59g1tl7FFQFfDCgeV7T/lJr63DvM2ON7ZLce4xiLYoKSbF42oEUqgOejwb1cKkNQzIrWmlwq6SdR5Sxe4GoodOw0Oih2PlxqkIIkUjoDCO8ggLYmqquuYx8bsELDIydeWYcj/5dq5LIOYOkj45o6ZM3RACPc8iLZ0D9EG8liDDuz4OobOnRJePeNXMhDVOP5LUkBzp2vn/f2xi65+paLzwIqqHIrjBJfwIf02ryhFjkZiHqrJNov6BZbwHX/oxACqGJaN4QCXD89aJuQl9VX/zHyTiXy7Pd3yEY3JTmHTEqdb5s+qz0eStaNm+VGIAPzh2jbwm7JvcgD09uTlIjRHHGribEhh3+wTQiAmXi7d3zqO1+ACEYRhR+5mYp6MlNQ9kFq95KtIUpZ6H17icPTv1EgzN/MGgyKsMczY0e+VXCFbes/TAupP1XfddYB+b+0EwtcRwOSXoE8IRenBh1ESD49eBmdATeregy5XtYP7ugPdHpx48F3hk52McQZnam2g3A47vy6gEpG3JPC4O1in0Uw3+wBL7gj9Cz6Nqo9YBjJhJRctLhMbxqD8HyC0HsW4oSr0G96PSpxG0mQNSaHN6McOGR7P2KVIuXHIuUxms1qCXevODnUXe1rU+l5FFbU3lwOTbghOthpVy0KT+bo6zKdbjzLy+P2lFRrWPxcIKhOae4aAvXA0DM2Hj7whzm1T0MGtwBvwtDoVo8pI4nTusuktglhKBWOBD5cZ3sZebcUnktSxgCaXUmFz0Jomy9VsHm4lMMH3fDxSu4cfL9pz7wf5Eet2sN4K4kc4g5LYHL/HxzqWErkRDfzsj84JOkJF+47IgyHSUyYI69EDTq7VkLuEuxvA1gQdPonzEi+/e8EXAHRVAuxGvSxQYL3BeFmHc763Kdx6PXW2+XNmTR6xoq452f6NU28SZfCVpcI4NjD+4eiYCHVl/43pMjp98e61bSV3p/JYaF2BasOSeGKzU2rTSLJbOQCh224G0L39Gmjm4wCw7kDo4eD8j6p88KQpgw4udDkvBTEznCSTNrmX9nnVohTcggAkDHw8RJAfYRaz+6eZ30j/bllEJisG9b9XFqhfL6IGV1INm2VJ1fnfo1szHKCyiZ3al6rPM+AIDD4zv667SPyQc3XvA4vLNG4bzzDOLsXalYRSdm1sA3Ks7KjRS3MaMB5Vg+3garmJWLjYseNzZD2yuWpyhR4rDeajBdEYgvmtnqWG1EV89tdDiEsLfzeppveL545g7glLhasIVeM6Bx75UJLyH49A1+Ihx1Y7jHjflWbeuvpAuvCvlx0OVVZZDGh58CdLP5qM+lHJUDDQxBfv79fcdWUDT/ik0ZdZ7+0kplhMdj4bNF4RPq9mQRtJj6hA2HorFBJUXYtCeSab45dhgM/jF0c7pqCTwij6RwbG7zXwmw1yCjIbLp57iK9V0PqGpAYjDto5aeLz+cgadj4k4eMzGLQpvOFaiOX8N6QxbCeqRzXg4IINnOOnbg4qn2BfDOjx5yIYSzVGAI6H4zQN++YxzAsj44buL0ELzwQgTLWWtc1FWwMk3jhHzwTl8MTJER95Z7P8ruFI0LIi7xmnrQUV5K8BwZCt6sQMn6JWt2PRW+cDhNs30uKJXdAhjIFgRdsSewrZ3KjsG8B+h1bLWHeLSqEgqw8O48kG33PFPJpRVENrYxoRk6lCBnve6EwJlHJ/dcFlLGNW83UIwp25EvJPG1wTVwAeEZpAAc6xKbXysad5WoqU+ZYJwlXpOhjxWL+eOalv6/etd/lG/fFBEszAE6C8bTL2fG382w1b4wgjokQDuDCXnXrgRtNDRba4Os6P8sI2UizpVK1Y6ghObYnUdKhMFq6+yrBthWVjiWtBr5GxyakSnezD6JDqehCBFRIJujm9NchsrPNeLkT9EWwI+a3PzjSukuxYRCntV9KGzWZ8XSutnhPxTNglJej4lzX/KLFEfi+79QL6q7mve6c/KDIFTNKNNw7sno0oF914cGvppE0S7gRSTfrti3f4fmmw0LnH8zWHDq4FxMR43VbEZXb4VSknX/9op8Wck6rGNV6zFK4xUj0wjioXWWKuJLS6uiDlXVYlnydO0z54oC/3ra38D2JKWQf/j9jUpLDWuS45WpHTVfczJvM/FygV1ptca/SBEWCzfXSnlIJ5aW2QjPVNPUUi+LCivhIdBv3SlECPHXtS2kwQshIegNHkfdGx8/dAQruMbKWQ1p6Iqu4h4QtaN7YX8NRlXNHhsjbsYxiycYhL03R5H7bFTLqzxHXdjpI8O6sJQtoN4RIfI7qIdypZTQ7AD+U8qpL46KvdUrAxHZkwS+tOiFstSDCKec+4nVrL8YOxCkHVys1VJooCaXxvAUBEUUarrwFsd7JgzYnRQ3ReNUDxBFJCnpjKEogAKOxppOoOOmOTr4ZgWteaMXiQwe5HxbcAMlzZU091uVTRFL911kisz6FHBO8iGgfU0zDefjtz4By6pyoNaD6T5TecKx1KaP9D/D3/NRBDHvPPTZRgXX6UUnHOX857HbpnvDD5OoDTcXy374RPI+xuTbaHV7b/H6HuPWhRou4GnWeGM3c0WwvDRDBS/mP4EW6aAFBgTxwEsu68178Ky6s/3HgXy1KdgRjzIZsQzJii+j0Bglz8iUG7kZz79KBD8WWp7kxxnY3MwitVI1qGUzN2N4lIIUHwV2kHs5nTcy32RCRF4iyEBcmACGasnjb7dw2lWul99BP1iTzsK79rfYbMKVEcxKSs5/eRQaJiCvO2w4zaWnQytPeRqfN6n/gBg1WVdQTDVu2AkavtPSlODWxC2wuplgOwiwjX0hwfUV4LeJZUjFePCu9bNIGRUq7LX0FQuD7W+DSUZltnYaicnkORWHgMV+QrXuIdiUU6SrmlwWDqnY5mhODmjidpHGN/BcwkrlAwPm5vLDv8+HqY+NoiKuFrLXhxxZOh4rvlY8S4KYXNHeTeIKvlq71L5QgKfSHdQCrnBtv9vHibxN8s9J+zbqeeHBtuRuan5OYo88ghvHPewIEJzDN9hevbJ29+PzFVIxFkaonixBt0WJwupUAHQZh5e4egaLyEVzwrQPRiPMY1siO/gfQvz6fMTdRa5XsDP6Fj5+RPEL1r7DC4wc0GAySQfbbunV/wBV2++OU6m8qAKm/2bXIpPzvRFNNnJMS7v2XkcpHGtnCHb3QS9kMmIhTVnLUvaeUxahLnMl4DEz5MbH09GueVNVChOgrVejTVx4g5m7DreR2cV5FPNoeBNoUfTVNvtrcFjRXVuZSRJZVK6CVA5azBsgXDG+fWnt9WtKfpPvAvEi6jKaGzrVoFTq99ouQ8ifnm7QuB9/LLGfK3dxb7P/uILhUiRvH17/u0oh0OJxTwIukHSyFUDS4xSG3f+5VA8hT+fgrwbA4LUYUc77F4cARkuq0c+oDOMyjcw9dm6kKaNS/9ChLFVUgA2+In+S0zG4Amq4nJThuXmnglNs9pVX7Ver+y/ckVjEApZ2ILO4fmfkYXiEw84H1sxwW431SIBaGFcgrFWDtTA3FR/f22iCEXyApHRVrjXbukUJH4Lft3bFrsbBo6SYn9orvh7XsoKSaGigJPhuJ99UehePPenegsSc7wtlIl2GmOPxXglEJXWSXHcmNvrJq7FVq+1QeQ06HSohT+bvyJVyGe6z0YmdRk+xh0puPplzaE+eTwwaLCP4L9pctJfQqXWaeSg/5coqt0TT9RPB2gFDTzns8U8kYMaOKTkW9SsXhV8RND0bVjn+cA0AwchO+G9+zEoTCN2u6flIRtSnhiEQj0ugmzRCBweBZUO/13a/KN6d6Y94AX/cRIN/B1tjRHWk+ulKpCGqH1LFqNu0lXLWbgtMnk9MC2J+P2jH55wHcvme+0PrXkzXBBZarduxPtkEzk935AWu42Fp1CgxxaQbYAo6KlGfDE/wvNsQ75kICXOatqccLmzHh4LXdmATXo5dAbgMGskQxVbUHDriWnHChhCwj/w9quLGiREN0/Octi2zx2kTU794BZ9zet8gUCehw3BI+qpHxatUrAqd2exkClK4txNCjpY3TAqBOUJe2F7QV5kv1rsK4P0iOEWQUosJi5cV42ZMo7W0LcXIkSmuK00zYIhKGAe9BTDxFyDnS3eQI8+i3o+0hhqmEt1S4ODePOUiCquS45g28I9zq+SSckKfC336biakbRI0yx7XZDSPVb2hPWxJJdALma7404fa7vDM7U7tLX52qiE/ASKTAUQzmYUad1pgo0KuQv5sAnT/gZk6GmIc3cu2/7MqZft5twYtnQDZE8f1V/vy2UC2XlkpBCZVKNJtFtCVn9u2Kc99jYTF9F7oJmdMQ8+b73OJXcbdS8X7u3wdcKywVJEQ92Uc5lBf79TKfizwbXLLLfxMIJzz0J9Y4LElOmbmNFiO8SLg4VjK1iS8b9eQxSuWEB1/aQkynA3Mf5TO8hgnesx2xLUb+hp+SRVeIx8acliXAsFm/uAxSmg6pPvtscaO5zeDmVATvZWjHps7bCXl6SGH7OXGmaa/Wpf0w1HZIn7SM8zxR1Rg5Ztj9FLW4VUGyCa8+9hQaijHPNmx+pLADrgLfuRf4imqN3AgYPq4ZO0OtbxBwrz5+n+Y9LASovI+MHKXzeDBv5UmALCaK40XOe348biEVhAKwdh3sHvw84eLpnbBEBBYJrDDfbbyZrZ6ioMbPQ5/RbOpZGhoY2aE5Jrfa4IZ68dCFR7/yZuKBU3Nv1JvMYn9c1F09Ajdg/0C0hWR29ryXfozGlVdnoAN0rRg2B/KyJsMKoOgEq7UojsgBjlzmLiVqbUXVPG58HDLI7CVpzyqXWOKtbPo3fL+bx+y54c5H/M726k14el/r3UQNLrexoWuzOyvzzfhWIu3zCqjWfcEaatGYJu9ZmO3ZxYGTlVzBfSzv2n6/F4DVfGtxUPsje/WUJ90F7RQzrmhbAy+qWd5oNXqNvd/F0wWdd95+NgQAnZPSzCWjkiZ5bk7Jf8Syu9UsjCdjp8RujMFEUIE5VFm9I7mtL2TZaSwx5PoLt7suKQich0NL9odRIujVb9OmTOZS2OVFiif9xbWie3pcbzsFjShlKzQ3rBqL0OBnlS2saVWqGVkPNlfeM6Ow254qOE7t1BrSD9/TFLyUQyA0dfvMwGeHZzXSf9fxHE51OmyXTQiU37X2ILjNLP1FBJ1WaB4AW/CF3z8kUmIoi5QRxegAKGEgMOXidl/vL9Vy1goKnoBHNw0NCD/Y27UpjM5RFXEYPyhieEbDL10n9wDhRAu2099oMVi0bfZH410PVcfogTAOQ66le00CYeHtTQuW/8c6pyBe/2hNhLgoKzGxpVJjXiIurO4L42br5U24J4oG6lamPY9nM7V0EmoWhZvlxBLXaPuy+/EWhoblXLD0ypaM6RcPtYCRWflmorY8tOJAYPEVO84EeEbwkqpyC8Nd6sGkEzzH/4fkIXTLe/qRJd3lLH+IJyxO/qhse+JocxHzeLTqfTvW/F6WYPYZ5OF4Z+34+mRXBGSGoSdUJ1aVtMLV+wAT1olY7IrranrkoENZzTv2QLOvzgFuC9eLhCNXWOytUINbtWW3O7xa9XNG4ksTDgoCva/WwmuXXJVZXInNm5UHpkNx/6PKhKU+05jJupXqCb215PUBTdLZcOV582xyb3VU2D5pUzUX+g43tw3BuHxpHc1UsLoti/Rq/Ua5Mo1wTxxW5iB9bKNOJQfvRnH4okkcrSAk5qGrE7uhaGBnXV2l/no2/7L+oiEc3w13eATJu64hecO7/sOCSnZq+R7J8P3rIoiSN6j0rPkenL1GE86zOE9yXMvRX0Y1+hLfnTgsdFoEtghRISh+9wvVSbJBOkENNauRLq9/D9Yh2M+eAx8A+ngB9O271GuLalCykRI+DACTaEATdJDXyMRsUFm5kCWfU7YxgNO69UySeWAZ7pjS3+q4nvcc5kouN6isuKIW1P9dhuGs+8JLrHk0nTasbi7u/vgnvP9UZSQJBRp8cOZRp1oLEZIJGZQRCsvpi92n6D429MmgTi9e0jQMAqG+EoZ2GiObc6nNAy1uNKSHipW4NvsfKZU5do75WFYE1MHm6ueJmRkOYiaj/GFzm+byxIrch8ZZaob2q4MyXa38zRlM0Yrz9kiSC4sGtf21Wlx50yekiQMG3JZECB1G4o84PrSUeHZ28zf5+WkjuM6Lbw+dSXhbUB7F6PlVPueuwaC1wUU5uOrJKgt67BQ1dxSrD61IRVtbWtRZ1kbKMYirQ9S2l4Zh1qFeNh98oZLYDVuytIIumubSgjloV368g8yS9Zre9dEmMnHzWnBf01E0bh4Ufcv1A45MzIGNXkSAxLfiaGMz6Lu/ujxaAt0Ov6h6eU4+EUSAba52+DeSLduU03bRyge04PxIBfHfkYcVTEvs1rL9iBy/rB4bUGyPb8vB1y9cTOS7h0B4oiwDZkdfoMzh5aF5wZ6veFnEPsQuDwgFkfuERvNivXBgwe2W5L3bnS4dcCWzHANXCuscnaJjS6RLz9eKEWG0qzqBpBf1oWqWr5WlYoT6mkPqqSj+RE/OeN4FX6fZmfAtQvItmLVI73bjCNq+aoqdvkP8etYGwwJgrmf9rmahF9WzteGLtHe0uIn3riS6v78dvdaxwMpSoB6ICKh1NAP6ec7ysynm1wXmFLq7PuPxFICFxHBLsTjXKYUS3wXkizZdieJPxPd+F8wkQlZvdXZpvtHix1jZui1Sv8bmq+DEu2o6lqL679a2GWRkhDWK/EsDwbHD93Tu0bguhPzSnh6tBpL7l9YkB/wPQLVNeOgZFi+gBDQVxbEBYA4k7ogN7nvda59tvEGPhVUjeYi3PRt/Ob/aaOzcN62S6fZu/BzFxhioHa/fkT0gcKyXTOkMfKDoX4org3ogK4y+efbsEpweJDrUWioiZTlWbGEdZ3FWl6SPH1cDIhbOCGdpVd6xjlq1She41/+m7heF87C/j+UZgEzvXu0GwMj7nRqYNreVAgNp9DeZIX5GETLmco5bxGI6r7aFCIluzglFoB+W3Ixp5HiMPdufbWjavgHx4Jn4lDvayex+9YpjJ4+93sbP3hMLGBRjNlj4I4cga6UxhkKU7OA0fMr1StUCRJeQ/SL5dft9abPAlRESeKJTpvhRGet38d/dpOR6YcAQl3N33x05vLp1PqLh9yWreyqVxPq8kAzYQcnmNWwPybB+FaEnOP567ZW3fwFepCYRS2kUgsR3MXYAO5bq+oAHWSJkmBRXfn7EqJP7fa5AuccXk1E0C1RDByOgnvbeosIDQMXheFHu0CHbDp42cz4XxgJNcrp8ouzp2FaM/UZ2EzyvncxAhujLCjj0PDXSnBuXjcn1u0xkWqtLYxgpd7meRxduGH8qJcHxQTbS2AIjP1KthLIvqKW/2eM/HsgQ17OEgVv9wmmOwTlCrzpaS03jOTaW96HR8moX0VvjGfTEz8Y04pRx3quN11ucj08/YGpXh73CHtmUrhR1WepFvhAs51XwT5SBdDPtbwMnJgKs0aCloN3aevyIfwkGeuAqufadLdmCO9CsNFEAuUs/oU5K8cv8nEd9w4OLsupayToZz2b8xASGI66i1fkJG8nmwyAQKDkOHF5vmOPE9/EgaE9sR9Y0/Qx5s4gcPtzHr3RfH/lMOc7ILF6o5IDXBBxvpnPPZN2VQaoovbPddFDRKBst724BEBUGYcA5Tgj7D7Kk9fPVKyJEjzDhb033/LUA4RExrEDL2hrkDOV66jEffdd5fllYDnjXEmZOhWvglIZZ+phFMPS4VdFhID6q0DTJp55NOC7ToYQngMm6Jih8RDibAbf5c0dbhfmx/OR3AmhOI/awDv0mu62vNi6thKAjTvyxTTFM7/j4frgMQ8DE0e5/H7IwgGH8pR53oygFnOGxy3goUpPIPQpve3VDED9e5Mz0fk+CEpxEqAxOJyE4/3SZVPaa+C6sGqxVdXrkbUhMK7BmPISK7+YrJYrShNHmu80aFuCgWL5ymcoLDhLEQ8n7uM6scoGqnCequVYMLpI/VDN+8b+aqKRLgNlFZjI3KFXiuI5X6FBdENOyHWDUww+CHFa4SdIrXz1cKswDNrO8Vkm23GlBJ+ERSJRvCp27ZTknONZbN9qRW0mf/HC/7TkiNZyu8yoc7qRB2nUQQ/JPHNRDdXUneTaj5Wzq0aTqoTpSYbL3Yf5bWQnMXru0xrviXSG60CaBX0se9sJxUVE5euJg1tTtvCM84s18Tt775rjgCwVnrAfVgAnzvchtxUHl+8wgPpKDHYLIHD3PJCxXMri1C+ivpe1f7yEdiLjasulnQC1fksw0H+qQTpdX3q51X4qJMYblvhSE46zXR3r85fqhYUf+vv7qgGqNt3A9c6QD8At7vMJjicDGcNEd71h9jKSM8PQBrg0DDOoXHfDyMucxUmVixyQhgdt6DGvme7SSDqyf7vTV4GSkTU/5MRfd7WGYbo6Iuk6b0YjDlnAnFJOj/SzP8ekRMYBXj/u/d5NzJxp4HgKFX8r2tR+Kl9ycNYLV6fw/D7HjLwOVLdcJt362RkmWI6Ne3LOxDNsKjLqfcTIzhpUB0UdoStza674UsS6WO4uCvXJ/a0EeIy1dFINcnOXpPlDRxyf/CZqDBKF3EvZilzlV7AcUEXn4r0AKlSNBnOAuzbiUtjB9onlp+5+xnTEqnBXAoplrts5x5jSWE4ZUThEaDGcitcYLCHBQVh+Dr/z2PgxOT3PL0G04yTJBJ7fVxTIzMyALjc/byB1wbHLe+OHHQ0/4HGjou25xadU1KiDOc7XeBcf6xK2qachSWqZY8NL1Dd4GTSDY6IaWWdK1PtPhyU80HQ8a+e6ycBJ1cTqn5YX5PcRvVjM88ghpBseF+3hgR/Q93EXGRRh0YbLNPu0qNLQwDRLiiAICgPIgYdHSOvRxUfzfW/e2fR3E1u+GPadhH8rbGfaohorI24bOvjHfcOcYOOaM/EAsr2pDh9MKAhK05HZ5pWuvNz9ueErt6y5uHJyYke/zLFozSgkIsjztN+FH+pRzhpVVayhrYTWAt0b5iO1+rUPSG0xxZVIoaDyWygxMMOd+7MwaQerwEz5z2ZJ48Y3HBcxDdJHkeGqJa/NVjqTT7IvThSzlBBNV4SMegEX3j7Px6bQAToybKmEJ6lbkM9JDp+jMdDwuzNm9f7qjlS+1Xt71YkBYP1a/DBKyuv5L57Cn/DEc2fxHUvcD47cwaFj7JGbnE9TDq0sd9TWdJghbf8BWooVYD9CcaO44GARzm+iamzt/2O/NgaRWUfILYN9aNHkosZEvkYmmxRCepl6dfhfK5iHIFcKNBHmi6oZsuKcuktZozszFHL144+07H1hr1Hccjsh0W0TQEtgGUEq6M6OUInZyEAs4BnH+FwgAn3YsQXYpK6MACpuamocXR7tcoVHiD+xrPiqQtM7RKp6cAKGY75dF5XabAc/9lARXLMXmYLrD9A37wbsHBzn640RXjIRw4C1kqOkuUz9L29APvv5FmXnSwg5qPR1gH60keVbKZyeAid6f8qnEE+LCfRr0+SRDecrnUAgyiZRUOHJDj9NCB8eFqLZ2uxVjpoVgbJjFfebOd8D2a38zhOi0boNcTtVWQwp8jqWwf5Pn5TfvelA8b1CnG5VKdexulhRoaA5TAl45AF6Q8w3GZnELslkDqOL3VRYhsfbQEadYEiDGMwh3bhE1YENGs957vJmPq1UsP6fEVDnHRvNdYkT9rmHuRyAesJjhDhr7nNcz/sDijiGN9Q/d5GC0y7eWvHSuEta6+Av47/R6I42H9VsIfe3yXwrGpFP9vKZir9eTjpjRNpwFe4RBYse3nOlB6LUhW/S6YNtdxxeY76MYs2r1VhTxqOqaiA0po4JeWO99Ady+Fh7F3QpUZXsFEl3D4QFvoUOC5bVVYRUJn6m5VmHsaRJTnION7qZTHqMzvgu2N6AC+f967p97E/QWCdjVapbMuBorz4iYM8aJ5oQVEHgR11WWEcrai+lGBbzr2pV+6G0PunKJWoBtI3JHTVd+TMj+GH85IKOTcDQBnnDyXPiOC07PXJgtBnokz22O3iZk+g21vmKzz9Id73HQ1eH3S6ZPU64uMlweXNqBSx3JdNitT3EDVtWz66Sm+Pwb+Go89hCOS55zMI8npK/ysgN4ZTWS9htnqIJCTA371M9BTkseCSKNPAqKNolw/Bc5CY+8tJvj+6+sPYJXgZ1W+20P7PKXrARaARueuZGqbHduIFRelhYMyjoKiBe0tLQZNLtr17xzk6kELptdUM9QixwlRCx2Zn7LxldRhW7Rz0cALvP4cV9AFsmmDCcrtCnGTkCZg/34a9U4JCmFQqtA7DjgWIlDmE2Dh24uDzysnVaszqnJyMLoJsYbE/YtcoPg3AmfqYDZTqn9Y+peIAUAkT7iNkZpswWjUF1QdsWklEDsv5F8iMCc67pDLs/AR1NE6HZ89zs3ziY694nQtLaxRQfigUSw8+FCqDOyIYqaW33llDNq83tBskqp2lTIwAgqJYpOdqRRLTfJs2c9wZSIgmu25Yv9LH3nosujj8aOgFjzNfk9dGNUXzjnATep+gGoiRxrEBT6xz3gL3N/nCD9+3OsEp+9xMfXwvnci7QpCSj7L+VQnOuSenZO956lK9JI02zqDKvkN868whXdkNai6pkSSLCRziixcbDZxmiuIubv7/zdZCG3s0+UTrJRm9OlCJa5BorCgT2guC9dhJREYiJsUd6/FeKpnSqR+UkC7EVI4zChk5Y4A+Z3RdkL7utafd2oylLE6o5vMMOqsy3BQJIH0bl1/vudJjRGaiCafUobaXoI8nQ0Fladhe8pkHk3usFHt6se58UipyMQCpvo2eoC+vxX8RdUUmKv5uMbPFMbvstiUwH2T8mAGOoPi52ywFDzHUp9Z2eRRBClvTo6iZB1A8uMDDo4qtQKlOHE26d4LSJLG3FEkIcGGHrj4D8QoLeBY5x61lCo4KSZx5vqqdcdLnLZjmAXeIvW63kMHHu2/g05QfvC/Yh4XHBnbO+SDogk73ITVBfPmwuWLgjmDTOPblmVbgtlLgD6E1qyCp3WRxd8JyDt5JFMSEPvXT09gI9Xf4MtwT2Y34BYd0ng6IMS2q5fOOLdPlhRHbfR14VTjaHwil48tqroUqClC1NBEJjFktGOJBod2gqDueEgJu9L4tqAFrqerRurf1IAB8wP8GXXPbd4csU55xCH8s/XuJLuNDEb3G0sMMAl6sjSlqGMWCTAyHHsLzSm9lY1Ank/Mh1M+9BJekJIOXqEF0QN7lZTU0q22+n+XHZNQz8/vD8f5w6v9frhFP22M2ZPW0+hLRZmdMTcOGy7op9HqVnq07aoKYAS8ZCypepfil5cPxEFVj3l64wm0ko4bHnDrwy3Bh40vVL/lBfqiNtHW96IbO1XqrBjMqrapQBXB7DwysAinl1M7NFc+YFr/kexYGBO6Mv5dDBfsXNhMOO6NYA7UJ2fTJsvZ2rQpBZQlDzekHGqTEHD1HGHN/E27SA1LmVt+ocTRM+xmTS+eCD15153z10SabNQyhaq0613Te+G/5r9G8C8ySlz2MkKLxGwDRPxFucP6tC3zZl2srptRuLOARVw26iWhYA0QuwS3vgCF4eZfIpYXp4tq2oHZqZHzVWsIH2c5N6S7RSd/cttdvjpRI79quTAFHHqK5zMnGbNHW0askLytm9En+vdeQxjQuwk7iOMbr7UHe8A9/gEojyNxFHrUb7h/vA0Rb/xM6/Jgr+RqAXu993JpQck+dOsy/cu77eJSfLtHhm27sZRFz2uocFKlck9z/zyfJFA2JFg9n9gmWOvNWGByBlUdCQCC9Jd2fyLfdXup9g0m67EVGDuKnA0zttSVDWxdRizvy82LYVdgnNSOhTuTPiMS7TbUuCNBtSo9WNBWJmKVAhRmlsYf/AgW/ku7SywltFOvxMuqC0yon2hgRtydbkt+Ld8TujcsP7Z9eLRCqpka7kdSF3hoWxsQ4WAi19J48kQsnN/DGuHA90ecyPho4fNR5Nqlr6QwMGhOW6ZaXpbUQba93Fh+Mql3b2h9Ea9oqCQ/LEJCh1M5jWh/yb9vfByjX1ybFmSp8VAUzxhqbYJGAf0onA8RAdLUzoniueOYhSXzm+wR4QrrgBypdUwsqA5Vg3F0qi0h+VA0RZ9FEOP/LwWRuztp57vcNp0NxxYRvXHjcOh+fLwXRtcXMPfNIhy1+N0CtNHFIkYkYBP2Fqg6SWjqEImH2TvtnU5lmxorHFRKZpLTz7c49hGAiTq54u+2eW+n1PK92iswddtXkDr+7oaMBEKBX+rsbnQRbQj8q/zgHAW7XgNQmKdPFXM5eL2/VGfUFOP6nqTRKc8GQuaEuSQxyp2xj0UQoyy8LmFuJ3YfcWaGJT+Tb7b4fwtCX35bwYxJcj6FoeC/o+SM3bxtq0hMvmAzegblOVY8edzBub8YENiXFshEKdudXxLlNYRb5CCX9fiW207vVAf6q0tnPgPQOaGNtKQHvICMAaAdifXycIpYdDhcePtFYKcByK4xK09az5SILSVNJjZp0v+xlpakUGCgA/VrhYyCRSvBgaOP/JH4uzD9PH+RH6vbtd0Cn0bxdI7laGWqTMMblM2T9ISpb+/g3oyd9I2LhBCQw9PNjjsINCYBhQ+q1DP0vTcr0DyyvQqahIW2E96pevuAqzwlmlyAnJQOSjPNWqvcdlzdM38SRaYMtT398Z6fZa7xBA4dJtkdpPICqecYxfx4r2oYbvDKGu2fUmu6B/P9ICxecNHIDiBvRZAEGtjcijUxCoxLJQze7TCc7Tpblrn5K4tbivVbHKZ6HFA/+C8JZAcjweb/Zk5jFJtJgapWjwlRgmGcIGKZGQE3dcaqije7zJJ8KS2hJbEgm/O5l/uvz3V+DKJKhXrcrK6HrOkX064sSlu9i04BHzbLX0Y7reiWUIABdrPMHgOIVOuqX/3EmgHGQKYH1zTuSBOin3V6EJE/Pun2DXV9U0bOx/YOBTJSvgSlWBP8EvumEDBM/Y5IhDGnShDxmcXifyV0+7kBnbCSpkun/iwQ65kHRhO84AyVgQEuNQmbgcgnkhLDRWyFPeFfUcrdW3ibKwEwz0P+g3d0gbeEaBo7eBN75Sgv5CXSPM7TqPeX9W2jKojKWYGqHtvBBUGRcFD/uW8DtERHmQfazbPQtWuKo6bBqk7L6leBYL9PxughdGUfjH3KJ6n8vMrTPlVky5/Vcf9WJQOiKi8gFOOc1R4LBMRwtAXUTevGJx1lWxtSTj4FRY2h2NeWi9z25C8rSWnzXI6Oxoou/ko3f38mqKmdzLdZQKr9RJe5iRgrf43KtceZcymUSXmwvVNwUjucmhEzxQJc1jUN+Soq6aWQVpIxWdvYy4wbOjdPDeE/S/JP1hXVoJdhg1ZjnYxLlZyBQ1Zs10KrQEnNajuOHF2yFYf8TTOiufwj6CLUvYOYfRWYxOQw9Z+gCuE+45Wp81vNGdzbqXbAYh464R8yc1fg/yG81wFS6q00/gqdGjWkpQLmro39eDuXFzg2eQpDdxrucJf1cn7vPx1evS70L9DgoRbHyt9Hjv73zvaLJiMqQWKFJF73pp00qFiz96lHfgSKYEgr43NDd0IWbhdAqZ8M5ti8ioC10HsDUv+GLQZr643SY6jRSbCvjr5lwfWnlqe0A20pkfUF5A3cOfGqofB2wxMxQmYCpfb3EiToh2ZWp8vuDc97Wzd+S0k3IzQNul+D+e3zT1RCIQUULb5vmDd64D3gSL8IpbPj2KSUndxJA5BHXpv+gy8xZFLBx9qshC8RqGYcds12htS5TkSkDEmJTZWpQHwC0PrVAvdyuk1HTi4kMGc2XNYG9I7cLJNNKdjy93FcpHyfbDuE0ZAgevQPZPYdrk6PXtgbrhqrierYHZUZ/3ZM9kwmkzr+k3NWlQ+AuGuibypS9/FohfEF+8PWJk9apUzStfS3VmoeP9+zCbTWTBUYY0LGa8RG8E0bA6E2N/XIbGkaPxH5jQsURyHLy7I5UH3bOh+dcr34cg2IIkngE0GhPtPgUiHSXv5jl3EboMJ+TAkfEzFSoVaWGIVBUFJ/++Umaoa2BOd5EOOsEWtxfsIbA3PRO7GBN/dhogrljL2AySLmyjqtbHS+rEE1ZMIdfFH64N0LDxCPYfq255+uot0f299q1f5Rup1tpmwUKtNBHVlK3luzHnLUYeIlIfd+IPdNf8Be7WtaW9E5Dbpk91F1mCuwRw3/nK32BCu2t+KUuFVI+f5FQuod5zJoP1NXGCWzO96H4q3VlEGoSKQ+vp3wmki1THlaVcKxAtB2Bz8DEYipGICuOsTikrf+oBKi1cDVvYWFQhjn6l8qPGZFA25K0rmcHi18maeFY7A+VyZpUYzoFbaOHX46xYV9vHngiCuFS8i3TrWkkMs8zFBU9kE1lnQ/prGmhIUuaPariBRd9Ws7Hbt8LEorsCMat+T5CThbfq7Mo2JDtX8+jmIAAA==",
+      "destinatarioTipo": "jogador",
+      "destinatarioPjId": "ficha-my9claa9-t2txb",
+      "destinatarioPlayerId": "",
+      "destinatarioNome": "Joseph \"Zezão\" Grimes"
+    }
+  ],
+  "sussurros": [
+    {
+      "id": "sus-mya8a28z-z6e6l",
+      "timestamp": 1798640777699,
+      "hora": "11:26",
+      "dePapel": "mestre",
+      "deNome": "Mestre",
+      "canalPlayerId": "jog-mya85ga9-7t2wm",
+      "canalPjId": "ficha-my9rv7t5-z2shy",
+      "canalNome": "Gui",
+      "texto": "teste"
+    },
+    {
+      "id": "sus-1798640856167",
+      "timestamp": 1798640856168,
+      "hora": "11:27",
+      "dePapel": "jogador",
+      "deNome": "Gui",
+      "canalPlayerId": "jog-mya85ga9-7t2wm",
+      "canalPjId": "ficha-my9rv7t5-z2shy",
+      "canalNome": "Gui",
+      "texto": "teste"
+    },
+    {
+      "id": "sus-mya8wagi-viskm",
+      "timestamp": 1798641814770,
+      "hora": "11:43",
+      "dePapel": "mestre",
+      "deNome": "Mestre",
+      "canalPlayerId": "",
+      "canalPjId": "ficha-my9claa9-t2txb",
+      "canalNome": "Joseph \"Zezão\" Grimes",
+      "texto": "CACHORRA"
+    },
+    {
+      "id": "sus-mya8wo26-pmp7o",
+      "timestamp": 1798641832398,
+      "hora": "11:43",
+      "dePapel": "mestre",
+      "deNome": "Mestre",
+      "canalPlayerId": "",
+      "canalPjId": "ficha-my9claa9-t2txb",
+      "canalNome": "Joseph \"Zezão\" Grimes",
+      "texto": "CACHORRA"
+    },
+    {
+      "id": "sus-1798641846882",
+      "timestamp": 1798641846882,
+      "hora": "11:44",
+      "dePapel": "jogador",
+      "deNome": "Gugs",
+      "canalPlayerId": "jog-mya8ykta-ncz55",
+      "canalPjId": "ficha-my9rv7t5-z2shy",
+      "canalNome": "Gugs",
+      "texto": "pinto"
+    },
+    {
+      "id": "sus-mya8xdcm-b7mwq",
+      "timestamp": 1798641865174,
+      "hora": "11:44",
+      "dePapel": "mestre",
+      "deNome": "Mestre",
+      "canalPlayerId": "jog-mya8ykta-ncz55",
+      "canalPjId": "ficha-my9rv7t5-z2shy",
+      "canalNome": "Gugs",
+      "texto": "CADELA"
+    },
+    {
+      "id": "sus-1798642227896",
+      "timestamp": 1798642227896,
+      "hora": "11:50",
+      "dePapel": "jogador",
+      "deNome": "Gugs",
+      "canalPlayerId": "jog-mya8ykta-ncz55",
+      "canalPjId": "ficha-my9claa9-t2txb",
+      "canalNome": "Gugs",
+      "texto": "vou comer"
+    },
+    {
+      "id": "sus-mybqglja-97q",
+      "timestamp": 1798731781894,
+      "hora": "12:43",
+      "dePapel": "jogador",
+      "deNome": "Zezuom",
+      "canalPlayerId": "jog-mybqf5oe-z54gv",
+      "canalPjId": "ficha-my9claa9-t2txb",
+      "canalNome": "Zezuom",
+      "texto": "oie"
+    }
+  ],
+  "ofertasItensPendentes": [],
+  "eventosNarrativos": [
+    {
+      "id": "evt-mya7fkhb-l2mgt",
+      "dia": 1,
+      "tipo": "sobrevivente",
+      "texto": "Patrícia Rocha registrado como PNJ.",
+      "visibilidade": "todos"
+    }
+  ],
+  "notasMestre": {
+    "painel": "Segredo Geral do Mestre",
+    "personagens": "",
+    "refugio": "",
+    "viagens": ""
+  },
+  "personagens": [
+    {
+      "versao": 2,
+      "id": "ficha-my9claa9-t2txb",
+      "atualizadoEm": "2026-12-31T17:08:23.470Z",
+      "tipoPersonagem": "pj",
+      "modoSimplificadoPnj": false,
+      "visibilidade": "todos",
+      "selecaoBloqueada": false,
+      "vinculoRefugio": "nenhum",
+      "segredoPnj": "",
+      "segredoPnjVisibilidade": "mestre",
+      "fotoWebP": "",
+      "statusExpedicao": false,
+      "ancoraUsadaSessao": false,
+      "emCena": false,
+      "postura": "neutro",
+      "posturaVisibilidade": "mestre",
+      "statusSituacao": "normal",
+      "suprimentosPessoais": {
+        "racoes": 0,
+        "agua": 0
+      },
+      "identificacao": {
+        "nome": "Joseph \"Zezão\" Grimes",
+        "arquetipo": "soldado",
+        "descricao": "Disseram-nos que, quando as coisas piorassem, nada seria mais importante do que manter a disciplina e permanecer unidos. Diziam que éramos os soldados mais bem treinados do mundo. Mesmo assim, quando tudo começou, a maioria dos meus irmãos e irmãs de farda fugiu ou se transformou em monstros. Tive que atirar no meu melhor amigo para impedi-lo de alcançar uma garotinha, não mais velha que minha irmã caçula!\n\nJá deixei tantos corpos para trás, mas não sou um assassino.\n\nPara mim, existem três tipos de pessoas lá fora: os mortos-vivos, os monstros vivos e os seres humanos. Apenas um deles merece continuar de pé.\n\npinto molhado peludinho\n"
+      },
+      "relacionamentos": {
+        "pjAncora": "",
+        "pnjAncora": "",
+        "relacionamentoArquetipo": "Amigo.",
+        "anotacoes": ""
+      },
+      "motivacaoPeculiaridades": {
+        "escolhaMotivacao": "Vou encontrar uma maneira de resolver isso.",
+        "motivacao": "Vou encontrar uma maneira de resolver isso.",
+        "escolhaProblema": "Sei o que é melhor.",
+        "peculiaridades": "Sei o que é melhor."
+      },
+      "atributos": {
+        "vigor": 3,
+        "agilidade": 5,
+        "perspicacia": 3,
+        "empatia": 2
+      },
+      "pericias": {
+        "forca": 1,
+        "combate-proximo": 0,
+        "tolerancia": 1,
+        "mobilidade": 2,
+        "combate-distancia": 3,
+        "furtividade": 2,
+        "reconhecimento": 2,
+        "sobrevivencia": 0,
+        "tecnologia": 0,
+        "lideranca": 0,
+        "manipulacao": 0,
+        "medicina": 1
+      },
+      "talentos": {
+        "selecionados": [
+          "Olho no Alvo"
+        ],
+        "texto": "Olho no Alvo\nReduza seu Estresse em 1 ponto sempre que uma ameaça ou um inimigo for derrotado ou neutralizado.\n\nDescrição: Você fez o que precisava ser feito."
+      },
+      "vida": {
+        "atual": 3,
+        "lesoes": "",
+        "lesoesAtivas": [],
+        "morto": false
+      },
+      "recursos": {
+        "estresse": 0,
+        "experiencia": 0
+      },
+      "equipamentos": [
+        {
+          "origem": "",
+          "nome": "Caixa de Munição",
+          "bonus": "",
+          "espacos": "1"
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "Equipamento médico básico",
+          "bonus": "+1 (Medicina)",
+          "espacos": "1"
+        }
+      ],
+      "armas": [
+        {
+          "nome": "Rifle de assalto",
+          "dano": "2",
+          "bonus": "+3",
+          "alcance": "Longo",
+          "espacos": "1",
+          "municao": 0
+        },
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        },
+        {
+          "nome": "Granadas de mão",
+          "dano": "PE 8",
+          "bonus": "+1",
+          "alcance": "Curto",
+          "espacos": "0.5",
+          "municao": 0
+        }
+      ],
+      "armaduras": [
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        },
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        }
+      ],
+      "ultimasOfertasRespondidas": [
+        {
+          "id": "ofr-mya8zln9-ggsvo",
+          "aceito": true,
+          "ts": 1798642107922
+        }
+      ],
+      "inventario": {
+        "armazenados": [
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          }
+        ],
+        "itensMinusculos": ""
+      }
+    },
+    {
+      "versao": 2,
+      "id": "ficha-my9rv7t5-z2shy",
+      "atualizadoEm": "2026-12-30T14:10:08.594Z",
+      "tipoPersonagem": "pj",
+      "modoSimplificadoPnj": false,
+      "visibilidade": "todos",
+      "selecaoBloqueada": false,
+      "vinculoRefugio": "nenhum",
+      "segredoPnj": "",
+      "segredoPnjVisibilidade": "mestre",
+      "fotoWebP": "",
+      "statusExpedicao": false,
+      "ancoraUsadaSessao": false,
+      "emCena": false,
+      "postura": "neutro",
+      "posturaVisibilidade": "mestre",
+      "statusSituacao": "normal",
+      "suprimentosPessoais": {
+        "racoes": 0,
+        "agua": 0
+      },
+      "identificacao": {
+        "nome": "Daryl",
+        "arquetipo": "criminoso",
+        "descricao": "Eu costumava odiar os chorões e os covardes. No ensino médio, perseguíamos os colegas que considerávamos fracos. Fingíamos convidá-los para fazer parte do nosso grupo, colocávamos todos no meu velho Chevrolet e os levávamos até a antiga torre de água, onde fazíamos com que sofressem por qualquer besteira que nos incomodasse neles.\n\nMais tarde, vieram as drogas e, com elas, espancamentos e brigas muito mais sérios. Me chamavam de Assassino, embora eu nunca tenha matado ninguém.\n\nPor mais estranho que pareça, este novo mundo acabou me tornando uma pessoa mais sensível. Agora quero proteger justamente o tipo de pessoa que costumava atormentar. Alguns deles são minha família. Mas, quando algo nos ameaça, volto a ser o Assassino."
+      },
+      "relacionamentos": {
+        "pjAncora": "Estou de olho em você.",
+        "pnjAncora": "",
+        "relacionamentoArquetipo": "Estou de olho em você.",
+        "anotacoes": ""
+      },
+      "motivacaoPeculiaridades": {
+        "escolhaMotivacao": "Ódio.",
+        "motivacao": "Ódio.",
+        "escolhaProblema": "Nunca obedeço às autoridades.",
+        "peculiaridades": "Nunca obedeço às autoridades."
+      },
+      "atributos": {
+        "vigor": 5,
+        "agilidade": 4,
+        "perspicacia": 2,
+        "empatia": 2
+      },
+      "pericias": {
+        "forca": 2,
+        "combate-proximo": 2,
+        "tolerancia": 2,
+        "mobilidade": 2,
+        "combate-distancia": 1,
+        "furtividade": 1,
+        "reconhecimento": 1,
+        "sobrevivencia": 0,
+        "tecnologia": 1,
+        "lideranca": 0,
+        "manipulacao": 0,
+        "medicina": 0
+      },
+      "talentos": {
+        "selecionados": [
+          "Postura Ameaçadora"
+        ],
+        "texto": "Postura Ameaçadora\nVocê pode usar Força em vez de Manipulação ao ameaçar alguém.\n\nDescrição: Você arruinou a vida de alguém."
+      },
+      "vida": {
+        "atual": 3,
+        "lesoes": "",
+        "lesoesAtivas": [],
+        "morto": false
+      },
+      "recursos": {
+        "estresse": 0,
+        "experiencia": 0
+      },
+      "equipamentos": [
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        }
+      ],
+      "armas": [
+        {
+          "nome": "Arma improvisada",
+          "dano": "1",
+          "bonus": "+1",
+          "alcance": "Curto",
+          "espacos": "0.5",
+          "municao": 0,
+          "_ofertaId": "ofr-mya6er2l-ox3jc"
+        },
+        {
+          "nome": "Rifle de assalto",
+          "dano": "2",
+          "bonus": "+3",
+          "alcance": "Longo",
+          "espacos": "1",
+          "municao": 0,
+          "_ofertaId": "ofr-1798638861381"
+        },
+        {
+          "nome": "Granadas de mão",
+          "dano": "PE 8",
+          "bonus": "+1",
+          "alcance": "Curto",
+          "espacos": "0.5",
+          "municao": 0,
+          "_ofertaId": "ofr-mya76f3c-n89p1"
+        }
+      ],
+      "armaduras": [
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        },
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        }
+      ],
+      "ultimasOfertasRespondidas": [
+        {
+          "id": "ofr-mya6er2l-ox3jc",
+          "aceito": true,
+          "ts": 1798638846654
+        },
+        {
+          "id": "ofr-1798638861381",
+          "aceito": true,
+          "ts": 1798638864506
+        },
+        {
+          "id": "ofr-mya76f3c-n89p1",
+          "aceito": true,
+          "ts": 1798639058893
+        }
+      ],
+      "inventario": {
+        "armazenados": [
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          }
+        ],
+        "itensMinusculos": ""
+      }
+    },
+    {
+      "versao": 2,
+      "id": "ficha-mya7fkha-fk3gp",
+      "atualizadoEm": "2026-12-30T14:45:17.230Z",
+      "tipoPersonagem": "pnj",
+      "modoSimplificadoPnj": true,
+      "visibilidade": "mestre",
+      "selecaoBloqueada": true,
+      "vinculoRefugio": "nenhum",
+      "segredoPnj": "Já abandonou um companheiro ferido para escapar de uma horda.",
+      "segredoPnjVisibilidade": "mestre",
+      "fotoWebP": "",
+      "statusExpedicao": false,
+      "ancoraUsadaSessao": false,
+      "emCena": false,
+      "postura": "neutro",
+      "posturaVisibilidade": "mestre",
+      "statusSituacao": "normal",
+      "suprimentosPessoais": {
+        "racoes": 0,
+        "agua": 0
+      },
+      "identificacao": {
+        "nome": "Patrícia Rocha",
+        "arquetipo": "",
+        "descricao": "Jardineiro (61 anos). Mãos calejadas e jeito direto, não tolera desperdício."
+      },
+      "relacionamentos": {
+        "pjAncora": "",
+        "pnjAncora": "",
+        "relacionamentoArquetipo": "",
+        "anotacoes": ""
+      },
+      "motivacaoPeculiaridades": {
+        "escolhaMotivacao": "",
+        "motivacao": "Garantir um lugar seguro para descansar sem fugir todo dia.",
+        "escolhaProblema": "",
+        "peculiaridades": ""
+      },
+      "atributos": {
+        "vigor": 0,
+        "agilidade": 0,
+        "perspicacia": 0,
+        "empatia": 0
+      },
+      "pericias": {
+        "forca": 0,
+        "combate-proximo": 0,
+        "tolerancia": 0,
+        "mobilidade": 0,
+        "combate-distancia": 0,
+        "furtividade": 0,
+        "reconhecimento": 0,
+        "sobrevivencia": 0,
+        "tecnologia": 0,
+        "lideranca": 0,
+        "manipulacao": 0,
+        "medicina": 0
+      },
+      "talentos": {
+        "selecionados": [],
+        "texto": ""
+      },
+      "vida": {
+        "atual": 3,
+        "lesoes": "",
+        "lesoesAtivas": [],
+        "morto": false
+      },
+      "recursos": {
+        "estresse": 0,
+        "experiencia": 0
+      },
+      "equipamentos": [
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        }
+      ],
+      "armas": [
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        },
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        },
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        }
+      ],
+      "armaduras": [
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        },
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        }
+      ],
+      "ultimasOfertasRespondidas": [],
+      "inventario": {
+        "armazenados": [
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          }
+        ],
+        "itensMinusculos": ""
+      }
+    },
+    {
+      "versao": 2,
+      "id": "ficha-mya7hm9f-hay8q",
+      "atualizadoEm": "2026-12-30T14:45:17.583Z",
+      "tipoPersonagem": "pnj",
+      "modoSimplificadoPnj": true,
+      "visibilidade": "mestre",
+      "selecaoBloqueada": true,
+      "vinculoRefugio": "nenhum",
+      "segredoPnj": "",
+      "segredoPnjVisibilidade": "mestre",
+      "fotoWebP": "",
+      "statusExpedicao": false,
+      "ancoraUsadaSessao": false,
+      "emCena": false,
+      "postura": "neutro",
+      "posturaVisibilidade": "mestre",
+      "statusSituacao": "normal",
+      "suprimentosPessoais": {
+        "racoes": 0,
+        "agua": 0
+      },
+      "identificacao": {
+        "nome": "",
+        "arquetipo": "",
+        "descricao": ""
+      },
+      "relacionamentos": {
+        "pjAncora": "",
+        "pnjAncora": "",
+        "relacionamentoArquetipo": "",
+        "anotacoes": ""
+      },
+      "motivacaoPeculiaridades": {
+        "escolhaMotivacao": "",
+        "motivacao": "",
+        "escolhaProblema": "",
+        "peculiaridades": ""
+      },
+      "atributos": {
+        "vigor": 0,
+        "agilidade": 0,
+        "perspicacia": 0,
+        "empatia": 0
+      },
+      "pericias": {
+        "forca": 0,
+        "combate-proximo": 0,
+        "tolerancia": 0,
+        "mobilidade": 0,
+        "combate-distancia": 0,
+        "furtividade": 0,
+        "reconhecimento": 0,
+        "sobrevivencia": 0,
+        "tecnologia": 0,
+        "lideranca": 0,
+        "manipulacao": 0,
+        "medicina": 0
+      },
+      "talentos": {
+        "selecionados": [],
+        "texto": ""
+      },
+      "vida": {
+        "atual": 3,
+        "lesoes": "",
+        "lesoesAtivas": [],
+        "morto": false
+      },
+      "recursos": {
+        "estresse": 0,
+        "experiencia": 0
+      },
+      "equipamentos": [
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        }
+      ],
+      "armas": [
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        },
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        },
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        }
+      ],
+      "armaduras": [
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        },
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        }
+      ],
+      "ultimasOfertasRespondidas": [],
+      "inventario": {
+        "armazenados": [
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          }
+        ],
+        "itensMinusculos": ""
+      }
+    }
+  ],
+  "refugiosExternos": [],
+  "refugio": {
+    "nome": "",
+    "tipoLocal": "personalizado",
+    "limiteProjetos": 5,
+    "modoLimiteProjetos": "total",
+    "capacidadeMaxima": 15,
+    "nivelCapacidade": 2,
+    "nivelDefesa": 1,
+    "problemas": "",
+    "notas": "",
+    "coordenadaMapa": {
+      "mapa": "virginia",
+      "setor": "F6"
+    },
+    "projetosAtuais": [],
+    "projetosConcluidos": [],
+    "recursos": {
+      "racoes": 0,
+      "agua": 0,
+      "combustivel": 0,
+      "municao": 0,
+      "materiais": 0
+    },
+    "itensRefugio": [
+      {
+        "id": "item-my9q37xs-242gm",
+        "nome": "Chave do Arsenal Secreto",
+        "categoria": "Geral",
+        "quantidade": 1,
+        "local": "",
+        "observacoes": "",
+        "visibilidade": "mestre"
+      }
+    ],
+    "pnjs": []
+  },
+  "viagens": {
+    "mapaAtivo": "virginia",
+    "mostrarRota": true,
+    "anotacoesGerais": "",
+    "posicaoAtual": "F6",
+    "notasPorMapa": {
+      "virginia": "",
+      "georgia": ""
+    },
+    "posicaoPorMapa": {
+      "virginia": "F6",
+      "georgia": "C12"
+    },
+    "expedicaoAtual": [],
+    "marcadoresMapa": [
+      {
+        "id": "mk-my9q3yya-gio17",
+        "mapa": "virginia",
+        "coordenada": "G6",
+        "titulo": "Posto Seguro",
+        "categoria": "pdi",
+        "descricao": "",
+        "visibilidade": "mestre"
+      },
+      {
+        "id": "mk-my9q3zup-f7tlf",
+        "mapa": "virginia",
+        "coordenada": "H8",
+        "titulo": "Emboscada Confidencial",
+        "categoria": "emboscada",
+        "descricao": "",
+        "visibilidade": "mestre"
+      }
+    ],
+    "registros": []
+  }
+}

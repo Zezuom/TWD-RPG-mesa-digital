@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" stroke-linecap="round" stroke-linejoin="round">
+<rect x="40" y="10" width="9" height="17" fill="#5c4033" stroke="#231710" stroke-width="3"/>
+        <rect x="38" y="9" width="13" height="4" rx="1" fill="#463026" stroke="#231710" stroke-width="2.5"/>
+        <path d="M12 28 H52 V56 H12 Z" fill="#a3683e" stroke="#231710" stroke-width="3.2"/>
+        <line x1="12" y1="36" x2="52" y2="36" stroke="#7d4a26" stroke-width="2"/>
+        <line x1="12" y1="45" x2="52" y2="45" stroke="#7d4a26" stroke-width="2"/>
+        <polygon points="32,7 5,30 59,30" fill="#6e2c22" stroke="#231710" stroke-width="3.4"/>
+        <polygon points="32,12 12,29 52,29" fill="#8b3a2e" opacity="0.55"/>
+        <rect x="26" y="39" width="12" height="17" fill="#54331d" stroke="#231710" stroke-width="3"/>
+        <circle cx="35" cy="48" r="1.7" fill="#e0a63b"/>
+        <rect x="16" y="34" width="8" height="9" fill="#ffd27d" stroke="#231710" stroke-width="2.4"/>
+        <rect x="40" y="34" width="8" height="9" fill="#ffd27d" stroke="#231710" stroke-width="2.4"/>
+        <line x1="15" y1="36" x2="25" y2="41" stroke="#5a3922" stroke-width="2.2"/>
+        <line x1="25" y1="36" x2="15" y2="41" stroke="#5a3922" stroke-width="2.2"/>
+        <line x1="39" y1="36" x2="49" y2="41" stroke="#5a3922" stroke-width="2.2"/>
+        <line x1="49" y1="36" x2="39" y2="41" stroke="#5a3922" stroke-width="2.2"/>
+        <rect x="7" y="54" width="50" height="4" rx="1" fill="#4f3728" stroke="#231710" stroke-width="2.4"/>
+</svg>

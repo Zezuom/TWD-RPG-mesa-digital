@@ -1,0 +1,16 @@
+{
+  "name": "twd-rpg-campanha-lan-server",
+  "version": "1.0.0",
+  "description": "Servidor Local LAN (HTTP + WebSocket + Sala de Espera + Sanitização) para o Gerenciador de Campanha The Walking Dead Universe RPG.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

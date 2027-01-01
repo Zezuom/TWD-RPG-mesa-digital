@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campanha Integrada P2P — TWD Universe RPG</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body data-modo-impressao="personagens">
+
+    <!-- BARRA GLOBAL DA CAMPANHA (OCULTA NA IMPRESSÃO) -->
+    <header class="barra-topo-global ocultar-impressao">
+        <div class="topo-marca">
+            <img src="assets/imagens/logo.png" alt="TWD RPG" class="topo-logo">
+            <input type="text" id="input-nome-campanha" class="input-campanha" aria-label="Nome da campanha" placeholder="Nome da campanha...">
+        </div>
+
+        <div class="relogio-global" id="relogio-global-topo" aria-label="Relógio da campanha" data-tooltip="relogio-campanha" title="Horário da campanha (Mestre: clique para ajustar no Escudo)">
+            <span id="relogio-periodo-icone" class="relogio-periodo-icone" title="Período do dia"><span data-svg-icon="periodo-manha" data-svg-size="18"></span></span>
+            <span class="relogio-rotulo">DIA</span>
+            <strong id="topo-dia-texto" class="topo-dia-texto">1</strong>
+            <span class="relogio-separador">—</span>
+            <strong id="relogio-hora-atual" class="relogio-hora-atual">08:00</strong>
+            <span id="relogio-periodo-texto" class="relogio-periodo-texto">Manhã</span>
+        </div>
+
+        <div class="topo-acoes">
+            <div id="box-papel-topo" class="seletor-papel-topo" role="group" aria-label="Papel na mesa">
+                <button type="button" id="btn-papel-mestre" class="btn-papel ativo">Mestre</button>
+                <button type="button" id="btn-papel-jogador" class="btn-papel">Jogador</button>
+                <span id="tag-papel-rede" class="tag-papel-rede" hidden></span>
+                <select id="sel-pj-visao-jogador" class="sel-pj-topo" aria-label="Meu PJ" hidden></select>
+            </div>
+            <div class="barra-sinalizadores-topo apenas-jogador ocultar-impressao" role="group" aria-label="Sinalizadores de mesa">
+                <button type="button" id="btn-sinal-agir" class="btn-mini btn-destaque-topo btn-sinal-mesa" title="Sinalizar ao Mestre que você quer agir">
+                    <span data-svg-icon="sinal-agir" data-svg-size="16"></span> Quero Agir
+                </button>
+                <button type="button" id="btn-sinal-duvida" class="btn-mini btn-destaque-topo btn-sinal-mesa" title="Sinalizar pergunta privada ao Mestre">
+                    <span data-svg-icon="sinal-duvida" data-svg-size="16"></span> Pergunta Privada
+                </button>
+            </div>
+            <button type="button" id="btn-spotlight-ativo-topo" class="btn-mini btn-posicao" hidden>Ver Projeção</button>
+            <button type="button" id="btn-em-cena-topo" class="btn-mini btn-refugio apenas-jogador" hidden>Em Cena (0)</button>
+            <button type="button" id="btn-sala-espera-topo" class="btn-mini btn-aviso-espera apenas-mestre" hidden>Sala de Espera (0)</button>
+            <button type="button" id="btn-abrir-sussurros" class="btn-mini btn-secundario">Sussurros <span id="badge-sussurros" class="mini-badge" hidden></span></button>
+            <button type="button" id="btn-abrir-log-sessao" class="btn-mini btn-secundario">Log <span id="badge-log-sessao" class="mini-badge" hidden></span></button>
+            <button type="button" id="btn-abrir-rede" class="btn-rede-topo" title="Abrir Conexão (LAN / P2P) e Sala de Espera">
+                <span id="status-rede-badge" class="badge-rede offline">Solo / Offline</span>
+            </button>
+            <div class="barra-audio-topo ocultar-impressao">
+                <button type="button" id="btn-ativar-audio-mesa" class="btn-mini btn-secundario">
+                    <span data-svg-icon="audio-ativo" data-svg-size="14"></span> Áudio
+                </button>
+                <div id="audio-controles-locais" class="audio-controles-locais" hidden>
+                    <button type="button" id="btn-audio-mudo" class="btn-mini-icone" title="Alternar mudo"></button>
+                    <input type="range" id="input-audio-volume" min="0" max="100" value="45" aria-label="Volume do áudio da mesa">
+                </div>
+            </div>
+            <span id="indicador-autosave-topo" class="indicador-autosave salvo" title="Salvamento automático ativo a cada ação">Salvo</span>
+            <details id="menu-opcoes-topo" class="menu-opcoes-topo ocultar-impressao">
+                <summary class="btn-mini btn-secundario">Opções</summary>
+                <div class="menu-dropdown-painel">
+                    <button type="button" id="btn-toggle-tema" class="btn-mini btn-secundario" title="Alternar Tema Escuro de Alto Contraste">Escuro</button>
+                    <button type="button" id="btn-toggle-efeito-critico" class="btn-mini btn-secundario ativo" title="Ativar/desativar vinheta de estado crítico">Crítico</button>
+                    <button type="button" id="btn-abrir-impressao" class="btn-mini btn-secundario">Imprimir / PDF</button>
+                    <button type="button" id="btn-exportar-campanha-topo" class="btn-mini btn-secundario">Exportar Backup (.json)</button>
+                    <button type="button" id="btn-vincular-autosave-arquivo" class="btn-mini btn-secundario apenas-mestre">Auto-save em Arquivo</button>
+                    <span id="status-db" class="status-db">Iniciando...</span>
+                </div>
+            </details>
+        </div>
+    </header>
+
+    <!-- BANNER SINCRONIZADO DE TIMER PROPORCIONAL -->
+    <div id="banner-timer-proporcional" class="banner-timer-proporcional ocultar-impressao" role="status" aria-live="polite" hidden>
+        <div class="banner-timer-topo">
+            <div class="banner-timer-esq">
+                <span data-svg-icon="ampulheta" data-svg-size="18"></span>
+                <strong id="banner-timer-titulo">Evento</strong>
+            </div>
+            <div class="banner-timer-centro">
+                <strong id="banner-timer-tempo" class="banner-timer-tempo">00:00</strong>
+                <span id="banner-timer-relogio-jogo" class="banner-timer-relogio-jogo">Dia 1 — 08:00</span>
+            </div>
+            <div class="banner-timer-dir">
+                <div id="banner-timer-acoes-mestre" class="linha-inline apenas-mestre">
+                    <button type="button" id="btn-banner-timer-pausar" class="btn-mini btn-secundario">Pausar</button>
+                    <button type="button" id="btn-banner-timer-mais-min" class="btn-mini">+1 min</button>
+                    <button type="button" id="btn-banner-timer-cancelar" class="btn-mini btn-perigo">Cancelar</button>
+                </div>
+                <button type="button" id="btn-banner-timer-fechar" class="btn-mini btn-secundario" hidden>Fechar</button>
+            </div>
+        </div>
+        <div class="banner-timer-trilha"><div id="banner-timer-progresso" class="banner-timer-progresso" style="width:0%"></div></div>
+    </div>
+
+    <!-- BARRA DE AÇÃO DE AJUDA EM ROLAGENS ATIVAS -->
+    <div id="barra-acao-ajuda" class="barra-acao-ajuda ocultar-impressao" hidden></div>
+
+    <!-- BARRA GLOBAL DE NÍVEL DE AMEAÇA (0–6) — FAIXA COMPACTA DE STATUS -->
+    <div id="barra-ameaca-global" class="barra-ameaca-global ocultar-impressao" data-nivel-ameaca="1">
+        <div class="ameaca-global-esq">
+            <strong>AMEAÇA:</strong>
+            <span id="barra-ameaca-rotulo">1 — Risco Mínimo</span>
+        </div>
+        <div id="barra-ameaca-pips" class="ameaca-pips" aria-hidden="true"></div>
+        <div id="barra-ameaca-efeito" class="ameaca-global-efeito"></div>
+    </div>
+
+    <!-- ABAS FIXAS PRINCIPAIS -->
+    <nav class="abas-principais ocultar-impressao" role="tablist" aria-label="Módulos da campanha">
+        <button type="button" class="aba-principal ativa" role="tab" aria-selected="true" data-vista="painel">
+            Painel
+        </button>
+        <button type="button" class="aba-principal" role="tab" aria-selected="false" data-vista="personagens">
+            Personagens <span class="aba-badge" id="badge-vista-pjs">0</span>
+        </button>
+        <button type="button" class="aba-principal" role="tab" aria-selected="false" data-vista="refugio">
+            Refúgio <span class="aba-badge" id="badge-vista-refugio">0/5</span>
+        </button>
+        <button type="button" class="aba-principal" role="tab" aria-selected="false" data-vista="viagem">
+            Mapa e Viagens <span class="aba-badge" id="badge-vista-viagem">0</span>
+        </button>
+        <button type="button" class="aba-principal apenas-mestre ocultar-impressao" role="tab" aria-selected="false" data-vista="escudo">
+            Escudo <span class="aba-badge" id="badge-vista-escudo">0</span>
+        </button>
+        <button type="button" class="aba-principal ocultar-impressao" role="tab" aria-selected="false" data-vista="ajuda">
+            Ajuda
+        </button>
+    </nav>
+
+    <main class="container-principal">
+
+        <!-- ====================================
+             VISTA 1: PAINEL GERAL
+        ==================================== -->
+        <section id="vista-painel" class="vista-painel ativa ficha ocultar-impressao" data-vista-painel="painel">
+            <div class="painel-cabecalho">
+                <div>
+                    <h1 id="painel-nome-campanha">Sobreviventes da Virgínia</h1>
+                    <p class="texto-suave">Central Integrada da Campanha</p>
+                </div>
+                <div class="painel-dia-destaque" id="painel-dia">Dia 1</div>
+            </div>
+
+            <div class="grid-acoes-destaque painel-ctas-topo">
+                <button type="button" id="btn-painel-meu-pj" class="btn-destaque btn-refugio apenas-jogador">
+                    <span data-svg-icon="em-cena" data-svg-size="20"></span> Abrir Meu Personagem
+                </button>
+                <button type="button" id="btn-painel-rolar-livre" class="btn-destaque btn-posicao apenas-jogador">
+                    <span data-svg-icon="dado-teste" data-svg-size="20"></span> Rolar Dados
+                </button>
+                <button type="button" class="btn-destaque apenas-mestre" data-ir-vista="escudo">
+                    <span data-svg-icon="spotlight" data-svg-size="20"></span> Abrir Escudo do Mestre
+                </button>
+                <button type="button" id="btn-painel-novo-pj" class="btn-destaque btn-refugio apenas-mestre">
+                    + Novo PJ
+                </button>
+            </div>
+
+            <nav class="subabas-nav ocultar-impressao" data-subaba-grupo="painel" role="tablist" aria-label="Seções do Painel">
+                <button type="button" class="btn-subaba ativo" role="tab" aria-selected="true" data-subaba-alvo="painel-geral">Visão Geral</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="painel-grupo">Grupo &amp; Mural</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="painel-diario">Pistas &amp; Diário</button>
+            </nav>
+
+            <div class="subaba-painel" data-subaba-grupo="painel" data-subaba-painel="painel-geral">
+                <div class="painel-cards-grid">
+                    <div class="card-painel">
+                        <h3>Refúgio</h3>
+                        <strong id="painel-refugio-nome">Sem nome</strong>
+                        <div class="texto-suave" id="painel-refugio-setor">Virginia — F6</div>
+                        <button type="button" class="btn-mini" data-ir-vista="refugio">Abrir Refúgio</button>
+                    </div>
+                    <div class="card-painel">
+                        <h3>Sobreviventes</h3>
+                        <strong id="painel-populacao">0</strong>
+                        <div class="texto-suave" id="painel-projetos">0 ativo(s)</div>
+                        <button type="button" class="btn-mini" data-ir-vista="viagem">Ver Expedição</button>
+                    </div>
+                    <div class="card-painel">
+                        <h3>Recursos da Base</h3>
+                        <div class="texto-suave" id="painel-recursos">Rações 0 • Água 0 • Comb. 0 • Mun. 0 • Mat. 0</div>
+                        <button type="button" class="btn-mini" data-ir-vista="refugio">Gerir Estoque</button>
+                    </div>
+                </div>
+
+                <div class="secao" id="secao-pnjs-em-cena" hidden>
+                    <h2><span data-svg-icon="em-cena" data-svg-size="16"></span> PNJs EM CENA</h2>
+                    <div id="painel-pnjs-em-cena" class="grid-pnjs-em-cena"></div>
+                </div>
+
+                <div class="secao">
+                    <h2>PERSONAGENS DOS JOGADORES (PJs)</h2>
+                    <div id="painel-lista-pjs" class="painel-lista-pjs"></div>
+                </div>
+            </div>
+
+            <div class="subaba-painel" data-subaba-grupo="painel" data-subaba-painel="painel-grupo" hidden>
+                <div class="secao ocultar-impressao">
+                    <div class="cabecalho-notas-mestre">
+                        <h2><span data-svg-icon="mural" data-svg-size="16"></span> MURAL COLABORATIVO DO GRUPO</h2>
+                        <small id="mural-ultima-edicao" class="texto-suave"></small>
+                    </div>
+                    <div class="grid-mural-grupo">
+                        <label for="mural-planos-expedicao">Planos de Expedição
+                            <textarea id="mural-planos-expedicao" rows="5" placeholder="Rotas planejadas, quem vai, horários de retorno..."></textarea>
+                        </label>
+                        <label for="mural-prioridades-coleta">Prioridades de Coleta
+                            <textarea id="mural-prioridades-coleta" rows="5" placeholder="Antibióticos, combustível, peças de gerador, munição..."></textarea>
+                        </label>
+                        <label for="mural-notas-faccoes">Anotações sobre Facções
+                            <textarea id="mural-notas-faccoes" rows="5" placeholder="Contatos, boatos, acordos e ameaças conhecidas..."></textarea>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="secao">
+                    <h2><span data-svg-icon="ancora" data-svg-size="16"></span> VÍNCULOS E ÂNCORAS DO GRUPO</h2>
+                    <div id="painel-vinculos-ancoras" class="grid-mapa-ancoras"></div>
+                </div>
+            </div>
+
+            <div class="subaba-painel" data-subaba-grupo="painel" data-subaba-painel="painel-diario" hidden>
+                <div class="secao">
+                    <h2>PISTAS RECEBIDAS (HANDOUTS)</h2>
+                    <div id="painel-pistas-recebidas" class="grid-handouts-resumo"></div>
+                </div>
+
+                <div class="secao">
+                    <h2>LINHA DO TEMPO DA CAMPANHA (DIÁRIO POR DIA)</h2>
+                    <div class="barra-secao apenas-mestre ocultar-impressao">
+                        <input type="text" id="input-evento-timeline" placeholder="Registrar marco narrativo no dia atual (ex: Chegada de comboio misterioso)...">
+                        <button type="button" id="btn-add-evento-timeline" class="btn-mini">+ Registrar Marco</button>
+                    </div>
+                    <div id="painel-linha-tempo" class="timeline-container"></div>
+                </div>
+            </div>
+
+            <div class="decoracao-final">
+                <img src="assets/imagens/zumbis.png" alt="Silhuetas">
+            </div>
+        </section>
+
+        <!-- ====================================
+             VISTA 2: PERSONAGENS (PJs)
+        ==================================== -->
+        <section id="vista-personagens" class="vista-painel ficha" data-vista-painel="personagens">
+            <div class="barra-sub ocultar-impressao">
+                <div class="barra-sub-esq">
+                    <label for="seletor-pj-ativo">PJ ATIVO:</label>
+                    <select id="seletor-pj-ativo"></select>
+                    <select id="filtro-lista-pjs" class="apenas-mestre" aria-label="Filtrar lista de personagens">
+                        <option value="todos">Todos</option>
+                        <option value="pj">Apenas PJs</option>
+                        <option value="pnj">Apenas PNJs</option>
+                        <option value="ocultos">Ocultos (Pré-Sessão)</option>
+                        <option value="refugio">No Refúgio</option>
+                        <option value="sem-refugio">Sem Refúgio / Facções</option>
+                    </select>
+                </div>
+                <div class="barra-sub-dir">
+                    <button type="button" id="btn-novo-pj" class="btn-mini btn-refugio">+ Novo PJ</button>
+                    <details class="menu-acoes-secundarias">
+                        <summary class="btn-mini btn-secundario">Gerenciar Ficha</summary>
+                        <div class="menu-dropdown-painel">
+                            <button type="button" id="btn-novo-pnj" class="btn-mini btn-secundario apenas-mestre">+ Novo PNJ</button>
+                            <button type="button" id="btn-duplicar-pj" class="btn-mini btn-secundario">Duplicar</button>
+                            <button type="button" id="btn-importar-pj" class="btn-mini btn-secundario">Importar PJ (.json)</button>
+                            <button type="button" id="btn-exportar-pj" class="btn-mini btn-secundario">Exportar PJ</button>
+                            <button type="button" id="btn-excluir-pj" class="btn-mini btn-perigo">Excluir</button>
+                        </div>
+                    </details>
+                    <input type="file" id="input-importar-pj" accept=".json,application/json" hidden>
+                </div>
+            </div>
+
+            <div id="pj-aviso-somente-leitura" class="alerta-soft ocultar-impressao" hidden>
+                Modo somente leitura para este PJ. O Mestre precisa liberar "Edição coletiva" ou você deve selecioná-lo como seu PJ no painel de conexão.
+            </div>
+
+            <details id="pj-visao-jogador-resumo" class="acordeao-compacto ocultar-impressao" hidden>
+                <summary>Demais Personagens do Grupo (Leitura Compacta)</summary>
+                <div style="margin-top:8px;">
+                    <div id="pj-sem-vinculo-aviso" class="alerta-soft" hidden>
+                        <span>Nenhum PJ está vinculado a você ainda. Peça ao Mestre para vincular seu personagem na Sala de Espera (ou em Jogadores Conectados) ou selecione-o no topo (em Modo Solo).</span>
+                        <button type="button" id="btn-pj-atualizar-vinculo" class="btn-mini btn-secundario" style="margin-left:8px;">Atualizar da Mesa</button>
+                    </div>
+                    <div id="pj-meu-vinculo-banner" class="alerta-talento-util" hidden></div>
+                    <div id="pj-outros-compactos" class="grid-pjs-compactos"></div>
+                </div>
+            </details>
+
+            <div id="pj-estado-vazio" class="estado-vazio" hidden>
+                <p>Nenhum personagem cadastrado na campanha ainda.</p>
+                <button type="button" id="btn-novo-pj-vazio" class="btn-acao-principal">+ Criar Primeiro Personagem</button>
+            </div>
+
+            <div id="pj-ficha-corpo">
+                <div class="barra-tipo-localizacao ocultar-impressao">
+                    <div class="linha-inline">
+                        <span id="pj-etiqueta-tipo" class="badge-pj">PJ</span>
+                        <label class="label-tipo-inline" for="pj-tipo-personagem">TIPO:
+                            <select id="pj-tipo-personagem" class="btn-editar-pj">
+                                <option value="pj">Personagem Jogador (PJ)</option>
+                                <option value="pnj">Sobrevivente / PNJ</option>
+                            </select>
+                        </label>
+                        <button type="button" id="pj-badge-localizacao" class="badge-localizacao loc-refugio">No Refúgio</button>
+                    </div>
+                    <button type="button" id="btn-alternar-modo-pnj" class="btn-mini btn-secundario btn-editar-pj" hidden>Expandir para Ficha Completa</button>
+                </div>
+
+                <div id="pj-barra-mestre" class="barra-controle-mestre-pj apenas-mestre ocultar-impressao">
+                    <button type="button" id="btn-pj-visibilidade" class="btn-sigilo" title="Ocultar ou revelar este personagem para os jogadores">Visível aos Jogadores</button>
+                    <button type="button" id="btn-pj-trancar-selecao" class="btn-sigilo" title="Impedir ou liberar que jogadores selecionem este personagem">Seleção Liberada</button>
+                    <label class="label-tipo-inline" for="pj-vinculo-refugio">REFÚGIO:
+                        <select id="pj-vinculo-refugio"></select>
+                    </label>
+                </div>
+                <div id="pj-alerta-pnj-ancora" class="alerta-pnj-ancora ocultar-impressao" hidden></div>
+                <div id="pj-banner-oculto" class="alerta-soft apenas-mestre ocultar-impressao" hidden>
+                    PERSONAGEM OCULTO (PROTEGIDO PRÉ-SESSÃO) — Invisível na rede, no Painel e na Sala de Espera dos jogadores até você clicar em "Visível aos Jogadores".
+                </div>
+
+                <div class="barra-suprimentos-pessoais ocultar-impressao">
+                    <span class="label-titulo" style="margin:0;">SUPRIMENTOS PESSOAIS:</span>
+                    <div class="sup-grupo">
+                        <span>Rações</span>
+                        <button type="button" class="btn-step-mini btn-sup-step btn-editar-pj" data-sup="racoes" data-delta="-1">−</button>
+                        <input type="number" id="pj-sup-racoes" class="inp-sup-mini" min="0" value="0">
+                        <button type="button" class="btn-step-mini btn-sup-step btn-editar-pj" data-sup="racoes" data-delta="1">+</button>
+                    </div>
+                    <div class="sup-grupo">
+                        <span>Água</span>
+                        <button type="button" class="btn-step-mini btn-sup-step btn-editar-pj" data-sup="agua" data-delta="-1">−</button>
+                        <input type="number" id="pj-sup-agua" class="inp-sup-mini" min="0" value="0">
+                        <button type="button" class="btn-step-mini btn-sup-step btn-editar-pj" data-sup="agua" data-delta="1">+</button>
+                    </div>
+                </div>
+
+                <header class="cabecalho-pj">
+                    <div class="pj-foto-box">
+                        <div class="foto-polaroid">
+                            <img id="pj-foto-preview" class="foto-preview" src="" alt="Retrato do PJ">
+                        </div>
+                        <input type="file" id="pj-input-foto" accept="image/jpeg,image/png,image/webp" hidden>
+                        <div class="foto-acoes ocultar-impressao">
+                            <button type="button" id="btn-pj-foto" class="btn-mini btn-editar-pj">Foto</button>
+                            <button type="button" id="btn-pj-remover-foto" class="btn-mini btn-secundario btn-editar-pj">×</button>
+                        </div>
+                    </div>
+
+                    <div class="identificacao-pj">
+                        <div class="identificacao-superior">
+                            <label for="pj-nome">NOME DO PERSONAGEM
+                                <input type="text" id="pj-nome" placeholder="Nome do personagem">
+                            </label>
+                            <label for="pj-arquetipo">ARQUÉTIPO
+                                <select id="pj-arquetipo">
+                                    <option value="">Selecione um arquétipo</option>
+                                    <option value="criminoso">O Criminoso</option>
+                                    <option value="medico">O Médico</option>
+                                    <option value="fazendeiro">O Fazendeiro</option>
+                                    <option value="dona-casa">A Dona de Casa</option>
+                                    <option value="soldado">O Soldado</option>
+                                    <option value="agente-da-lei">O Agente da Lei</option>
+                                    <option value="cientista">O Cientista</option>
+                                    <option value="pregador">O Pregador</option>
+                                    <option value="politico">O Político</option>
+                                    <option value="excluido">O Excluído</option>
+                                    <option value="ze-ninguem">O Zé-Ninguém</option>
+                                    <option value="crianca">A Criança</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label class="checkbox-inline" for="pj-em-expedicao">
+                            <input type="checkbox" id="pj-em-expedicao">
+                            Em expedição (fora da base — sincronizado com Mapa e Refúgio)
+                        </label>
+                        <label for="pj-descricao">DESCRIÇÃO / HISTÓRIA
+                            <textarea id="pj-descricao" rows="4"></textarea>
+                        </label>
+                    </div>
+                </header>
+
+                <div id="pj-painel-pnj-simplificado" class="secao painel-pnj-simplificado" hidden>
+                    <h2>MODO SIMPLIFICADO — SOBREVIVENTE / PNJ</h2>
+                    <p class="texto-suave">Este personagem está em visualização enxuta. Clique abaixo se quiser acessar perícias completas, equipamentos e talentos (ou promovê-lo a PJ).</p>
+                    <button type="button" id="btn-expandir-pnj-inline" class="btn-acao-principal ocultar-impressao">Expandir para Ficha Completa</button>
+                </div>
+
+                <nav class="subabas-nav ocultar-impressao" data-subaba-grupo="pj" role="tablist" aria-label="Seções da ficha">
+                    <button type="button" class="btn-subaba ativo" role="tab" aria-selected="true" data-subaba-alvo="pj-dados">Atributos, Vida &amp; Dados</button>
+                    <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="pj-inventario">Inventário &amp; Combate</button>
+                    <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="pj-historia">História, Talentos &amp; Âncoras</button>
+                </nav>
+
+                <!-- SUB-ABA PJ 1: ATRIBUTOS, VIDA & DADOS -->
+                <div class="subaba-painel pj-subpainel" data-subaba-grupo="pj" data-subaba-painel="pj-dados" data-imprimir-sempre="true">
+                <section class="secao secao-ficha-completa">
+                    <h2>ATRIBUTOS E PERÍCIAS</h2>
+                    <div class="painel-criacao ocultar-impressao">
+                        <span class="badge-criacao" id="pj-contador-atributos">Atributos: 0 / 13</span>
+                        <span class="badge-criacao" id="pj-contador-pericias">Perícias: 0 / 12</span>
+                        <span class="aviso-criacao" id="pj-avisos-criacao"></span>
+                        <span class="dica-criacao">Clique em <strong>Xd6</strong> para rolar dados</span>
+                    </div>
+
+                    <div class="atributos">
+                        <div class="grupo" data-grupo-atributo="vigor">
+                            <h3 data-tooltip="attr-vigor">VIGOR</h3>
+                            <div class="atributo-valor"><strong>Atributo:</strong>
+                                <input type="number" id="attr-vigor" min="0" max="5" value="0" class="valor-dado">
+                                <span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="atributo" data-rolar-id="vigor">0d6</span>
+                            </div>
+                            <label class="pericia" data-pericia-label="forca" data-tooltip="pericia-forca">Força<input type="number" id="pericia-forca" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="forca">0d6</span><small class="mod-pericia" id="mod-forca"></small></label>
+                            <label class="pericia" data-pericia-label="combate-proximo" data-tooltip="pericia-combate-proximo">Combate Próximo<input type="number" id="pericia-combate-proximo" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="combate-proximo">0d6</span><small class="mod-pericia" id="mod-combate-proximo"></small></label>
+                            <label class="pericia" data-pericia-label="tolerancia" data-tooltip="pericia-tolerancia">Tolerância<input type="number" id="pericia-tolerancia" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="tolerancia">0d6</span><small class="mod-pericia" id="mod-tolerancia"></small></label>
+                        </div>
+
+                        <div class="grupo" data-grupo-atributo="agilidade">
+                            <h3 data-tooltip="attr-agilidade">AGILIDADE</h3>
+                            <div class="atributo-valor"><strong>Atributo:</strong>
+                                <input type="number" id="attr-agilidade" min="0" max="5" value="0" class="valor-dado">
+                                <span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="atributo" data-rolar-id="agilidade">0d6</span>
+                            </div>
+                            <label class="pericia" data-pericia-label="mobilidade" data-tooltip="pericia-mobilidade">Mobilidade<input type="number" id="pericia-mobilidade" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="mobilidade">0d6</span><small class="mod-pericia" id="mod-mobilidade"></small></label>
+                            <label class="pericia" data-pericia-label="combate-distancia" data-tooltip="pericia-combate-distancia">Combate à Distância<input type="number" id="pericia-combate-distancia" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="combate-distancia">0d6</span><small class="mod-pericia" id="mod-combate-distancia"></small></label>
+                            <label class="pericia" data-pericia-label="furtividade" data-tooltip="pericia-furtividade">Furtividade<input type="number" id="pericia-furtividade" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="furtividade">0d6</span><small class="mod-pericia" id="mod-furtividade"></small></label>
+                        </div>
+
+                        <div class="grupo" data-grupo-atributo="perspicacia">
+                            <h3 data-tooltip="attr-perspicacia">PERSPICÁCIA</h3>
+                            <div class="atributo-valor"><strong>Atributo:</strong>
+                                <input type="number" id="attr-perspicacia" min="0" max="5" value="0" class="valor-dado">
+                                <span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="atributo" data-rolar-id="perspicacia">0d6</span>
+                            </div>
+                            <label class="pericia" data-pericia-label="reconhecimento" data-tooltip="pericia-reconhecimento">Reconhecimento<input type="number" id="pericia-reconhecimento" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="reconhecimento">0d6</span><small class="mod-pericia" id="mod-reconhecimento"></small></label>
+                            <label class="pericia" data-pericia-label="sobrevivencia" data-tooltip="pericia-sobrevivencia">Sobrevivência<input type="number" id="pericia-sobrevivencia" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="sobrevivencia">0d6</span><small class="mod-pericia" id="mod-sobrevivencia"></small></label>
+                            <label class="pericia" data-pericia-label="tecnologia" data-tooltip="pericia-tecnologia">Tecnologia<input type="number" id="pericia-tecnologia" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="tecnologia">0d6</span><small class="mod-pericia" id="mod-tecnologia"></small></label>
+                        </div>
+
+                        <div class="grupo" data-grupo-atributo="empatia">
+                            <h3 data-tooltip="attr-empatia">EMPATIA</h3>
+                            <div class="atributo-valor"><strong>Atributo:</strong>
+                                <input type="number" id="attr-empatia" min="0" max="5" value="0" class="valor-dado">
+                                <span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="atributo" data-rolar-id="empatia">0d6</span>
+                            </div>
+                            <label class="pericia" data-pericia-label="lideranca" data-tooltip="pericia-lideranca">Liderança<input type="number" id="pericia-lideranca" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="lideranca">0d6</span><small class="mod-pericia" id="mod-lideranca"></small></label>
+                            <label class="pericia" data-pericia-label="manipulacao" data-tooltip="pericia-manipulacao">Manipulação<input type="number" id="pericia-manipulacao" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="manipulacao">0d6</span><small class="mod-pericia" id="mod-manipulacao"></small></label>
+                            <label class="pericia" data-pericia-label="medicina" data-tooltip="pericia-medicina">Medicina<input type="number" id="pericia-medicina" min="0" max="5" value="0" class="valor-dado"><span class="resultado-dado" role="button" tabindex="0" data-rolar-tipo="pericia" data-rolar-id="medicina">0d6</span><small class="mod-pericia" id="mod-medicina"></small></label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="status status-vida-recursos">
+                    <div class="bloco bloco-vida" id="pj-bloco-vida">
+                        <h2 data-tooltip="vida-geral">VIDA</h2>
+                        <div class="estados-vida">
+                            <label data-tooltip="vida-ileso"><input type="checkbox" class="check-vida" data-vida="3" checked><span class="valor-vida">3</span><span>ILESO</span></label>
+                            <label data-tooltip="vida-machucado"><input type="checkbox" class="check-vida" data-vida="2"><span class="valor-vida">2</span><span>MACHUCADO</span></label>
+                            <label data-tooltip="vida-surrado"><input type="checkbox" class="check-vida" data-vida="1"><span class="valor-vida">1</span><span>SURRADO</span></label>
+                            <label data-tooltip="vida-incapacitado"><input type="checkbox" class="check-vida" data-vida="0"><span class="valor-vida">0</span><span>INCAPACITADO</span></label>
+                        </div>
+                        <div id="pj-alerta-incapacitado" class="alerta-incapacitado" hidden>QUEBRADO / INCAPACITADO — Role Lesão Crítica!</div>
+                        <div id="pj-resumo-lesoes-ativo" class="resumo-lesoes-ativo ocultar-impressao" hidden></div>
+                        <div class="cabecalho-lesoes">
+                            <label for="pj-lesoes" data-tooltip="lesoes-criticas">LESÕES CRÍTICAS</label>
+                            <button type="button" id="btn-pj-rolar-lesao" class="btn-mini ocultar-impressao btn-editar-pj">d66</button>
+                        </div>
+                        <div id="pj-lista-lesoes-ativas" class="lista-lesoes-ativas ocultar-impressao"></div>
+                        <textarea id="pj-lesoes" rows="2" placeholder="Observações / registro textual (ex: [d66 25] Costelas quebradas (-1))"></textarea>
+                    </div>
+
+                    <div class="bloco bloco-recursos">
+                        <h2 data-tooltip="estresse">ESTRESSE</h2>
+                        <input type="number" id="pj-estresse" min="0" value="0">
+                        <h2 data-tooltip="experiencia" style="margin-top:12px;">EXPERIÊNCIA</h2>
+                        <input type="number" id="pj-experiencia" min="0" value="0">
+                    </div>
+                </section>
+                </div>
+
+                <!-- SUB-ABA PJ 2: INVENTÁRIO & COMBATE -->
+                <div class="subaba-painel pj-subpainel" data-subaba-grupo="pj" data-subaba-painel="pj-inventario" data-imprimir-sempre="true" hidden>
+                <div class="secao">
+                    <h2 data-tooltip="sobrecarga">SOBRECARGA</h2>
+                    <div class="caixa-sobrecarga" id="pj-caixa-sobrecarga">
+                        <div class="linha-sobrecarga">
+                            <input type="number" id="pj-sobrecarga" readonly value="0">
+                            <span>/</span>
+                            <span id="pj-capacidade-sobrecarga">2</span>
+                        </div>
+                        <div class="detalhe-sobrecarga" id="pj-detalhe-sobrecarga">Capacidade: Vigor + 2</div>
+                    </div>
+                </div>
+
+                <section class="secao secao-ficha-completa">
+                    <h2>ARMAS</h2>
+                    <div class="barra-secao ocultar-impressao">
+                        <select id="catalogo-arma-rapida"></select>
+                        <button type="button" id="btn-pj-add-arma" class="btn-mini btn-editar-pj">+ Linha</button>
+                    </div>
+                    <div class="tabela-responsiva">
+                    <table class="tabela-armas">
+                        <thead><tr><th>Arma</th><th>Dano</th><th>Bônus</th><th>Alcance</th><th class="col-municao">Munição</th><th class="col-esp">Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
+                        <tbody id="pj-tabela-armas"></tbody>
+                    </table>
+                    </div>
+                </section>
+
+                <section class="secao secao-ficha-completa">
+                    <h2>ARMADURA</h2>
+                    <div class="barra-secao ocultar-impressao">
+                        <select id="catalogo-armadura-rapida"></select>
+                        <button type="button" id="btn-pj-add-armadura" class="btn-mini btn-editar-pj">+ Linha</button>
+                    </div>
+                    <div class="tabela-responsiva">
+                    <table>
+                        <thead><tr><th>Armadura</th><th>Proteção</th><th>Penalidade</th><th class="col-esp">Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
+                        <tbody id="pj-tabela-armaduras"></tbody>
+                    </table>
+                    </div>
+                </section>
+
+                <section class="secao secao-ficha-completa">
+                    <h2>EQUIPAMENTOS</h2>
+                    <div class="barra-secao ocultar-impressao">
+                        <span class="texto-suave">Use <strong><span data-icone="acao-guardar-refugio"><img class="icone-img" src="assets/imagens/icones/acao-guardar-refugio.svg" alt="Guardar no Refúgio"></span></strong> para guardar no Refúgio ou <strong><span data-icone="acao-trocar"><img class="icone-img" src="assets/imagens/icones/acao-trocar.svg" alt="Trocar com outro PJ"></span></strong> para trocar com outro PJ.</span>
+                        <button type="button" id="btn-pj-add-equip" class="btn-mini btn-editar-pj">+ Linha</button>
+                    </div>
+                    <div class="tabela-responsiva">
+                    <table>
+                        <thead><tr><th class="ocultar-impressao">Origem</th><th>Equipamento</th><th>Bônus</th><th class="col-esp">Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
+                        <tbody id="pj-tabela-equipamentos"></tbody>
+                    </table>
+                    </div>
+                </section>
+
+                <section class="inventario">
+                    <div class="bloco">
+                        <h2 data-tooltip="equipamento-armazenado">EQUIPAMENTO ARMAZENADO (VÍNCULO NO MAPA)</h2>
+                        <div class="barra-secao ocultar-impressao">
+                            <span class="texto-suave">Informe a coordenada (ex: <code>virginia:H8</code>) para marcar <span data-icone="mapa-estoque"><img class="icone-img" src="assets/imagens/icones/mapa-estoque.svg" alt="Estoque Externo"></span> no mapa.</span>
+                            <button type="button" id="btn-pj-add-armazenado" class="btn-mini btn-editar-pj">+ Linha</button>
+                        </div>
+                        <div class="tabela-responsiva">
+                        <table>
+                            <thead><tr><th>Item</th><th>Local</th><th>Localidade</th><th>Setor Mapa</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
+                            <tbody id="pj-tabela-armazenados"></tbody>
+                        </table>
+                        </div>
+                    </div>
+                    <div class="bloco">
+                        <h2 data-tooltip="itens-minusculos">ITENS MINÚSCULOS</h2>
+                        <textarea id="pj-itens-minusculos" rows="7"></textarea>
+                    </div>
+                </section>
+                </div>
+
+                <!-- SUB-ABA PJ 3: HISTÓRIA, TALENTOS & ÂNCORAS -->
+                <div class="subaba-painel pj-subpainel" data-subaba-grupo="pj" data-subaba-painel="pj-historia" data-imprimir-sempre="true" hidden>
+                <div id="pj-bloco-segredo-pnj" class="secao item-confidencial ocultar-impressao" hidden>
+                    <div class="cabecalho-notas-mestre">
+                        <h2>SEGREDO / MOTIVAÇÃO OCULTA DO PNJ</h2>
+                        <button type="button" id="btn-sigilo-segredo-pnj" class="btn-sigilo ativo apenas-mestre">Confidencial</button>
+                    </div>
+                    <textarea id="pj-segredo-pnj" rows="2" placeholder="Problema secreto ou motivação oculta deste PNJ..."></textarea>
+                </div>
+
+                <section class="informacoes secao-ficha-completa" style="border-top:2px solid #71382f;margin-top:16px;">
+                    <div>
+                        <h2 data-tooltip="ancoras">RELACIONAMENTOS</h2>
+                        <label for="pj-ancora">PJ Âncora:<input type="text" id="pj-ancora"></label>
+                        <label for="pnj-ancora">PNJ Âncora:<input type="text" id="pnj-ancora"></label>
+                        <button type="button" id="btn-pj-usar-cena-ancora" class="btn-destaque-medio btn-refugio ocultar-impressao" style="margin:8px 0;width:100%;justify-content:center;">
+                            <span data-svg-icon="ancora" data-svg-size="16"></span> Usar Cena de Âncora (Aliviar 1 Estresse)
+                        </button>
+                        <label for="pj-relacionamento-arquetipo">Relacionamento do arquétipo:
+                            <select id="pj-relacionamento-arquetipo"><option value="">Selecione</option></select>
+                        </label>
+                        <label for="pj-anotacoes">Anotações:<textarea id="pj-anotacoes" rows="3"></textarea></label>
+                    </div>
+                    <div>
+                        <h2>MOTIVAÇÃO E PECULIARIDADES</h2>
+                        <label for="pj-escolha-motivacao">Motivação:
+                            <select id="pj-escolha-motivacao"><option value="">Selecione</option></select>
+                            <textarea id="pj-motivacao" rows="2"></textarea>
+                        </label>
+                        <label for="pj-escolha-problema">Problema / Peculiaridades:
+                            <select id="pj-escolha-problema"><option value="">Selecione</option></select>
+                            <textarea id="pj-peculiaridades" rows="3"></textarea>
+                        </label>
+                    </div>
+                </section>
+
+                <div class="bloco bloco-talentos secao-ficha-completa" style="margin-top:16px;">
+                    <h2>TALENTOS</h2>
+                    <div class="escolhas-talentos" id="lista-talentos"></div>
+                    <textarea id="pj-talentos" rows="8"></textarea>
+                </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================================
+             VISTA 3: REFÚGIO
+        ==================================== -->
+        <section id="vista-refugio" class="vista-painel ficha" data-vista-painel="refugio">
+            <nav class="subabas-nav ocultar-impressao" data-subaba-grupo="refugio" role="tablist" aria-label="Seções do Refúgio">
+                <button type="button" id="btn-sub-refugio-grupo" class="btn-subaba ativo" role="tab" aria-selected="true" data-subaba-alvo="ref-base">Base &amp; Projetos</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="ref-estoque">Recursos &amp; Estoque</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="ref-pessoas">Sobreviventes &amp; PNJs</button>
+                <button type="button" id="btn-sub-refugio-externos" class="btn-subaba apenas-mestre" role="tab" aria-selected="false" data-subaba-alvo="ref-externos">Refúgios Externos <span id="badge-refugios-externos" class="aba-badge">0</span></button>
+            </nav>
+
+            <div id="ref-aviso-somente-leitura" class="alerta-soft ocultar-impressao" hidden>
+                Refúgio em modo leitura. Peça ao Mestre para ativar "Edição coletiva" se precisar editar.
+            </div>
+
+            <div id="ref-subvista-principal" data-imprimir-sempre="true">
+            <div class="subaba-painel" data-subaba-grupo="refugio" data-subaba-painel="ref-base" data-imprimir-sempre="true">
+            <section class="secao">
+                <h2>REFÚGIO DA CAMPANHA</h2>
+                <div class="grid-visao-geral">
+                    <label for="ref-nome">NOME DO LOCAL
+                        <input type="text" id="ref-nome" class="controle-ref" placeholder="Ex: Delegacia de King County">
+                    </label>
+                    <label for="ref-tipo-local">TIPO DE ESTRUTURA
+                        <select id="ref-tipo-local" class="controle-ref"></select>
+                    </label>
+                    <label for="ref-limite-projetos" data-tooltip="refugio-limite-projetos">LIMITE DE PROJETOS
+                        <input type="number" id="ref-limite-projetos" class="controle-ref" min="0" value="5">
+                    </label>
+                    <label for="ref-modo-limite">CONTAGEM
+                        <select id="ref-modo-limite" class="controle-ref">
+                            <option value="total">Atuais + Concluídos</option>
+                            <option value="simultaneo">Apenas Atuais</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="grid-visao-geral" style="margin-top:10px;">
+                    <div>
+                        <span class="label-titulo">LOCALIZAÇÃO NO MAPA</span>
+                        <div class="linha-inline">
+                            <select id="ref-mapa-id" class="controle-ref"><option value="virginia">Virginia</option><option value="georgia">Georgia</option></select>
+                            <select id="ref-mapa-setor" class="controle-ref"></select>
+                            <button type="button" id="btn-ref-ver-no-mapa" class="btn-mini ocultar-impressao">Ver no Mapa</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="label-titulo">POPULAÇÃO (PJs + PNJs)</span>
+                        <div class="linha-inline">
+                            <input type="number" id="ref-pessoas-atual" readonly value="0">
+                            <span>/</span>
+                            <input type="number" id="ref-capacidade-max" class="controle-ref" min="0" value="15">
+                        </div>
+                        <small id="ref-detalhe-populacao" class="texto-suave">0 na base • 0 em expedição</small>
+                    </div>
+                    <label for="ref-nivel-capacidade" data-tooltip="refugio-capacidade">NÍVEL CAPACIDADE (0–6)
+                        <input type="number" id="ref-nivel-capacidade" class="controle-ref" min="0" max="6" value="2">
+                    </label>
+                    <label for="ref-nivel-defesa" data-tooltip="refugio-defesa">NÍVEL DEFESA (0–6)
+                        <input type="number" id="ref-nivel-defesa" class="controle-ref" min="0" max="6" value="1">
+                    </label>
+                </div>
+
+                <div id="ref-alerta-capacidade" class="alerta-soft" hidden>Superlotação! Total de sobreviventes excede a capacidade máxima.</div>
+
+                <div class="painel-ocupacao">
+                    <div id="ref-texto-ocupacao">Projetos Ocupados: 0 / 5</div>
+                    <div class="barra-progresso-trilha"><div id="ref-barra-ocupacao" class="barra-progresso-preenchimento" style="width:0%"></div></div>
+                    <div id="ref-alerta-limite" class="alerta-soft" hidden>Limite máximo de projetos excedido!</div>
+                </div>
+
+                <div class="grid-notas">
+                    <label for="ref-problemas">PROBLEMAS<textarea id="ref-problemas" class="controle-ref" rows="2"></textarea></label>
+                    <label for="ref-notas">NOTAS DA BASE<textarea id="ref-notas" class="controle-ref" rows="2"></textarea></label>
+                </div>
+            </section>
+
+            <section class="secao">
+                <h2 data-tooltip="refugio-projetos">PROJETOS ATUAIS (INTEGRAÇÃO COM RELÓGIO GLOBAL)</h2>
+                <div id="ref-lista-projetos"></div>
+                <button type="button" id="btn-ref-add-projeto" class="btn-bloco ocultar-impressao controle-ref">+ ADICIONAR PROJETO</button>
+
+                <h2 class="titulo-subsecao">PROJETOS CONCLUÍDOS</h2>
+                <div class="barra-secao ocultar-impressao">
+                    <select id="ref-sel-concluido" class="controle-ref"></select>
+                    <button type="button" id="btn-ref-add-concluido" class="btn-mini controle-ref">+ Adicionar Já Concluído</button>
+                </div>
+                <div id="ref-lista-concluidos"></div>
+            </section>
+            </div>
+
+            <div class="subaba-painel" data-subaba-grupo="refugio" data-subaba-painel="ref-estoque" data-imprimir-sempre="true" hidden>
+            <section class="secao">
+                <h2 data-tooltip="refugio-recursos">RECURSOS E ESTOQUE DO REFÚGIO</h2>
+                <div class="recursos-grid">
+                    <div class="recurso-card"><label>Rações</label><div class="recurso-stepper"><button type="button" class="btn-step ocultar-impressao" data-recurso="racoes" data-delta="-1">−</button><input type="number" id="ref-rec-racoes" class="controle-ref" min="0" value="0"><button type="button" class="btn-step ocultar-impressao" data-recurso="racoes" data-delta="1">+</button></div></div>
+                    <div class="recurso-card"><label>Água</label><div class="recurso-stepper"><button type="button" class="btn-step ocultar-impressao" data-recurso="agua" data-delta="-1">−</button><input type="number" id="ref-rec-agua" class="controle-ref" min="0" value="0"><button type="button" class="btn-step ocultar-impressao" data-recurso="agua" data-delta="1">+</button></div></div>
+                    <div class="recurso-card"><label>Combustível</label><div class="recurso-stepper"><button type="button" class="btn-step ocultar-impressao" data-recurso="combustivel" data-delta="-1">−</button><input type="number" id="ref-rec-combustivel" class="controle-ref" min="0" value="0"><button type="button" class="btn-step ocultar-impressao" data-recurso="combustivel" data-delta="1">+</button></div></div>
+                    <div class="recurso-card"><label>Munição</label><div class="recurso-stepper"><button type="button" class="btn-step ocultar-impressao" data-recurso="municao" data-delta="-1">−</button><input type="number" id="ref-rec-municao" class="controle-ref" min="0" value="0"><button type="button" class="btn-step ocultar-impressao" data-recurso="municao" data-delta="1">+</button></div></div>
+                    <div class="recurso-card"><label>Materiais</label><div class="recurso-stepper"><button type="button" class="btn-step ocultar-impressao" data-recurso="materiais" data-delta="-1">−</button><input type="number" id="ref-rec-materiais" class="controle-ref" min="0" value="0"><button type="button" class="btn-step ocultar-impressao" data-recurso="materiais" data-delta="1">+</button></div></div>
+                </div>
+
+                <div class="barra-secao ocultar-impressao" style="margin-top:12px;">
+                    <span class="texto-suave">Use <strong><span data-icone="acao-transferir-pj"><img class="icone-img" src="assets/imagens/icones/acao-transferir-pj.svg" alt="Transferir para PJ"></span></strong> para transferir um item diretamente para o inventário de um PJ.</span>
+                    <button type="button" id="btn-ref-add-item" class="btn-mini controle-ref">+ Adicionar Item</button>
+                </div>
+                <div class="tabela-responsiva">
+                <table>
+                    <thead><tr><th>Item</th><th>Categoria</th><th class="col-esp">Qtd.</th><th>Local</th><th>Observações</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
+                    <tbody id="ref-tabela-itens"></tbody>
+                </table>
+                </div>
+            </section>
+
+            </div>
+
+            <div class="subaba-painel" data-subaba-grupo="refugio" data-subaba-painel="ref-pessoas" data-imprimir-sempre="true" hidden>
+            <section class="secao">
+                <h2>SOBREVIVENTES NA BASE (PJs EM TEMPO REAL + PNJs)</h2>
+                <div class="barra-secao ocultar-impressao">
+                    <span class="texto-suave">Somente sobreviventes vinculados ao Refúgio aparecem aqui, refletindo Vida, Estresse e Foto.</span>
+                    <button type="button" id="btn-ref-add-pnj" class="btn-mini controle-ref">+ Adicionar PNJ</button>
+                </div>
+                <div id="ref-gerenciar-vinculos-box" class="barra-vincular-moradores apenas-mestre ocultar-impressao">
+                    <span class="label-titulo" style="margin:0;">VINCULAR PERSONAGEM À BASE:</span>
+                    <select id="ref-vincular-pj-select"></select>
+                    <button type="button" id="btn-ref-vincular-pj" class="btn-mini btn-refugio">+ Vincular ao Refúgio</button>
+                </div>
+                <div id="ref-lista-sobreviventes" class="grid-sobreviventes"></div>
+            </section>
+            </div>
+            </div>
+
+            <div id="ref-subvista-externos" class="subaba-painel apenas-mestre ocultar-impressao" data-subaba-grupo="refugio" data-subaba-painel="ref-externos" hidden>
+                <section class="secao item-confidencial">
+                    <div class="cabecalho-notas-mestre">
+                        <h2>REFÚGIOS EXTERNOS — ALIADOS, NEUTROS E INIMIGOS</h2>
+                        <span class="etiqueta-confidencial">CONFIDENCIAL — SÓ MESTRE</span>
+                    </div>
+                    <p class="texto-suave" style="margin:0 0 10px;">Estes refúgios e seus membros vinculados jamais são enviados aos jogadores pela rede e não aparecem no Mapa dos jogadores nem na impressão A4.</p>
+                    <div class="barra-secao">
+                        <div class="linha-inline">
+                            <label for="filtro-refugios-externos" style="margin:0;white-space:nowrap;">Filtrar:</label>
+                            <select id="filtro-refugios-externos" style="width:auto;">
+                                <option value="todos">Todos os Alinhamentos</option>
+                                <option value="aliado">Aliados</option>
+                                <option value="neutro">Neutros</option>
+                                <option value="inimigo">Inimigos</option>
+                            </select>
+                        </div>
+                        <button type="button" id="btn-add-refugio-externo" class="btn-mini">+ Novo Refúgio Externo</button>
+                    </div>
+                    <div id="lista-refugios-externos" class="lista-refugios-externos"></div>
+                </section>
+            </div>
+        </section>
+
+        <!-- ====================================
+             VISTA 4: MAPA E VIAGENS
+        ==================================== -->
+        <section id="vista-viagem" class="vista-painel ficha" data-vista-painel="viagem">
+            <section class="secao">
+                <h2 data-tooltip="rota-expedicao">MAPA OFICIAL — GRADE INTERATIVA (A1–P12)</h2>
+                <div class="barra-mapa ocultar-impressao">
+                    <div class="barra-mapa-esq">
+                        <select id="via-seletor-mapa" style="width:auto;">
+                            <option value="virginia">South West Virginia</option>
+                            <option value="georgia">North East Georgia</option>
+                        </select>
+                        <span id="via-badge-setor" class="badge-setor">Setor: clique no mapa</span>
+                        <button type="button" id="btn-via-refugio" class="btn-mini btn-refugio">Refúgio</button>
+                        <button type="button" id="btn-via-posicao" class="btn-mini btn-posicao">Posição</button>
+                        <button type="button" id="btn-via-cenarios-setor" class="btn-destaque-medio">
+                            <span data-svg-icon="cenario-galeria" data-svg-size="16"></span> Cenários do Setor <span id="badge-cenarios-setor" class="aba-badge">0</span>
+                        </button>
+                    </div>
+                    <div class="barra-mapa-dir">
+                        <label class="checkbox-inline"><input type="checkbox" id="via-chk-rota" checked> Rota SVG</label>
+                        <button type="button" id="btn-via-zoom-menos" class="btn-mini">−</button>
+                        <span id="via-zoom-valor">100%</span>
+                        <button type="button" id="btn-via-zoom-mais" class="btn-mini">+</button>
+                        <button type="button" id="btn-via-zoom-reset" class="btn-mini btn-secundario">Resetar</button>
+                    </div>
+                </div>
+                <div class="resumo-expedicao" style="margin-bottom:8px;">
+                    <span id="via-mapa-impressao" class="chip-resumo">South West Virginia</span>
+                    <span id="via-resumo-refugio" class="chip-resumo">Refúgio: —</span>
+                    <span id="via-resumo-posicao" class="chip-resumo">Posição: —</span>
+                    <span id="via-resumo-visitados" class="chip-resumo">Visitados: 0</span>
+                </div>
+
+                <!-- CONTROLE DE NÉVOA DE GUERRA (SÓ MESTRE) -->
+                <div id="via-barra-nevoa-mestre" class="barra-nevoa-mestre apenas-mestre ocultar-impressao">
+                    <div class="linha-inline" style="flex-wrap:wrap;gap:10px;align-items:center;">
+                        <strong class="nevoa-titulo"><span data-svg-icon="nevoa-mapa" data-svg-size="15"></span> Névoa de Guerra</strong>
+                        <div class="checkbox-inline">
+                            <input type="checkbox" id="via-chk-nevoa-ativa">
+                            <label for="via-chk-nevoa-ativa">Ativar Névoa</label>
+                        </div>
+                        <label class="label-tipo-inline" for="via-sel-nevoa-modo">Compartilhamento:
+                            <select id="via-sel-nevoa-modo" style="width:auto;">
+                                <option value="aprovacao">Com Aprovação do Mestre</option>
+                                <option value="proximidade">Automático por Proximidade</option>
+                                <option value="mestre">Manual (Só Mestre)</option>
+                            </select>
+                        </label>
+                        <div class="checkbox-inline">
+                            <input type="checkbox" id="via-chk-nevoa-base">
+                            <label for="via-chk-nevoa-base">Mapa na parede do Refúgio</label>
+                        </div>
+                    </div>
+                    <div id="via-controles-nevoa-ativos" class="nevoa-controles-ativos" hidden>
+                        <div class="linha-inline" style="flex-wrap:wrap;gap:6px;margin-top:8px;">
+                            <button type="button" id="btn-via-revelar-setor" class="btn-mini btn-refugio">Revelar Setor</button>
+                            <button type="button" id="btn-via-ocultar-setor" class="btn-mini btn-secundario">Cobrir Setor</button>
+                            <button type="button" id="btn-via-revelar-todos" class="btn-mini btn-secundario">Revelar Todos</button>
+                            <button type="button" id="btn-via-cobrir-todos" class="btn-mini btn-perigo">Cobrir Todos</button>
+                            <span class="separador-vertical-sutil" aria-hidden="true"></span>
+                            <select id="via-sel-nevoa-pj" aria-label="Selecionar personagem para liberar ou revogar mapa" style="width:auto;"></select>
+                            <button type="button" id="btn-via-nevoa-toggle-pj" class="btn-mini btn-posicao">Liberar / Revogar Mapa ao PJ</button>
+                        </div>
+                        <div id="via-nevoa-pedidos-mestre" class="nevoa-lista-mestre" hidden></div>
+                        <div id="via-nevoa-ativos-mestre" class="nevoa-lista-mestre" hidden></div>
+                    </div>
+                </div>
+
+                <!-- BANNER DE NÉVOA & COMPARTILHAMENTO (SÓ JOGADOR) -->
+                <div id="via-banner-nevoa-jogador" class="banner-nevoa-jogador apenas-jogador ocultar-impressao" hidden>
+                    <div id="via-nevoa-jogador-status" class="nevoa-jogador-status"></div>
+                    <div id="via-nevoa-jogador-compartilhar" class="linha-inline" style="flex-wrap:wrap;gap:8px;margin-top:6px;" hidden>
+                        <label class="label-tipo-inline" for="via-compartilhar-pj">Mostrar mapa para:
+                            <select id="via-compartilhar-pj" style="width:auto;"></select>
+                        </label>
+                        <button type="button" id="btn-via-compartilhar-mapa" class="btn-mini btn-refugio">Mostrar Mapa</button>
+                    </div>
+                    <div id="via-jogador-compartilhamentos-lista" class="linha-inline" style="flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+                </div>
+
+                <div class="mapa-viewport">
+                    <div class="mapa-palco" id="via-mapa-palco">
+                        <img id="via-mapa-imagem" src="assets/imagens/mapa-virginia.jpg" alt="Mapa Oficial" draggable="false">
+                        <div class="mapa-overlay-area" id="via-overlay-area">
+                            <svg id="via-rota-svg" class="mapa-rota-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+                            <div id="via-mapa-grade" class="mapa-grade"></div>
+                        </div>
+                    </div>
+                    <div id="via-tooltip" class="mapa-tooltip ocultar-impressao" hidden></div>
+                </div>
+
+                <div class="mapa-legenda">
+                    <span><span data-icone="mapa-refugio"><img class="icone-img" src="assets/imagens/icones/mapa-refugio.svg" alt=""></span> Refúgio</span><span><span data-icone="mapa-posto"><img class="icone-img" src="assets/imagens/icones/mapa-posto.svg" alt=""></span> Posto Avançado</span><span><span data-icone="mapa-posicao"><img class="icone-img" src="assets/imagens/icones/mapa-posicao.svg" alt=""></span> Posição Atual</span><span><span data-icone="mapa-estoque"><img class="icone-img" src="assets/imagens/icones/mapa-estoque.svg" alt=""></span> Estoque Externo</span><span><span data-icone="mapa-faccao"><img class="icone-img" src="assets/imagens/icones/mapa-faccao.svg" alt=""></span> Facção</span><span><span data-icone="mapa-emboscada"><img class="icone-img" src="assets/imagens/icones/mapa-emboscada.svg" alt=""></span> Emboscada</span><span><span data-icone="mapa-pdi"><img class="icone-img" src="assets/imagens/icones/mapa-pdi.svg" alt=""></span> PDI</span><span>--- Rota</span>
+                </div>
+            </section>
+
+            <nav class="subabas-nav ocultar-impressao" data-subaba-grupo="viagem" role="tablist" aria-label="Seções de Viagem">
+                <button type="button" class="btn-subaba ativo" role="tab" aria-selected="true" data-subaba-alvo="via-expedicao">Expedição &amp; Rolagens</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="via-diario">Diário &amp; Registros</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="via-marcadores">Marcadores do Mapa</button>
+            </nav>
+
+            <div class="subaba-painel" data-subaba-grupo="viagem" data-subaba-painel="via-expedicao">
+                <section class="secao ocultar-impressao">
+                    <h2>MOVER GRUPO / FORMAR EXPEDIÇÃO E ROLAGENS DE VIAGEM</h2>
+                    <div id="via-grupo-expedicao" class="grade-trabalhadores" style="margin-bottom:10px;"></div>
+                    <div class="barra-mover-grupo">
+                        <button type="button" id="btn-via-mover-grupo-setor" class="btn-destaque-medio btn-posicao">Mover Selecionados para este Setor</button>
+                        <button type="button" id="btn-via-retornar-refugio" class="btn-destaque-medio btn-refugio">Retornar Grupo ao Refúgio</button>
+                    </div>
+                    <div id="via-painel-rolagens" class="grid-expedicao-rolagens" style="margin-top:10px;"></div>
+                </section>
+            </div>
+
+            <div class="subaba-painel" data-subaba-grupo="viagem" data-subaba-painel="via-diario" data-imprimir-sempre="true" hidden>
+                <section class="secao">
+                    <h2>ANOTAÇÕES E HISTÓRICO DE VIAGEM</h2>
+                    <details class="acordeao-compacto ocultar-impressao" style="margin-bottom:12px;">
+                        <summary>Registrar Setor / Expedição</summary>
+                        <form id="via-form-registro" style="margin-top:10px;">
+                            <div class="form-grid-topo">
+                                <div class="dupla-select">
+                                    <select id="via-col"></select>
+                                    <select id="via-lin"></select>
+                                </div>
+                                <input type="text" id="via-local" placeholder="Local / Referência">
+                                <input type="text" id="via-data" placeholder="Dia X">
+                                <select id="via-terreno" data-tooltip="terreno-mapa"></select>
+                                <select id="via-ameaca" data-tooltip="ameaca-mapa"></select>
+                            </div>
+                            <textarea id="via-comentarios" rows="2" placeholder="Acontecimentos públicos, errantes, itens coletados..."></textarea>
+                            <div class="linha-segredo-viagem apenas-mestre">
+                                <textarea id="via-comentario-secreto" rows="2" placeholder="Comentário secreto do Mestre (armadilhas, pistas ocultas, emboscadas — jamais enviado aos jogadores)..."></textarea>
+                                <select id="via-registro-visibilidade" title="Visibilidade do registro inteiro">
+                                    <option value="todos">Registro Público</option>
+                                    <option value="mestre">Registro Confidencial (Só Mestre)</option>
+                                </select>
+                            </div>
+                            <div class="form-rodape">
+                                <button type="submit" id="btn-via-salvar" class="btn-acao-principal">+ ADICIONAR AO REGISTRO</button>
+                                <button type="button" id="btn-via-cancelar" class="btn-mini btn-secundario" hidden>Cancelar</button>
+                            </div>
+                        </form>
+                    </details>
+                    <textarea id="via-anotacoes" rows="2" placeholder="Anotações gerais da expedição..." style="margin-bottom:10px;"></textarea>
+                    <div class="barra-filtros ocultar-impressao">
+                        <input type="text" id="via-filtro-coord" placeholder="Coord." class="filtro-coord">
+                        <select id="via-filtro-terreno"></select>
+                        <input type="search" id="via-filtro-busca" placeholder="Buscar..." class="filtro-busca">
+                    </div>
+                    <div class="tabela-responsiva">
+                    <table class="tabela-viagem">
+                        <thead><tr><th class="col-coord-data">COORDENADAS / DATA</th><th data-tooltip="terreno-mapa">TERRENO</th><th data-tooltip="ameaca-mapa">AMEAÇA</th><th>COMENTÁRIOS</th><th class="ocultar-impressao">AÇÕES</th></tr></thead>
+                        <tbody id="via-tabela-registros"></tbody>
+                    </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="subaba-painel" data-subaba-grupo="viagem" data-subaba-painel="via-marcadores" data-imprimir-sempre="true" hidden>
+                <section class="secao">
+                    <h2>MARCADORES DO MAPA (FACÇÕES, EMBOSCADAS E PONTOS DE INTERESSE)</h2>
+                    <form id="via-form-marcador" class="form-marcador-mapa apenas-mestre ocultar-impressao">
+                        <input type="text" id="mk-coord" placeholder="Coord. (ex: H8)" maxlength="3">
+                        <div class="mk-cat-wrap">
+                            <span id="mk-categoria-preview" class="mk-icone-preview"><span data-icone="mapa-faccao"><img class="icone-img" src="assets/imagens/icones/mapa-faccao.svg" alt=""></span></span>
+                            <select id="mk-categoria">
+                                <option value="faccao">Facção</option>
+                                <option value="emboscada">Emboscada</option>
+                                <option value="pdi">Ponto de Interesse</option>
+                                <option value="outro">Outro</option>
+                            </select>
+                        </div>
+                        <input type="text" id="mk-titulo" placeholder="Título do marcador (ex: Emboscada dos Salvadores)">
+                        <input type="text" id="mk-descricao" placeholder="Descrição / detalhes...">
+                        <select id="mk-visibilidade">
+                            <option value="mestre">Confidencial (Só Mestre)</option>
+                            <option value="todos">Público (Todos)</option>
+                        </select>
+                        <button type="submit" class="btn-mini">+ Marcador</button>
+                    </form>
+                    <div id="via-lista-marcadores" class="lista-marcadores-mapa"></div>
+                </section>
+            </div>
+        </section>
+
+        <!-- ====================================
+             VISTA 4B: ESCUDO DO MESTRE (EXCLUSIVO MESTRE)
+        ==================================== -->
+        <section id="vista-escudo" class="vista-painel ficha apenas-mestre ocultar-impressao" data-vista-painel="escudo">
+            <nav class="subabas-nav ocultar-impressao" data-subaba-grupo="escudo" role="tablist" aria-label="Seções do Escudo do Mestre">
+                <button type="button" class="btn-subaba ativo" role="tab" aria-selected="true" data-subaba-alvo="escudo-aovivo">Ao Vivo</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="escudo-cena">Cena &amp; Clima</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="escudo-ferramentas">Ferramentas &amp; Notas</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="escudo-preparo">Mesa &amp; Preparo <span id="badge-subaba-preparo" class="aba-badge" hidden>0</span></button>
+            </nav>
+
+            <!-- SUB-ABA 1: AO VIVO -->
+            <div class="subaba-painel" data-subaba-grupo="escudo" data-subaba-painel="escudo-aovivo">
+                <div class="secao">
+                    <h2>AÇÕES RÁPIDAS DO MESTRE</h2>
+                    <div class="grid-acoes-destaque">
+                        <button type="button" id="escudo-btn-enviar-loot" class="btn-destaque">
+                            <span data-svg-icon="pino-suprimentos" data-svg-size="20"></span> Enviar Loot
+                        </button>
+                        <button type="button" id="escudo-btn-enviar-handout" class="btn-destaque btn-posicao">
+                            <span data-svg-icon="nota-privada" data-svg-size="20"></span> Enviar Pista / Handout
+                        </button>
+                        <button type="button" id="escudo-btn-rolar-livre" class="btn-destaque btn-secundario">
+                            <span data-svg-icon="dado-teste" data-svg-size="20"></span> Rolar Dados Livre
+                        </button>
+                        <button type="button" id="escudo-btn-abrir-cenarios" class="btn-destaque btn-refugio">
+                            <span data-svg-icon="cenario-galeria" data-svg-size="20"></span> Cenários do Setor Atual
+                        </button>
+                    </div>
+                </div>
+
+                <div class="escudo-grid-duplo">
+                    <div class="secao">
+                        <h2><span data-svg-icon="relogio" data-svg-size="16"></span> RELÓGIO &amp; TIMER PROPORCIONAL</h2>
+                        <div class="escudo-relogio-display">
+                            <strong id="escudo-dia-atual">Dia 1 — 08:00 (Manhã)</strong>
+                        </div>
+                        <div class="escudo-relogio-atalhos">
+                            <button type="button" id="escudo-dia-menos" class="btn-mini btn-secundario">−1 Dia</button>
+                            <button type="button" id="btn-relogio-mais-15m" class="btn-mini btn-secundario">+15 min</button>
+                            <button type="button" id="btn-relogio-mais-1h" class="btn-mini btn-secundario">+1 hora</button>
+                            <button type="button" id="btn-relogio-mais-4h" class="btn-mini btn-secundario">+4 horas</button>
+                            <button type="button" id="btn-relogio-mais-1d" class="btn-mini">+1 Dia</button>
+                        </div>
+                        <details class="acordeao-compacto" style="margin-top:10px;">
+                            <summary>Definir Dia e Hora manualmente</summary>
+                            <div class="linha-inline" style="margin-top:8px;">
+                                <input type="number" id="escudo-manual-dia" min="1" value="1" aria-label="Definir dia manualmente" style="max-width:78px;">
+                                <input type="time" id="escudo-manual-hora" value="08:00" aria-label="Definir hora manualmente" style="max-width:110px;">
+                                <button type="button" id="btn-relogio-definir-manual" class="btn-mini btn-secundario">Definir</button>
+                            </div>
+                        </details>
+
+                        <hr class="separador-sutil">
+                        <span class="label-titulo">Timer Proporcional (Vinculado ao Relógio do Jogo)</span>
+                        <label>Título do Evento<input type="text" id="timer-titulo-evento" placeholder="Ex: Chegada da Horda"></label>
+                        <div class="linha-inline">
+                            <label style="flex:1;">Min. reais<input type="number" id="timer-duracao-min" min="0" value="10"></label>
+                            <label style="flex:1;">Seg. reais<input type="number" id="timer-duracao-seg" min="0" max="59" value="0"></label>
+                            <label style="flex:1;">Hora Alvo<input type="time" id="timer-hora-alvo" value="18:00"></label>
+                        </div>
+                        <div class="linha-inline" style="margin:6px 0;flex-wrap:wrap;">
+                            <label class="checkbox-inline"><input type="checkbox" id="timer-dia-seguinte"> Dia seguinte</label>
+                            <label class="checkbox-inline"><input type="checkbox" id="timer-alerta-sonoro" checked> Alerta sonoro</label>
+                        </div>
+                        <div class="botoes-ajuda-inline" style="margin-top:6px;">
+                            <button type="button" id="btn-timer-iniciar" class="btn-destaque-medio btn-refugio">Iniciar Timer</button>
+                            <button type="button" id="btn-timer-pausar" class="btn-mini btn-secundario" disabled>Pausar</button>
+                            <button type="button" id="btn-timer-mais-min" class="btn-mini" disabled>+1 min</button>
+                            <button type="button" id="btn-timer-cancelar" class="btn-mini btn-perigo" disabled>Cancelar</button>
+                        </div>
+                        <small id="escudo-timer-status" class="texto-suave" style="display:block;margin-top:6px;">Nenhum timer proporcional ativo.</small>
+                    </div>
+
+                    <div class="secao">
+                        <h2>AMEAÇA GLOBAL (0–6) &amp; SINALIZADORES</h2>
+                        <span class="label-titulo">Ajustar Nível de Ameaça Global</span>
+                        <div id="barra-ameaca-segmentos" class="segmentos-ameaca segmentos-ameaca-escudo"></div>
+                        <small id="escudo-ameaca-atual" class="texto-suave" style="display:block;margin:6px 0 14px;"></small>
+
+                        <hr class="separador-sutil">
+                        <div class="cabecalho-notas-mestre">
+                            <span class="label-titulo" style="margin:0;">Sinalizadores da Mesa</span>
+                            <button type="button" id="btn-escudo-limpar-sinais" class="btn-mini btn-secundario">Limpar Todos</button>
+                        </div>
+                        <div id="escudo-sinalizadores-lista" class="lista-sinalizadores-escudo"></div>
+                        <div id="escudo-pedidos-mapa-box" class="pedidos-mapa-escudo" hidden></div>
+                    </div>
+                </div>
+
+                <div class="secao">
+                    <h2><span data-svg-icon="dado-teste" data-svg-size="16"></span> SOLICITAR TESTE ESTRUTURADO (ROLADOR HÍBRIDO)</h2>
+                    <div class="escudo-solicitar-teste-box">
+                        <div id="escudo-teste-pjs" class="grade-trabalhadores" style="margin-bottom:10px;"></div>
+                        <div class="linha-inline" style="flex-wrap:wrap;">
+                            <label style="flex:1;min-width:140px;">Atributo<select id="escudo-teste-atributo"></select></label>
+                            <label style="flex:1;min-width:160px;">Perícia<select id="escudo-teste-pericia"></select></label>
+                            <label style="max-width:110px;">Mod.<input type="number" id="escudo-teste-mod" value="0" min="-10" max="10"></label>
+                        </div>
+                        <div class="linha-inline" style="margin-top:8px;flex-wrap:wrap;">
+                            <input type="text" id="escudo-teste-motivo" placeholder="Motivo do teste (ex: Ouvir passos no corredor escuro)..." style="flex:1;min-width:200px;">
+                            <button type="button" id="btn-escudo-solicitar-teste" class="btn-destaque-medio btn-refugio">Solicitar Teste</button>
+                        </div>
+                        <div id="escudo-testes-lista" class="lista-testes-escudo"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 2: CENA & CLIMA -->
+            <div class="subaba-painel" data-subaba-grupo="escudo" data-subaba-painel="escudo-cena" hidden>
+                <div class="secao">
+                    <div class="cabecalho-notas-mestre">
+                        <h2><span data-svg-icon="preset-cena" data-svg-size="16"></span> PRESETS DE CENA (COMBO EM 1 CLIQUE)</h2>
+                        <button type="button" id="btn-preset-capturar-atual" class="btn-mini btn-secundario">Capturar Cena Atual</button>
+                    </div>
+                    <div id="escudo-presets-lista" class="grade-presets-cena"></div>
+                    <details id="detalhes-criar-preset" class="acordeao-compacto" style="margin-top:10px;">
+                        <summary>Criar Novo Preset de Cena</summary>
+                        <form id="form-preset-cena" class="form-audio-custom" aria-label="Criar preset de cena">
+                            <div class="grid-audio-campos">
+                                <div>
+                                    <label for="preset-nome">Nome do Preset</label>
+                                    <input type="text" id="preset-nome" maxlength="48" placeholder="Ex: Emboscada na Chuva" required>
+                                </div>
+                                <div>
+                                    <label for="preset-clima">Clima Animado</label>
+                                    <select id="preset-clima">
+                                        <option value="limpo">Limpo</option>
+                                        <option value="chuvisco">Chuvisco</option>
+                                        <option value="chuva">Chuva</option>
+                                        <option value="neblina">Neblina</option>
+                                        <option value="anoitecer">Anoitecer</option>
+                                        <option value="escuridao">Escuridão</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="preset-ameaca">Ameaça Global</label>
+                                    <select id="preset-ameaca">
+                                        <option value="">Não alterar</option>
+                                        <option value="0">0 — Seguro</option>
+                                        <option value="1">1 — Baixa</option>
+                                        <option value="2">2 — Alerta</option>
+                                        <option value="3">3 — Elevada</option>
+                                        <option value="4">4 — Alta</option>
+                                        <option value="5">5 — Crítica</option>
+                                        <option value="6">6 — Horda / Caos</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="campo-audio-linha">
+                                <label for="preset-cenario-select">Imagem de Cenário (opcional)</label>
+                                <select id="preset-cenario-select">
+                                    <option value="">(Nenhuma — manter cenário atual)</option>
+                                </select>
+                            </div>
+                            <div class="linha-inline" style="justify-content:space-between;flex-wrap:wrap;margin-top:6px;">
+                                <div class="linha-inline" style="flex-wrap:wrap;gap:12px;">
+                                    <div class="checkbox-inline">
+                                        <input type="checkbox" id="preset-capturar-audio" checked>
+                                        <label for="preset-capturar-audio">Salvar camadas de áudio ativas</label>
+                                    </div>
+                                    <div class="checkbox-inline">
+                                        <input type="checkbox" id="preset-projetar" checked>
+                                        <label for="preset-projetar">Projetar no Spotlight</label>
+                                    </div>
+                                </div>
+                                <button type="submit" id="btn-preset-salvar" class="btn-destaque-medio btn-refugio">Salvar Preset</button>
+                            </div>
+                        </form>
+                    </details>
+                </div>
+
+                <div class="escudo-grid-duplo">
+                    <div class="secao">
+                        <h2><span data-svg-icon="spotlight" data-svg-size="16"></span> CLIMA &amp; PROJEÇÃO (SPOTLIGHT)</h2>
+                        <span class="label-titulo">Atmosfera da Cena</span>
+                        <div class="clima-botoes-grid">
+                            <button type="button" class="btn-clima" data-clima-btn="limpo"><span data-svg-icon="clima-limpo" data-svg-size="18"></span> Limpo</button>
+                            <button type="button" class="btn-clima" data-clima-btn="chuvisco"><span data-svg-icon="clima-chuvisco" data-svg-size="18"></span> Chuvisco</button>
+                            <button type="button" class="btn-clima" data-clima-btn="chuva"><span data-svg-icon="clima-chuva" data-svg-size="18"></span> Chuva</button>
+                            <button type="button" class="btn-clima" data-clima-btn="neblina"><span data-svg-icon="clima-neblina" data-svg-size="18"></span> Neblina</button>
+                            <button type="button" class="btn-clima" data-clima-btn="anoitecer"><span data-svg-icon="clima-anoitecer" data-svg-size="18"></span> Anoitecer</button>
+                            <button type="button" class="btn-clima" data-clima-btn="escuridao"><span data-svg-icon="clima-escuridao" data-svg-size="18"></span> Escuridão</button>
+                        </div>
+                        <select id="escudo-clima-rapido" aria-label="Atmosfera rápida" hidden>
+                            <option value="limpo">Limpo</option>
+                            <option value="chuvisco">Chuvisco</option>
+                            <option value="chuva">Chuva</option>
+                            <option value="neblina">Neblina</option>
+                            <option value="anoitecer">Anoitecer</option>
+                            <option value="escuridao">Escuridão</option>
+                        </select>
+                        <div id="escudo-sugestao-clima" class="alerta-talento-util" style="margin-top:10px;" hidden>
+                            <span id="escudo-sugestao-clima-texto"></span>
+                            <button type="button" id="btn-escudo-aplicar-sugestao-clima" class="btn-mini" style="margin-left:6px;">Aplicar</button>
+                        </div>
+                        <div style="margin-top:12px;">
+                            <button type="button" id="btn-escudo-encerrar-spotlight" class="btn-destaque-medio btn-perigo" disabled>Encerrar Projeção Ativa</button>
+                        </div>
+                    </div>
+
+                    <div class="secao">
+                        <div class="cabecalho-notas-mestre">
+                            <h2><span data-svg-icon="audio-ativo" data-svg-size="16"></span> AMBIÊNCIA SONORA</h2>
+                            <label class="label-tipo-inline" for="escudo-audio-filtro-tag">
+                                <span data-svg-icon="etiqueta" data-svg-size="13"></span>
+                                <select id="escudo-audio-filtro-tag" aria-label="Filtrar sons por etiqueta" style="width:auto;">
+                                    <option value="todas">Todas as Etiquetas</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="barra-modo-audio-mesa">
+                            <div class="checkbox-inline">
+                                <input type="checkbox" id="chk-audio-centralizado" checked>
+                                <label for="chk-audio-centralizado">Áudio Centralizado (tocar só no Mestre — evita eco presencial)</label>
+                            </div>
+                        </div>
+                        <span class="label-titulo">Mixer — Camadas Ativas (até 4 loops)</span>
+                        <div id="escudo-audio-mixer-ativo" class="mixer-camadas-ativas" style="margin-top:4px;margin-bottom:10px;"></div>
+                        <span class="label-titulo">Acesso Rápido — Loops de Ambiência (clique para somar/remover)</span>
+                        <div id="escudo-audio-loops" class="grade-sons-rapidos" style="margin-top:6px;"></div>
+                        <span class="label-titulo" style="margin-top:12px;">Acesso Rápido — Efeitos Pontuais (SFX)</span>
+                        <div id="escudo-audio-sfx" class="grade-sons-rapidos" style="margin-top:6px;"></div>
+
+                        <details id="detalhes-gerenciar-sons" class="acordeao-compacto" style="margin-top:14px;">
+                            <summary>Enviar e Gerenciar Sons Personalizados</summary>
+                            <form id="form-audio-custom" class="form-audio-custom" aria-label="Adicionar som personalizado">
+                                <div class="campo-audio-linha">
+                                    <label for="input-audio-arquivo">Arquivo de áudio (MP3, OGG, WAV, M4A, WebM)</label>
+                                    <input type="file" id="input-audio-arquivo" name="arquivoAudio" accept="audio/*,.mp3,.ogg,.wav,.m4a,.webm,.aac,.flac" multiple>
+                                </div>
+                                <div class="grid-audio-campos">
+                                    <div>
+                                        <label for="audio-novo-nome">Nome no botão</label>
+                                        <input type="text" id="audio-novo-nome" name="nomeAudio" maxlength="48" placeholder="Ex: Chuva no Telhado">
+                                    </div>
+                                    <div>
+                                        <label for="audio-nova-etiqueta">Etiqueta</label>
+                                        <input type="text" id="audio-nova-etiqueta" name="etiquetaAudio" list="datalist-audio-etiquetas" maxlength="28" placeholder="Ex: Clima, Errantes">
+                                    </div>
+                                    <div>
+                                        <label for="audio-novo-tipo">Modo</label>
+                                        <select id="audio-novo-tipo" name="tipoAudio">
+                                            <option value="loop">Loop Contínuo (Ambiência)</option>
+                                            <option value="sfx">Efeito Pontual (SFX)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="linha-inline" style="justify-content:space-between;flex-wrap:wrap;margin-top:8px;">
+                                    <div class="checkbox-inline">
+                                        <input type="checkbox" id="audio-novo-rapido" name="acessoRapido" checked>
+                                        <label for="audio-novo-rapido">Fixar no Acesso Rápido</label>
+                                    </div>
+                                    <button type="submit" id="btn-audio-upload" class="btn-destaque-medio btn-refugio">
+                                        <span data-svg-icon="upload" data-svg-size="14"></span> Adicionar Som
+                                    </button>
+                                </div>
+                            </form>
+                            <div id="escudo-audio-gerenciar-lista" class="lista-sons-gerenciar" style="margin-top:10px;"></div>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="secao">
+                    <div class="cabecalho-notas-mestre">
+                        <h2><span data-svg-icon="em-cena" data-svg-size="16"></span> PNJs EM CENA</h2>
+                        <button type="button" class="btn-mini btn-secundario" id="btn-escudo-gerir-pnjs">Gerir PNJs no Refúgio</button>
+                    </div>
+                    <div id="escudo-pnjs-em-cena" class="grid-pnjs-em-cena"></div>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 3: FERRAMENTAS & NOTAS -->
+            <div class="subaba-painel" data-subaba-grupo="escudo" data-subaba-painel="escudo-ferramentas" hidden>
+                <div class="secao">
+                    <h2>GERADORES RÁPIDOS DO LIVRO (d66)</h2>
+                    <div class="grid-geradores-escudo">
+                        <article class="card-ajuda escudo-gerador-card">
+                            <h3>Lesões Críticas (d66)</h3>
+                            <div class="escudo-gerador-controles">
+                                <label class="escudo-gerador-alvo" for="escudo-lesao-pj-alvo">
+                                    <span>Personagem alvo:</span>
+                                    <select id="escudo-lesao-pj-alvo"></select>
+                                </label>
+                                <div class="escudo-gerador-acoes">
+                                    <button type="button" id="btn-escudo-rolar-lesao" class="btn-destaque-medio">Rolar d66</button>
+                                    <button type="button" id="btn-escudo-aplicar-lesao" class="btn-mini btn-perigo" disabled>Aplicar na Ficha</button>
+                                </div>
+                            </div>
+                            <div id="escudo-out-lesao" class="escudo-gerador-out">Clique em <strong>Rolar d66</strong> para sortear uma Lesão Crítica.</div>
+                        </article>
+
+                        <article class="card-ajuda escudo-gerador-card">
+                            <h3>Ataque dos Errantes (d66)</h3>
+                            <div class="escudo-gerador-acoes">
+                                <button type="button" id="btn-escudo-rolar-errante" class="btn-destaque-medio">Rolar Ataque d66</button>
+                                <button type="button" id="btn-escudo-log-errante" class="btn-mini btn-secundario" disabled>Publicar no Log</button>
+                            </div>
+                            <div id="escudo-out-errante" class="escudo-gerador-out">Clique em <strong>Rolar Ataque d66</strong> para sortear o resultado.</div>
+                        </article>
+
+                        <article class="card-ajuda escudo-gerador-card">
+                            <h3>Gerador de PNJ Rápido</h3>
+                            <div class="escudo-gerador-acoes">
+                                <button type="button" id="btn-escudo-gerar-pnj" class="btn-destaque-medio">Sortear PNJ</button>
+                                <button type="button" id="btn-escudo-pnj-refugio" class="btn-mini btn-refugio" disabled>+ Enviar ao Refúgio</button>
+                                <button type="button" id="btn-escudo-pnj-ficha" class="btn-mini btn-secundario" disabled>+ Criar Ficha PNJ</button>
+                            </div>
+                            <div id="escudo-out-pnj" class="escudo-gerador-out">Gere nome, ocupação, traço, motivação e problema secreto em 1 clique.</div>
+                        </article>
+                    </div>
+                </div>
+
+                <div class="secao">
+                    <div class="cabecalho-notas-mestre">
+                        <h2>MAPA DE ÂNCORAS (RELACIONAMENTOS)</h2>
+                        <button type="button" id="btn-escudo-resetar-ancoras" class="btn-mini btn-secundario">Nova Sessão (Resetar Âncoras)</button>
+                    </div>
+                    <div id="escudo-mapa-ancoras" class="grid-mapa-ancoras"></div>
+                </div>
+
+                <div class="secao bloco-notas-mestre item-confidencial apenas-mestre ocultar-impressao" hidden>
+                    <div class="cabecalho-notas-mestre">
+                        <h2>ANOTAÇÕES PRIVADAS DO MESTRE (CENTRALIZADAS)</h2>
+                        <span class="etiqueta-confidencial">CONFIDENCIAL — SÓ MESTRE</span>
+                    </div>
+                    <div class="grid-notas-mestre-central">
+                        <label for="notas-mestre-painel">Painel / Trama Geral
+                            <textarea id="notas-mestre-painel" rows="4" placeholder="Roteiro secreto, ganchos, contadores ocultos da campanha..."></textarea>
+                        </label>
+                        <label for="notas-mestre-personagens">Personagens &amp; Segredos
+                            <textarea id="notas-mestre-personagens" rows="4" placeholder="Segredos de backstory, infecções ocultas, planos dos antagonistas..."></textarea>
+                        </label>
+                        <label for="notas-mestre-refugio">Refúgio &amp; Base
+                            <textarea id="notas-mestre-refugio" rows="4" placeholder="Conspirações internas, infiltrações, suprimentos sabotados..."></textarea>
+                        </label>
+                        <label for="notas-mestre-viagens">Mapa, Facções &amp; Viagens
+                            <textarea id="notas-mestre-viagens" rows="4" placeholder="Hordas em movimento, emboscadas planejadas, segredos das facções..."></textarea>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 4: MESA & PREPARO -->
+            <div class="subaba-painel" data-subaba-grupo="escudo" data-subaba-painel="escudo-preparo" hidden>
+                <div class="secao">
+                    <div class="cabecalho-notas-mestre">
+                        <h2>FILA DE APROVAÇÕES (ANTI-ABUSO / GOVERNANÇA)</h2>
+                        <button type="button" id="btn-escudo-aprovar-tudo" class="btn-mini btn-refugio">Aprovar Tudo</button>
+                    </div>
+                    <details class="acordeao-compacto" style="margin-bottom:10px;">
+                        <summary>Configurar Regras de Governança</summary>
+                        <div style="margin-top:8px;">
+                            <label class="checkbox-inline" style="margin-bottom:8px;">
+                                <input type="checkbox" id="gov-liberacao-livre">
+                                <strong>Modo Liberação Livre</strong> (jogadores editam diretamente sem passar pela fila)
+                            </label>
+                            <div class="gov-categorias-grid">
+                                <label class="checkbox-inline"><input type="checkbox" id="gov-cat-atributosPericias" checked> Atributos / Perícias</label>
+                                <label class="checkbox-inline"><input type="checkbox" id="gov-cat-talentos" checked> Talentos</label>
+                                <label class="checkbox-inline"><input type="checkbox" id="gov-cat-experiencia" checked> Experiência (XP)</label>
+                                <label class="checkbox-inline"><input type="checkbox" id="gov-cat-curaLesoes" checked> Cura de Lesões Críticas</label>
+                                <label class="checkbox-inline"><input type="checkbox" id="gov-cat-retiradaEstoqueRefugio" checked> Retirada do Estoque do Refúgio</label>
+                                <label class="checkbox-inline"><input type="checkbox" id="gov-cat-trocasJogadores"> Trocas entre Jogadores</label>
+                            </div>
+                        </div>
+                    </details>
+                    <div id="escudo-fila-aprovacoes" class="lista-aprovacoes"></div>
+                </div>
+
+                <div class="secao">
+                    <h2>BANCO PRÉ-SESSÃO: VISIBILIDADE, TRAVA DE PNJs &amp; VÍNCULO DE REFÚGIO</h2>
+                    <label class="checkbox-inline" style="margin-bottom:8px;">
+                        <input type="checkbox" id="escudo-chk-trancar-pnjs" checked>
+                        <strong>Trancar seleção de todos os PNJs pelos jogadores</strong> (impede escolher PNJ na Sala de Espera e na Conexão)
+                    </label>
+                    <div class="botoes-ajuda-inline" style="margin:0 0 10px;">
+                        <button type="button" id="btn-escudo-ocultar-pnjs" class="btn-mini btn-secundario">Ocultar Todos os PNJs</button>
+                        <button type="button" id="btn-escudo-revelar-pjs" class="btn-mini btn-refugio">Revelar Todos os PJs</button>
+                        <button type="button" id="btn-escudo-trancar-pnjs" class="btn-mini btn-secundario">Trancar Todos os PNJs</button>
+                    </div>
+                    <div class="tabela-responsiva">
+                        <table class="tabela-banco-personagens">
+                            <thead><tr><th>Personagem</th><th>Tipo</th><th>Visibilidade (Rede)</th><th>Seleção Jogador</th><th>Vínculo de Refúgio</th></tr></thead>
+                            <tbody id="escudo-tabela-personagens"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="secao">
+                    <h2>ADMINISTRAÇÃO DA CAMPANHA</h2>
+                    <div id="escudo-status-lan" class="texto-suave" style="margin-bottom:10px;"></div>
+                    <div class="botoes-ajuda-inline" style="margin-top:0;">
+                        <button type="button" id="escudo-btn-refugios-externos" class="btn-mini btn-secundario">Refúgios Externos</button>
+                        <button type="button" id="escudo-btn-icones" class="btn-mini btn-secundario">Ícones Personalizados</button>
+                        <button type="button" id="btn-escudo-vincular-arquivo" class="btn-mini btn-secundario">Auto-save em Arquivo</button>
+                        <button type="button" id="btn-exportar-campanha" class="btn-mini btn-secundario">Exportar Campanha (.json)</button>
+                        <button type="button" id="btn-importar-campanha" class="btn-mini btn-secundario">Importar JSON</button>
+                        <button type="button" id="btn-escudo-resetar-tudo" class="btn-mini btn-perigo">Resetar Tudo (Limpar Saves e Cache)</button>
+                        <input type="file" id="input-importar-campanha" accept=".json,application/json" hidden>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================================
+             VISTA 5: AJUDA, MANUAL EM ACORDEÃO E DIAGNÓSTICO
+        ==================================== -->
+        <section id="vista-ajuda" class="vista-painel ficha ocultar-impressao" data-vista-painel="ajuda">
+            <div class="secao">
+                <h2>MANUAL PASSO A PASSO — TWD UNIVERSE RPG</h2>
+
+                <details class="acordeao-ajuda" open>
+                    <summary>1. Primeiros Passos (Servidor LAN, QR Code, Sala de Espera e Modos)</summary>
+                    <div class="acordeao-corpo">
+                        <div class="grid-ajuda-guias">
+                            <article class="card-ajuda">
+                                <h3>Guia do Mestre</h3>
+                                <ol>
+                                    <li>Dê duplo clique em <code>iniciar-mesa-lan.bat</code> (ou rode <code>node server/server.js</code>). O servidor abre em <code>http://localhost:3000</code> e salva em <code>server/storage/campanha.json</code>.</li>
+                                    <li>Clique em <em>Conexão (LAN / P2P)</em> e mostre o <strong>QR Code</strong> aos jogadores no mesmo Wi-Fi.</li>
+                                    <li>Aprove jogadores em <em>Sala de Espera</em> escolhendo o PJ de cada um (pode trocar depois em <em>Jogadores Conectados</em>).</li>
+                                    <li>Use <code><span data-icone="acao-confidencial"><img class="icone-img" src="assets/imagens/icones/acao-confidencial.svg" alt="Confidencial"></span>/<span data-icone="acao-publico"><img class="icone-img" src="assets/imagens/icones/acao-publico.svg" alt="Público"></span></code> em notas, segredos de PNJs, itens do Refúgio e marcadores do Mapa para manter sigilo real na rede.</li>
+                                </ol>
+                            </article>
+                            <article class="card-ajuda">
+                                <h3>Guia do Jogador</h3>
+                                <ol>
+                                    <li>Aponte a câmera do celular para o QR Code do Mestre (ou use o código curto <code>TWD-XXXX</code>).</li>
+                                    <li>Informe seu nome na Sala de Espera e aguarde aprovação em 1 clique.</li>
+                                    <li>Edite o <em>Meu Personagem</em>, use os chips <code>Xd6</code> e acompanhe os demais PJs em cards compactos de leitura.</li>
+                                    <li>Passe o mouse nos títulos (ou toque em <code>?</code> no celular) para abrir explicações rápidas das regras.</li>
+                                </ol>
+                            </article>
+                        </div>
+                        <h3 class="subtitulo-ajuda">Comparativo dos 4 Modos de Conexão</h3>
+                        <div class="tabela-ajuda-wrap">
+                            <table class="tabela-comparativa-rede">
+                                <thead><tr><th>Modo</th><th>Internet?</th><th>Como Conectar</th><th>Quando Usar</th></tr></thead>
+                                <tbody>
+                                    <tr><td><strong>1. Servidor Local LAN (Padrão)</strong></td><td>Não (Wi-Fi)</td><td>QR Code IP local (porta 3000) + Sala de Espera</td><td>Mesas presenciais: reconecta automático e salva em disco.</td></tr>
+                                    <tr><td><strong>2. WebRTC (Código Curto)</strong></td><td>Sim (só parear)</td><td>Código <code>TWD-XXXX</code> ou QR único</td><td>Sem servidor local, com acesso à internet.</td></tr>
+                                    <tr><td><strong>3. WebRTC 100% Offline</strong></td><td>Não</td><td>Oferta → Resposta manual</td><td>Sem internet e sem servidor local.</td></tr>
+                                    <tr><td><strong>4. Solo / Offline</strong></td><td>Não</td><td>IndexedDB + <code>.json</code></td><td>Preparação do Mestre ou jogo solo.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="acordeao-ajuda">
+                    <summary>2. Personagens (PJ) vs. Sobreviventes (PNJ)</summary>
+                    <div class="acordeao-corpo">
+                        <p>No topo de qualquer ficha existe o seletor <strong>TIPO</strong>: <code>Personagem Jogador (PJ)</code> ou <code>Sobrevivente / PNJ</code>. Quando marcado como <strong>PNJ</strong>, a ficha inicia no <em>Modo Simplificado</em>, oculta pré-sessão, trancada para seleção dos jogadores e sem vínculo automático com o Refúgio. O Mestre pode ocultar/revelar PJs e PNJs (<code><span data-icone="acao-confidencial"><img class="icone-img" src="assets/imagens/icones/acao-confidencial.svg" alt="Confidencial"></span>/<span data-icone="acao-publico"><img class="icone-img" src="assets/imagens/icones/acao-publico.svg" alt="Público"></span></code>), trancar seleção individual ou global e gerenciar tudo em lote no <strong>Escudo → Banco Pré-Sessão</strong>.</p>
+                    </div>
+                </details>
+
+                <details class="acordeao-ajuda">
+                    <summary>3. Como Mover Personagens e Expedições</summary>
+                    <div class="acordeao-corpo">
+                        <p>Cada sobrevivente exibe um badge clicável indicando onde está: <code>No Refúgio</code>, <code>Em Projeto</code> ou <code>Em Expedição: Setor X</code>. Na aba <strong>Mapa e Viagens</strong>, clique em um quadrante (<code>A1–P12</code>), marque os sobreviventes desejados e clique em <strong>Mover Selecionados para este Setor</strong>. Ao finalizar a missão, clique em <strong>Retornar Grupo ao Refúgio</strong> para liberar todos em 1 clique.</p>
+                    </div>
+                </details>
+
+                <details class="acordeao-ajuda">
+                    <summary>4. Gestão do Refúgio e Relógio Global</summary>
+                    <div class="acordeao-corpo">
+                        <p>Avance o relógio com <strong>+1 Dia</strong> no topo ou no Escudo do Mestre para decrementar automaticamente o prazo de todos os projetos em andamento. Somente personagens vinculados ao <em>Refúgio do Grupo</em> contam na População e Projetos. O Mestre também possui a aba confidencial <strong>Refúgios Aliados, Neutros e Inimigos</strong> para gerenciar facções externas invisíveis aos jogadores.</p>
+                    </div>
+                </details>
+
+                <details class="acordeao-ajuda">
+                    <summary>5. Rolagens (Digital e Física), Forçar Rolagem e Aprovações</summary>
+                    <div class="acordeao-corpo">
+                        <p>O <strong>Rolador Híbrido</strong> abre ao clicar em qualquer <code>Xd6</code>. Use a aba <strong>Modo Digital</strong> para rolar automaticamente ou <strong>Inserir Resultado Físico</strong> para digitar sucessos obtidos em dados reais (registrado como <code>[Dado Físico]</code> no Log da Sessão). Ambas as abas oferecem <strong>Forçar (+1 Estresse)</strong>. No <strong>Escudo do Mestre</strong>, configure quais ações de jogadores exigem aprovação prévia (anti-abuso) ou ative <em>Liberação Livre</em>.</p>
+                    </div>
+                </details>
+
+                <details class="acordeao-ajuda">
+                    <summary>6. Itens (Loot), Trocas, Pistas (Handouts) e Sussurros</summary>
+                    <div class="acordeao-corpo">
+                        <p>No <strong>Escudo do Mestre</strong>, use <strong>Enviar Loot</strong> para entregar armas/itens do catálogo ou personalizados com mensagem narrativa — o jogador vê a previsão de Sobrecarga antes de <em>Aceitar</em> ou <em>Recusar</em>. Na ficha do PJ, clique em <code><span data-icone="acao-trocar"><img class="icone-img" src="assets/imagens/icones/acao-trocar.svg" alt="Trocar com outro PJ"></span></code> para trocar itens com outro jogador. Use <strong>Pista / Handout</strong> para enviar documentos estilizados/imagens (arquivados em <em>Pistas Recebidas</em> no Painel) e <strong>Sussurros</strong> no topo para mensagens privadas diretas entre Mestre e jogador.</p>
+                    </div>
+                </details>
+
+                <details class="acordeao-ajuda">
+                    <summary>8. Imersão Visual, Relógio Proporcional, Ajudas e PNJs em Cena</summary>
+                    <div class="acordeao-corpo">
+                        <ul>
+                            <li><strong>Relógio em Horas &amp; Timer Proporcional:</strong> O topo exibe <code>Dia X — HH:MM</code> com ícone SVG do período (Manhã, Tarde, Anoitecer, Noite). No Escudo do Mestre, avance em <code>+15 min</code>, <code>+1 hora</code>, <code>+4 horas</code> ou <code>+1 Dia</code>. Ao cruzar a meia-noite (<code>00:00</code>), os projetos do Refúgio avançam 1 dia automaticamente. O Timer Proporcional avança o relógio do jogo segundo a segundo até cravar na hora alvo.</li>
+                            <li><strong>Cenários de Setor, Pinos e Clima:</strong> Em <em>Mapa e Viagens</em>, clique em <strong>Cenários do Setor</strong> para anexar imagens (redimensionadas automaticamente até 1920px e salvas em <code>server/uploads/</code>), posicionar pinos interativos (Saída, Errantes, Suprimentos, Perigo, Veículo, PDI) e aplicar camadas animadas de clima (Limpo, Chuvisco, Chuva, Neblina animada, Anoitecer e Escuridão).</li>
+                            <li><strong>Projeção de Cena (Spotlight) e Áudio Personalizado:</strong> O Mestre pode projetar cenários ou retratos de PNJs em tela cheia para todos (ou para um PJ específico) e gerenciar sua própria biblioteca de sons via upload (com etiquetas, filtro por categoria, modo Loop ou SFX e fixação no Acesso Rápido). Cada jogador precisa clicar em <strong>Ativar Áudio da Mesa</strong> para liberar o som no navegador e pode ajustar o volume ou silenciar localmente.</li>
+                            <li><strong>Solicitações de Teste e Sinalizadores:</strong> O Mestre pode solicitar testes estruturados diretamente ao Rolador Híbrido dos jogadores. Na barra superior, os botões <strong>Quero Agir</strong> e <strong>Pergunta Privada</strong> sinalizam o Mestre silenciosamente sem interromper a narração.</li>
+                            <li><strong>Ação de Ajuda, Âncoras e Mural:</strong> Quando um PJ abre o rolador, colegas podem clicar em <strong>Ajudar (+1 dado)</strong> na barra que surge no topo. Cada PJ pode usar o botão <strong>Usar Cena de Âncora</strong> (1 vez por sessão para aliviar 1 Estresse), e todos colaboram em tempo real no <strong>Mural Colaborativo do Grupo</strong>.</li>
+                            <li><strong>PNJs Em Cena, Postura e Alerta de Âncora:</strong> Coloque PNJs <em>Em Cena</em> para exibir um cartão público compacto (sem segredos) com campo de anotações privadas individuais por jogador e escala de Confiança/Postura (com visibilidade configurável). A ficha de cada PJ exibe alerta automático caso o seu <strong>PNJ Âncora</strong> fique ferido, doente, desaparecido ou saia em expedição.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="acordeao-ajuda" open>
+                    <summary>7. Solução de Problemas e Diagnóstico em Tempo Real</summary>
+                    <div class="acordeao-corpo">
+                        <div class="grid-ajuda-guias">
+                            <article class="card-ajuda">
+                                <h3>Celular desconectando ao apagar a tela</h3>
+                                <p class="texto-suave">Por economia de energia, navegadores móveis pausam conexões quando a tela apaga. Ative a trava abaixo e use ressincronização ao retornar.</p>
+                                <div class="botoes-ajuda-inline">
+                                    <button type="button" id="btn-wake-lock" class="btn-mini">Manter Tela Ligada</button>
+                                    <button type="button" id="btn-forcar-resync" class="btn-mini btn-secundario">Forçar Ressincronização</button>
+                                </div>
+                                <small id="status-wake-lock" class="texto-suave" style="display:block;margin-top:6px;">Inativo — clique acima para evitar que a tela apague.</small>
+                            </article>
+
+                            <article class="card-ajuda">
+                                <h3>Jogador não consegue acessar o IP do Mestre</h3>
+                                <ul class="checklist-ajuda">
+                                    <li>Confirme o <strong>mesmo Wi-Fi</strong> (desligue dados móveis 4G/5G e VPN).</li>
+                                    <li>Libere a <strong>porta 3000</strong> no Firewall e defina o Wi-Fi como <em>Rede Privada</em>.</li>
+                                    <li>Verifique se o roteador tem <strong>AP Isolation</strong> desativado.</li>
+                                </ul>
+                            </article>
+                        </div>
+
+                        <div class="alerta-backup-ajuda">
+                            <strong>Prevenção de perda de dados:</strong> Limpar o cache do navegador apaga o IndexedDB. Exporte um backup <code>.json</code> ao final de cada sessão!
+                            <button type="button" id="btn-ajuda-exportar-json" class="btn-mini btn-secundario" style="margin-left:8px;">Exportar Backup (.json)</button>
+                        </div>
+
+                        <div class="painel-diagnostico" style="margin-top:12px;padding:10px;border:2px solid #71382f;">
+                            <div class="diag-grid">
+                                <div><span class="label-titulo">Papel Atual</span><strong id="diag-papel">Mestre</strong></div>
+                                <div><span class="label-titulo">Modo de Conexão</span><strong id="diag-modo">Solo / Offline</strong></div>
+                                <div><span class="label-titulo">Status da Rede</span><span id="diag-status" class="diag-status-badge status-offline">Offline</span></div>
+                                <div id="diag-box-dispositivos"><span class="label-titulo">Dispositivos Conectados</span><strong id="diag-dispositivos">Nenhum</strong></div>
+                                <div class="diag-wide"><span class="label-titulo">Armazenamento Local Estimado</span><strong id="diag-armazenamento">Calculando...</strong></div>
+                            </div>
+                            <div class="diag-logs-topo">
+                                <span class="label-titulo">Eventos e Erros Recentes</span>
+                                <div>
+                                    <button type="button" id="btn-copiar-log-erros" class="btn-mini">Copiar Log de Erros</button>
+                                    <span id="feedback-copiar-log" class="texto-suave"></span>
+                                </div>
+                            </div>
+                            <div id="diag-lista-logs" class="diag-lista-logs"></div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL MENU DE OPÇÕES DE CONEXÃO -->
+    <dialog id="modal-rede" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Opções de Conexão e Sala de Espera</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-rede">&times;</button>
+            </header>
+
+            <div id="rede-status-banner" class="rede-status-banner info" hidden></div>
+
+            <div class="modos-conexao-grid" role="tablist" aria-label="Modos de sincronização">
+                <button type="button" class="card-modo-conexao" data-modo-conexao="lan">
+                    <strong>1. Servidor LAN (Padrão)</strong>
+                    <small>Wi-Fi local + QR Code + Sala de Espera + salvamento em disco.</small>
+                </button>
+                <button type="button" class="card-modo-conexao" data-modo-conexao="webrtc-curto">
+                    <strong>2. WebRTC Código Curto</strong>
+                    <small>Sem servidor local; código <code>TWD-XXXX</code> via sinalização leve.</small>
+                </button>
+                <button type="button" class="card-modo-conexao" data-modo-conexao="webrtc-offline">
+                    <strong>3. WebRTC 100% Offline</strong>
+                    <small>Pareamento manual Oferta → Resposta sem internet.</small>
+                </button>
+                <button type="button" class="card-modo-conexao" data-modo-conexao="solo">
+                    <strong>4. Solo / Offline</strong>
+                    <small>Apenas este navegador (IndexedDB + arquivos <code>.json</code>).</small>
+                </button>
+            </div>
+
+            <!-- PAINEL MODO 1: SERVIDOR LOCAL LAN -->
+            <div class="painel-modo-conexao" data-painel-modo="lan" hidden>
+                <div class="rede-grid">
+                    <div class="rede-card">
+                        <h3>Mestre — Servidor LAN (Porta 3000)</h3>
+                        <p class="texto-suave">Execute <code>iniciar-mesa-lan.bat</code> (ou <code>node server/server.js</code>). Os jogadores entram pelo QR Code abaixo:</p>
+                        <label>Link para Jogadores (mesmo Wi-Fi):
+                            <div class="linha-inline">
+                                <input type="text" id="lan-url-jogadores" readonly placeholder="http://192.168.0.x:3000/?entrar=lan">
+                                <button type="button" id="btn-lan-copiar-url" class="btn-mini">Copiar</button>
+                            </div>
+                        </label>
+                        <div id="lan-qr-code" class="qr-box"></div>
+                        <div class="rede-botoes">
+                            <button type="button" id="btn-lan-conectar-mestre" class="btn-mini">Conectar como Mestre</button>
+                            <button type="button" id="btn-lan-reenviar-sync" class="btn-mini btn-secundario">Reenviar Sync Sanitizado</button>
+                        </div>
+                    </div>
+
+                    <div class="rede-card">
+                        <h3>Sala de Espera (Aprovação em 1 Clique)</h3>
+                        <ul id="lan-sala-espera" class="lista-peers"></ul>
+                        <h4 style="margin:8px 0 4px;">Jogadores Conectados</h4>
+                        <ul id="lan-lista-jogadores" class="lista-peers"></ul>
+                        <div style="margin-top:8px;border-top:1px dashed #916a53;padding-top:8px;">
+                            <button type="button" id="btn-lan-entrar-jogador" class="btn-mini btn-posicao">Entrar nesta aba como Jogador</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAINEL MODO 2: WEBRTC CÓDIGO CURTO -->
+            <div class="painel-modo-conexao" data-painel-modo="webrtc-curto" hidden>
+                <div class="rede-grid">
+                    <div class="rede-card">
+                        <h3>Mestre — Abrir Sala Curta</h3>
+                        <p class="texto-suave">Requer internet apenas para trocar o sinal inicial; os dados trafegam direto em P2P.</p>
+                        <button type="button" id="btn-curto-abrir-sala" class="btn-acao-principal">Abrir Sala com Código Curto</button>
+                        <div id="curto-host-info" hidden>
+                            <div class="linha-inline" style="margin:6px 0;">
+                                <strong id="curto-codigo-exibir" class="codigo-sala-destaque">TWD-0000</strong>
+                                <button type="button" id="btn-curto-copiar-codigo" class="btn-mini">Copiar</button>
+                            </div>
+                            <div id="curto-qr-code" class="qr-box"></div>
+                        </div>
+                        <h4>Sala de Espera</h4>
+                        <ul id="curto-sala-espera" class="lista-peers"></ul>
+                        <h4>Conectados</h4>
+                        <ul id="curto-lista-jogadores" class="lista-peers"></ul>
+                    </div>
+                    <div class="rede-card">
+                        <h3>Jogador — Entrar com Código</h3>
+                        <label>Código da Sala (ex: TWD-4829):<input type="text" id="curto-input-codigo" placeholder="TWD-4829"></label>
+                        <label>Seu Nome:<input type="text" id="curto-nome-jogador" placeholder="Ex: Carlos"></label>
+                        <label>PJ Pretendido:<select id="curto-pj-solicitado"><option value="">(Apenas visualizar)</option></select></label>
+                        <button type="button" id="btn-curto-entrar" class="btn-acao-principal">Pedir Entrada na Sala</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAINEL MODO 3: WEBRTC 100% OFFLINE (MANUAL) -->
+            <div class="painel-modo-conexao" data-painel-modo="webrtc-offline" hidden>
+                <label class="checkbox-inline" style="margin-bottom:8px;">
+                    <input type="checkbox" id="chk-usar-stun" checked> Usar servidores STUN públicos (recomendado para evitar bloqueio mDNS)
+                </label>
+                <div class="rede-grid">
+                    <div class="rede-card">
+                        <h3>Mestre (Oferta Manual)</h3>
+                        <label for="host-ip-local" class="label-ip-local">IPv4 local do Wi-Fi (opcional):
+                            <input type="text" id="host-ip-local" placeholder="Ex: 192.168.0.10">
+                        </label>
+                        <div class="rede-botoes">
+                            <button type="button" id="btn-host-gerar-oferta" class="btn-acao-principal">+ Conectar Jogador (Gerar Oferta)</button>
+                            <button type="button" id="btn-host-reenviar-sync" class="btn-mini btn-secundario">Reenviar FULL_SYNC</button>
+                        </div>
+                        <textarea id="host-codigo-oferta" rows="3" readonly placeholder="Código de oferta aparecerá aqui..."></textarea>
+                        <button type="button" id="btn-host-copiar-oferta" class="btn-mini">Copiar Oferta</button>
+                        <div id="host-qr-oferta" class="qr-box"></div>
+                        <div id="host-etapa-resposta" hidden>
+                            <label>Cole a Resposta (Answer) do Jogador:</label>
+                            <textarea id="host-codigo-resposta" rows="3" placeholder="Cole aqui o código TWD1... do jogador"></textarea>
+                            <button type="button" id="btn-host-aceitar-resposta" class="btn-mini btn-refugio">Finalizar Conexão</button>
+                        </div>
+                        <h4>Jogadores Conectados</h4>
+                        <ul id="host-lista-peers" class="lista-peers"></ul>
+                    </div>
+
+                    <div class="rede-card">
+                        <h3>Jogador (Resposta Manual)</h3>
+                        <label>Seu Nome:<input type="text" id="peer-nome-jogador" placeholder="Ex: Carlos"></label>
+                        <label>PJ que você controla:<select id="peer-pj-controlado"><option value="">(Apenas visualizar)</option></select></label>
+                        <label>Cole a Oferta (Offer) do Mestre:</label>
+                        <textarea id="peer-codigo-oferta" rows="3" placeholder="Cole aqui o código TWD1... do Mestre"></textarea>
+                        <button type="button" id="btn-peer-gerar-resposta" class="btn-acao-principal">Gerar Resposta</button>
+                        <div id="peer-etapa-resposta" hidden>
+                            <label>Envie este código de Resposta ao Mestre:</label>
+                            <textarea id="peer-codigo-resposta" rows="3" readonly></textarea>
+                            <button type="button" id="btn-peer-copiar-resposta" class="btn-mini">Copiar Resposta</button>
+                            <div id="peer-qr-resposta" class="qr-box"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAINEL MODO 4: SOLO / OFFLINE -->
+            <div class="painel-modo-conexao" data-painel-modo="solo" hidden>
+                <div class="rede-card">
+                    <h3>Modo Solo / Offline</h3>
+                    <p class="texto-suave">Nenhuma conexão de rede ativa. Os dados são salvos automaticamente no <strong>IndexedDB</strong> deste navegador. No topo da tela você pode alternar entre <strong>Mestre</strong> e <strong>Jogador</strong> para testar a visão enxuta com sanitização real.</p>
+                </div>
+            </div>
+
+            <div class="rodape-modal-rede">
+                <label class="checkbox-inline apenas-mestre"><input type="checkbox" id="chk-edicao-coletiva"> Permitir edição coletiva (Refúgio/Mapa/Outros PJs)</label>
+                <button type="button" id="btn-rede-desconectar" class="btn-mini btn-perigo">Desconectar Tudo (Solo)</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- MODAL SALA DE ESPERA (ENTRADA DO JOGADOR EM 1 CLIQUE) -->
+    <dialog id="modal-sala-espera-jogador" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2 id="lobby-titulo">Entrar na Mesa</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-sala-espera-jogador">&times;</button>
+            </header>
+            <p class="texto-suave">Informe seu nome e (opcionalmente) o personagem que deseja controlar. Você aparecerá na Sala de Espera do Mestre para aprovação com 1 clique.</p>
+            <label>Seu Nome:<input type="text" id="lobby-nome-jogador" placeholder="Ex: Carlos"></label>
+            <label>Personagem pretendido:<select id="lobby-pj-solicitado"><option value="">(Decidir com o Mestre)</option></select></label>
+            <div style="margin-top:12px;">
+                <button type="button" id="btn-lobby-pedir-entrada" class="btn-acao-principal">Pedir Entrada na Mesa</button>
+            </div>
+            <p id="lobby-status-texto" class="texto-suave" style="margin-top:8px;font-weight:bold;"></p>
+        </div>
+    </dialog>
+
+    <!-- MODAL IMPRESSÃO SELETIVA -->
+    <dialog id="modal-impressao" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Imprimir / Exportar PDF (A4)</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-impressao">&times;</button>
+            </header>
+            <p class="texto-suave">Escolha qual documento da campanha deseja imprimir:</p>
+            <div class="opcoes-impressao">
+                <button type="button" class="btn-acao-principal" data-imprimir-modo="personagens">Personagem Atual</button>
+                <button type="button" class="btn-acao-principal" data-imprimir-modo="refugio">Ficha do Refúgio</button>
+                <button type="button" class="btn-acao-principal" data-imprimir-modo="viagem">Registro de Viagem (Mapa + Histórico)</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- MODAL ROLADOR DE DADOS YZE / D66 -->
+    <dialog id="modal-dados" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <div>
+                    <h2 id="modal-dados-titulo">Rolador de Dados</h2>
+                    <p id="modal-dados-subtitulo" class="texto-suave"></p>
+                </div>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-dados">&times;</button>
+            </header>
+            <div id="modal-rolagem-yze">
+                <div id="rolador-alerta-lesoes" class="alerta-soft" hidden></div>
+                <div id="rolador-ajuda-recebida" class="alerta-talento-util" hidden></div>
+                <div class="modal-dados-inputs">
+                    <label>Dados Base<input type="number" id="dado-qtd-base" min="0" max="20" value="4"></label>
+                    <label>Modificador<input type="number" id="dado-modificador" min="-10" max="15" value="0"></label>
+                    <label data-tooltip="dados-estresse">Estresse<input type="number" id="dado-qtd-estresse" min="0" max="15" value="0"></label>
+                </div>
+                <div id="btn-atalhos-mod" class="atalhos-mod"></div>
+
+                <div class="abas-rolador-hibrido">
+                    <button type="button" id="btn-rolador-modo-digital" class="btn-aba-rolador ativo">Modo Digital</button>
+                    <button type="button" id="btn-rolador-modo-fisico" class="btn-aba-rolador">Inserir Resultado Físico</button>
+                </div>
+
+                <div id="rolador-area-digital">
+                    <div class="modal-dados-acoes">
+                        <button type="button" id="btn-rolar-agora" class="btn-acao-principal">Rolar Dados</button>
+                        <button type="button" id="btn-forcar-rolagem" class="btn-mini btn-perigo" disabled data-tooltip="forcar-rolagem">Forçar (+1 Estresse)</button>
+                    </div>
+                    <div id="resultado-rolagem-area" class="resultado-rolagem-area"></div>
+                </div>
+
+                <div id="rolador-area-fisico" hidden>
+                    <div class="form-fisico-grid">
+                        <label>Sucessos (6) obtidos:<input type="number" id="fisico-sucessos" min="0" max="20" value="0"></label>
+                        <label class="checkbox-inline" style="align-self:end;padding-bottom:6px;">
+                            <input type="checkbox" id="fisico-errante"> Saiu 1 em Dado de Estresse? (<span data-icone="dado-errante"><img class="icone-img" src="assets/imagens/icones/dado-errante.svg" alt="Errante"></span>)
+                        </label>
+                    </div>
+                    <div class="modal-dados-acoes">
+                        <button type="button" id="btn-registrar-fisico" class="btn-acao-principal">Registrar Resultado Físico</button>
+                        <button type="button" id="btn-forcar-fisico" class="btn-mini btn-perigo" disabled>Forçar (+1 Estresse)</button>
+                    </div>
+                    <div id="box-push-fisico" class="box-push-fisico" hidden>
+                        <small class="texto-suave">Mantenha seus sucessos anteriores, ganhe +1 Estresse e role apenas os dados restantes:</small>
+                        <div class="form-fisico-grid" style="margin-top:6px;">
+                            <label>Novos sucessos (6):<input type="number" id="fisico-push-sucessos" min="0" max="20" value="0"></label>
+                            <label class="checkbox-inline" style="align-self:end;padding-bottom:6px;"><input type="checkbox" id="fisico-push-errante"> Saiu 1 no Estresse?</label>
+                        </div>
+                        <button type="button" id="btn-confirmar-push-fisico" class="btn-mini btn-refugio" style="margin-top:6px;">Confirmar Push Roll Físico</button>
+                    </div>
+                    <div id="resultado-fisico-area" class="resultado-rolagem-area"></div>
+                </div>
+            </div>
+            <div id="modal-lesao-area" hidden></div>
+        </div>
+    </dialog>
+
+    <!-- MODAL TRANSFERÊNCIA REFÚGIO -> PJ -->
+    <dialog id="modal-transferencia" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Transferir Item para PJ</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-transferencia">&times;</button>
+            </header>
+            <p>Item: <strong id="transf-item-nome"></strong></p>
+            <label>Personagem destino:<select id="transf-pj-destino"></select></label>
+            <label>Quantidade:<input type="number" id="transf-qtd" min="1" value="1"></label>
+            <div style="margin-top:12px;">
+                <button type="button" id="btn-confirmar-transferencia" class="btn-acao-principal">Confirmar Transferência</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- MODAL ENVIAR LOOT (MESTRE -> JOGADOR) -->
+    <dialog id="modal-enviar-loot" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Enviar Item / Loot para Jogador</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-enviar-loot">&times;</button>
+            </header>
+            <label>Item do catálogo:<select id="loot-catalogo-select"></select></label>
+            <div class="form-grid-loot">
+                <label>Nome do Item<input type="text" id="loot-nome" placeholder="Ex: Revólver .38"></label>
+                <label>Tipo<select id="loot-tipo"><option value="equipamento">Equipamento</option><option value="arma">Arma</option><option value="armadura">Armadura</option></select></label>
+                <label>Dano / Proteção<input type="text" id="loot-dano" placeholder="Ex: 2"></label>
+                <label>Bônus / Penal.<input type="text" id="loot-bonus" placeholder="Ex: +2"></label>
+                <label>Alcance<input type="text" id="loot-alcance" placeholder="Curto / Longo"></label>
+                <label>Espaços<input type="number" id="loot-espacos" step="0.5" min="0" value="1"></label>
+            </div>
+            <label>Destinatário:<select id="loot-destinatario"></select></label>
+            <label>Mensagem narrativa (opcional):<textarea id="loot-mensagem" rows="2" placeholder="Ex: Encontrado no porta-malas da viatura..."></textarea></label>
+            <div style="margin-top:10px;"><button type="button" id="btn-confirmar-enviar-loot" class="btn-acao-principal">Enviar Loot</button></div>
+        </div>
+    </dialog>
+
+    <!-- MODAL TROCA ENTRE JOGADORES -->
+    <dialog id="modal-troca-jogador" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Enviar / Trocar Item com Jogador</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-troca-jogador">&times;</button>
+            </header>
+            <p>Item: <strong id="troca-item-nome"></strong></p>
+            <label>Personagem destinatário:<select id="troca-destinatario"></select></label>
+            <label>Mensagem (opcional):<input type="text" id="troca-mensagem" placeholder="Ex: Toma, você precisa mais que eu."></label>
+            <div style="margin-top:10px;"><button type="button" id="btn-confirmar-troca-pj" class="btn-acao-principal">Enviar Proposta</button></div>
+        </div>
+    </dialog>
+
+    <!-- MODAL RECEBER ITEM / LOOT (ACEITAR / RECUSAR + SOBRECARGA) -->
+    <dialog id="modal-receber-item" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Item Recebido de <span id="receber-item-remetente">Mestre</span></h2>
+            </header>
+            <h3 id="receber-item-nome" style="margin:6px 0;font-family:'Oswald',sans-serif;color:#71382f;"></h3>
+            <p id="receber-item-stats" class="texto-suave"></p>
+            <p id="receber-item-mensagem" style="font-style:italic;"></p>
+            <div id="receber-item-sobrecarga" class="previsao-sobrecarga"></div>
+            <div class="modal-dados-acoes" style="margin-top:12px;">
+                <button type="button" id="btn-aceitar-item-recebido" class="btn-acao-principal btn-refugio">Aceitar e Guardar</button>
+                <button type="button" id="btn-recusar-item-recebido" class="btn-mini btn-perigo">Recusar / Deixar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- MODAL ENVIAR HANDOUT / PISTA -->
+    <dialog id="modal-enviar-handout" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Enviar Pista / Documento (Handout)</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-enviar-handout">&times;</button>
+            </header>
+            <label>Título:<input type="text" id="handout-titulo" placeholder="Ex: Bilhete Ensanguentado"></label>
+            <div class="linha-inline">
+                <label style="flex:1;">Estilo Visual:<select id="handout-estilo"><option value="bilhete">Bilhete / Carta</option><option value="medico">Relatório Médico</option><option value="radio">Transmissão de Rádio</option><option value="foto">Recorte / Foto</option></select></label>
+                <label style="flex:1;">Destinatário:<select id="handout-destinatario"></select></label>
+            </div>
+            <label>Texto:<textarea id="handout-texto" rows="4" placeholder="Conteúdo do documento..."></textarea></label>
+            <label>Imagem opcional (comprimida automaticamente):<input type="file" id="handout-input-imagem" accept="image/jpeg,image/png,image/webp"></label>
+            <img id="handout-preview-img" class="handout-img-preview" hidden alt="Prévia">
+            <div style="margin-top:10px;"><button type="button" id="btn-confirmar-enviar-handout" class="btn-acao-principal">Enviar Documento</button></div>
+        </div>
+    </dialog>
+
+    <!-- MODAL LER HANDOUT -->
+    <dialog id="modal-ver-handout" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2 id="ver-handout-titulo">Documento</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-ver-handout">&times;</button>
+            </header>
+            <div id="handout-leitura-estilo" class="handout-documento">
+                <small id="ver-handout-meta" class="texto-suave"></small>
+                <p id="ver-handout-texto" style="white-space:pre-wrap;"></p>
+                <img id="ver-handout-imagem" class="handout-img-preview" hidden alt="Documento">
+            </div>
+        </div>
+    </dialog>
+
+    <!-- MODAL CANAL DE SUSSURROS -->
+    <dialog id="modal-sussurros" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Canal de Sussurros (Privado)</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-sussurros">&times;</button>
+            </header>
+            <select id="sussurro-canal-select" style="margin-bottom:8px;" hidden></select>
+            <div id="sussurro-lista-msgs" class="sussurro-lista-msgs"></div>
+            <form id="form-enviar-sussurro" class="linha-inline" style="margin-top:8px;">
+                <input type="text" id="sussurro-input-texto" placeholder="Escreva uma mensagem privada..." style="flex:1;">
+                <button type="submit" class="btn-mini">Enviar</button>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- GAVETA LATERAL: HISTÓRICO AUDITÁVEL DA SESSÃO (LOG) -->
+    <aside id="drawer-log-sessao" class="drawer-log-sessao ocultar-impressao" hidden>
+        <div class="drawer-log-topo">
+            <strong>Log da Sessão</strong>
+            <button type="button" id="btn-fechar-log-sessao" class="btn-fechar-modal" style="width:26px;height:26px;font-size:16px;">&times;</button>
+        </div>
+        <div id="drawer-log-lista" class="drawer-log-lista"></div>
+    </aside>
+
+    <!-- BLOCO DE RASCUNHO FLUTUANTE -->
+    <button type="button" id="btn-fab-rascunho" class="fab-rascunho ocultar-impressao" title="Bloco de rascunho rápido"><span data-icone="acao-rascunho"><img class="icone-img" src="assets/imagens/icones/acao-rascunho.svg" alt="Rascunho Rápido"></span></button>
+    <div id="painel-rascunho-flutuante" class="painel-rascunho-flutuante ocultar-impressao" hidden>
+        <div class="drawer-log-topo">
+            <strong>Rascunho Rápido</strong>
+            <button type="button" id="btn-fechar-rascunho" class="btn-fechar-modal" style="width:24px;height:24px;font-size:15px;">&times;</button>
+        </div>
+        <textarea id="rascunho-flutuante-texto" rows="8" placeholder="Anotações rápidas desta sessão (salvas neste dispositivo)..."></textarea>
+    </div>
+
+    <!-- MODAL CENÁRIOS DE SETOR & PINOS INTERATIVOS -->
+    <dialog id="modal-cenarios-setor" class="modal-dialog modal-cenarios ocultar-impressao" aria-labelledby="cenarios-modal-titulo">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h1 id="cenarios-modal-titulo" class="modal-titulo-h1">Cenários do Setor</h1>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-cenarios-setor" aria-label="Fechar galeria de cenários">&times;</button>
+            </header>
+
+            <div id="cenarios-sugestao-clima" class="alerta-talento-util" hidden>
+                <span id="cenarios-sugestao-clima-texto"></span>
+                <button type="button" id="btn-cenario-aplicar-sugestao-clima" class="btn-mini" style="margin-left:8px;">Aplicar Atmosfera</button>
+            </div>
+
+            <div id="cenarios-controles-mestre" class="cenarios-barra-mestre" hidden>
+                <div class="linha-inline" style="flex-wrap:wrap;gap:6px;">
+                    <input type="text" id="cenario-upload-titulo" placeholder="Título da imagem (ex: Fachada do Posto)" style="flex:1;min-width:180px;">
+                    <select id="cenario-upload-vis" style="width:auto;">
+                        <option value="mestre">Só Mestre</option>
+                        <option value="todos">Todos os Jogadores</option>
+                    </select>
+                    <input type="file" id="input-cenario-arquivo" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+                    <button type="button" id="btn-cenario-upload" class="btn-mini">
+                        <span data-svg-icon="upload" data-svg-size="14"></span> Anexar Imagem
+                    </button>
+                </div>
+                <div class="linha-inline" style="flex-wrap:wrap;gap:6px;margin-top:6px;">
+                    <label class="label-tipo-inline" for="cenario-sel-clima">Clima:
+                        <select id="cenario-sel-clima" style="width:auto;">
+                            <option value="limpo">Limpo</option>
+                            <option value="chuvisco">Chuvisco</option>
+                            <option value="chuva">Chuva</option>
+                            <option value="neblina">Neblina</option>
+                            <option value="anoitecer">Anoitecer</option>
+                            <option value="escuridao">Escuridão</option>
+                        </select>
+                    </label>
+                    <button type="button" id="btn-cenario-modo-pino" class="btn-mini btn-secundario">Posicionar Pino</button>
+                    <select id="cenario-spotlight-alvo" style="width:auto;">
+                        <option value="todos">Todos os Jogadores</option>
+                    </select>
+                    <button type="button" id="btn-cenario-projetar" class="btn-mini btn-posicao" disabled>
+                        <span data-svg-icon="spotlight" data-svg-size="14"></span> Projetar Cena
+                    </button>
+                </div>
+            </div>
+
+            <div class="cenarios-zoom-barra">
+                <button type="button" id="btn-cenario-zoom-menos" class="btn-mini btn-secundario">−</button>
+                <span id="cenario-zoom-valor">100%</span>
+                <button type="button" id="btn-cenario-zoom-mais" class="btn-mini btn-secundario">+</button>
+                <button type="button" id="btn-cenario-zoom-reset" class="btn-mini btn-secundario">Resetar</button>
+                <button type="button" id="btn-cenario-pausar-clima" class="btn-mini btn-secundario" hidden>Pausar Animação</button>
+            </div>
+
+            <div id="cenarios-lista-thumbs" class="cenarios-lista-thumbs"></div>
+
+            <div id="cenario-vazio-aviso" class="empty-state-guiado" hidden>
+                <p>Nenhuma imagem de cenário disponível para este setor.</p>
+            </div>
+
+            <div id="cenario-palco" class="cenario-palco" hidden>
+                <div id="cenario-clima-wrapper" class="cenario-clima-wrapper clima-limpo">
+                    <img id="cenario-imagem-ativa" src="" alt="Cenário do setor" draggable="false">
+                    <canvas id="cenario-clima-canvas" class="cenario-clima-canvas" aria-hidden="true"></canvas>
+                    <div id="cenario-camada-pinos" class="cenario-camada-pinos"></div>
+                </div>
+            </div>
+
+            <div id="cenario-pino-detalhe" class="cenario-pino-detalhe" hidden></div>
+
+            <form id="form-cenario-pino" class="form-cenario-pino" hidden>
+                <strong>Novo Pino Interativo</strong>
+                <div class="linha-inline" style="flex-wrap:wrap;gap:6px;margin-top:6px;">
+                    <select id="pino-tipo" style="width:auto;">
+                        <option value="saida">Saída</option>
+                        <option value="errantes">Errantes</option>
+                        <option value="suprimentos">Suprimentos</option>
+                        <option value="perigo">Perigo</option>
+                        <option value="veiculo">Veículo</option>
+                        <option value="pdi">Ponto de Interesse</option>
+                    </select>
+                    <input type="text" id="pino-titulo" placeholder="Título do pino" style="flex:1;min-width:140px;">
+                    <select id="pino-visibilidade" style="width:auto;">
+                        <option value="mestre">Só Mestre</option>
+                        <option value="todos">Todos</option>
+                    </select>
+                </div>
+                <input type="text" id="pino-descricao" placeholder="Descrição curta do ponto..." style="margin-top:6px;">
+                <div class="linha-inline" style="margin-top:6px;">
+                    <button type="submit" class="btn-mini btn-refugio">Salvar Pino</button>
+                    <button type="button" id="btn-pino-cancelar" class="btn-mini btn-secundario">Cancelar</button>
+                </div>
+            </form>
+
+            <h3 class="subtitulo-ajuda" style="margin-top:10px;">Pinos do Cenário</h3>
+            <div id="cenario-lista-pinos" class="cenario-lista-pinos"></div>
+        </div>
+    </dialog>
+
+    <!-- MODAL PROJEÇÃO DE CENA (SPOTLIGHT) -->
+    <dialog id="modal-spotlight" class="modal-dialog modal-spotlight ocultar-impressao" aria-labelledby="spotlight-titulo">
+        <div class="modal-corpo spotlight-corpo">
+            <header class="modal-cabecalho spotlight-cabecalho">
+                <div>
+                    <h1 id="spotlight-titulo" class="modal-titulo-h1">Projeção de Cena</h1>
+                    <p id="spotlight-subtitulo" class="texto-suave" style="margin:2px 0 0;"></p>
+                </div>
+                <div class="linha-inline">
+                    <button type="button" id="btn-spotlight-pausar-clima" class="btn-mini btn-secundario" hidden>Pausar Animação</button>
+                    <button type="button" id="btn-spotlight-encerrar" class="btn-mini btn-perigo" hidden>Encerrar Projeção</button>
+                    <button type="button" id="btn-spotlight-minimizar" class="btn-mini btn-secundario">Minimizar</button>
+                </div>
+            </header>
+            <div class="spotlight-palco">
+                <div id="spotlight-clima-wrapper" class="cenario-clima-wrapper clima-limpo spotlight-frame">
+                    <img id="spotlight-imagem" src="" alt="Projeção de cena">
+                    <canvas id="spotlight-clima-canvas" class="cenario-clima-canvas" aria-hidden="true"></canvas>
+                    <div id="spotlight-camada-pinos" class="cenario-camada-pinos"></div>
+                </div>
+            </div>
+            <div id="spotlight-pino-detalhe" class="cenario-pino-detalhe" hidden></div>
+        </div>
+    </dialog>
+
+    <!-- MODAL ÍCONES PERSONALIZADOS (SÓ MESTRE) -->
+    <dialog id="modal-icones-personalizados" class="modal-dialog ocultar-impressao">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Ícones Personalizados</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-icones-personalizados">&times;</button>
+            </header>
+            <p class="texto-suave">Substitua os ícones padrão (arte própria TWD) por imagens pequenas (PNG, JPG, WebP ou GIF). As imagens são reduzidas para 64×64 px, salvas na campanha e sincronizadas com os jogadores. Prefira PNG com fundo transparente.</p>
+            <div id="icones-personalizados-lista" class="grid-icones-personalizados"></div>
+            <div class="linha-inline">
+                <button type="button" id="btn-icones-restaurar-todos" class="btn-mini btn-perigo">Restaurar Todos os Padrões</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- NOTIFICAÇÕES POP-UP (SUSSURROS E PISTAS / HANDOUTS) -->
+    <div id="container-notificacoes-popup" class="container-notificacoes-popup ocultar-impressao" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- VINHETA DE ESTADO CRÍTICO -->
+    <div id="vinheta-estado-critico" class="vinheta-critica ocultar-impressao" aria-hidden="true"></div>
+
+    <!-- DATALISTS -->
+    <datalist id="datalist-equipamentos"></datalist>
+    <datalist id="datalist-armas"></datalist>
+    <datalist id="datalist-armaduras"></datalist>
+    <datalist id="datalist-audio-etiquetas">
+        <option value="Clima"></option>
+        <option value="Ambiente"></option>
+        <option value="Errantes"></option>
+        <option value="Tensão"></option>
+        <option value="Combate"></option>
+        <option value="Veículos"></option>
+        <option value="Alarme"></option>
+    </datalist>
+
+    <!-- SCRIPTS EM ORDEM (100% OFFLINE / SEM ES MODULES) -->
+    <script src="data/arquetipos.js"></script>
+    <script src="data/talentos.js"></script>
+    <script src="data/equipamentos.js"></script>
+    <script src="data/lesoes.js"></script>
+    <script src="data/projetos.js"></script>
+    <script src="data/tiposRefugio.js"></script>
+    <script src="data/mapas.js"></script>
+    <script src="data/glossario.js"></script>
+    <script src="data/tabelasEscudo.js"></script>
+
+    <script src="js/utils/diagnostico.js"></script>
+    <script src="js/utils/imagens.js"></script>
+    <script src="js/utils/qr-signaling.js"></script>
+    <script src="js/utils/tooltips.js"></script>
+    <script src="js/utils/icones.js"></script>
+    <script src="js/utils/icons.js"></script>
+    <script src="js/core/db.js"></script>
+    <script src="js/core/permissions.js"></script>
+    <script src="js/sync/sync-webrtc.js"></script>
+    <script src="js/sync/lan-ws.js"></script>
+    <script src="js/sync/webrtc-curto.js"></script>
+    <script src="js/sync/sync-manager.js"></script>
+    <script src="js/modulos/regras.js"></script>
+    <script src="js/modulos/relogio.js"></script>
+    <script src="js/modulos/cenarios.js"></script>
+    <script src="js/modulos/mesa.js"></script>
+    <script src="js/modulos/personagens.js"></script>
+    <script src="js/modulos/refugio.js"></script>
+    <script src="js/modulos/viagem.js"></script>
+    <script src="js/modulos/escudo.js"></script>
+    <script src="js/modulos/imersao.js"></script>
+    <script src="js/modulos/ajuda.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
