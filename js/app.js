@@ -305,6 +305,8 @@ window.TWDCampanha = window.TWDCampanha || {};
         ns.viagem.renderizar();
         ns.escudo?.renderizar();
         ns.imersao?.renderizar();
+        ns.campanhaExtra?.renderizar?.();
+        publicarParaSegundaTela(camp);
         ns.relogio?.renderizar();
         ns.cenarios?.renderizar();
         ns.mesa?.renderizar();
@@ -385,47 +387,6 @@ window.TWDCampanha = window.TWDCampanha || {};
     function irParaSetorNoMapa(mapaId, setor) {
         irParaVista("viagem");
         ns.viagem.focarSetor(mapaId, setor);
-    }
-
-    /* -----------------------------
-       Relógio Global (+1 / -1 Dia)
-    ----------------------------- */
-
-    function avancarDias(delta) {
-        const camp = obterCampanhaMestreCompleta();
-        if (!camp || !ns.permissions.ehMestre()) return;
-        const novoDia = Math.max(1, (parseInt(camp.diaAtual, 10) || 1) + delta);
-        const diff = novoDia - (parseInt(camp.diaAtual, 10) || 1);
-        camp.diaAtual = novoDia;
-        const elTopoDia = document.getElementById("topo-dia-texto");
-        if (elTopoDia) elTopoDia.textContent = String(novoDia);
-
-        const concluidosHoje = [];
-        if (diff > 0) {
-            camp.refugio.projetosAtuais.forEach(p => {
-                const antes = parseInt(p.diasRestantes, 10) || 0;
-                p.diasRestantes = Math.max(0, antes - diff);
-                if (antes > 0 && p.diasRestantes === 0) {
-                    concluidosHoje.push(p.nome || "Projeto sem nome");
-                }
-            });
-            emitirPatch("refugio", "", "projetosAtuais", camp.refugio.projetosAtuais);
-        }
-
-        emitirPatch("campanha", "", "diaAtual", novoDia);
-        ns.imersao?.registrarLog("dia", `Relógio da campanha avançou para o Dia ${novoDia}.`, { destaque: concluidosHoje.length > 0 });
-        agendarSalvamento();
-        renderizarPainelGeral();
-        ns.refugio.renderizar();
-        ns.viagem.renderizar();
-        ns.escudo?.renderizar();
-        ns.imersao?.renderizar();
-
-        if (concluidosHoje.length > 0) {
-            definirStatus(`Dia ${novoDia}! Projeto(s) pronto(s): ${concluidosHoje.join(", ")}`);
-        } else {
-            definirStatus(`Relógio avançado para o Dia ${novoDia}.`);
-        }
     }
 
     /* -----------------------------
@@ -518,11 +479,15 @@ window.TWDCampanha = window.TWDCampanha || {};
         const btnModFis = document.getElementById("btn-rolador-modo-fisico");
         const areaDig = document.getElementById("rolador-area-digital");
         const areaFis = document.getElementById("rolador-area-fisico");
+        let abrirFisico = false;
+        try { abrirFisico = localStorage.getItem("twd-rolador-sempre-fisico") === "1"; } catch (_e) { /* ignore */ }
+        const chkFis = document.getElementById("chk-rolador-sempre-fisico");
+        if (chkFis) chkFis.checked = abrirFisico;
         if (btnModDig && btnModFis && areaDig && areaFis) {
-            btnModDig.classList.add("ativo");
-            btnModFis.classList.remove("ativo");
-            areaDig.hidden = false;
-            areaFis.hidden = true;
+            btnModDig.classList.toggle("ativo", !abrirFisico);
+            btnModFis.classList.toggle("ativo", abrirFisico);
+            areaDig.hidden = abrirFisico;
+            areaFis.hidden = !abrirFisico;
         }
         modal.showModal();
         ns.mesa?.iniciarRolagemAtiva?.(pjId, titulo);
@@ -1090,8 +1055,11 @@ window.TWDCampanha = window.TWDCampanha || {};
                     if (etapa) etapa.hidden = true;
                 }
             },
-            onFullSync: (novaCamp) => {
+            onFullSync: (novaCamp, msg) => {
                 ns.permissions.definirBloqueioRede(true, "jogador");
+                if (msg && msg.pjVinculadoId !== undefined) {
+                    ns.permissions.definirPjVinculado(msg.pjVinculadoId || "");
+                }
                 campanhaMestreLocal = null;
                 campanhaVisao = novaCamp;
                 delete campanhaVisao.notasMestre;
@@ -1368,17 +1336,6 @@ window.TWDCampanha = window.TWDCampanha || {};
             agendarSalvamento();
         });
 
-        document.getElementById("btn-dia-menos")?.addEventListener("click", () => avancarDias(-1));
-        document.getElementById("btn-dia-mais")?.addEventListener("click", () => avancarDias(1));
-        document.getElementById("input-dia-atual")?.addEventListener("change", (e) => {
-            if (!ns.permissions.ehMestre() || !campanhaMestreLocal) return;
-            const novo = Math.max(1, parseInt(e.target.value, 10) || 1);
-            campanhaMestreLocal.diaAtual = novo;
-            emitirPatch("campanha", "", "diaAtual", novo);
-            renderizarPainelGeral();
-            agendarSalvamento();
-        });
-
         // Relógio do topo abre Escudo -> Ao Vivo para o Mestre
         document.getElementById("relogio-global-topo")?.addEventListener("click", () => {
             if (!ns.permissions.ehMestre()) return;
@@ -1387,11 +1344,12 @@ window.TWDCampanha = window.TWDCampanha || {};
         });
 
         // Exportar / Importar Campanha Completa
-        const acaoExportarCampanha = () => {
+        const acaoExportarCampanha = async () => {
             const c = obterCampanhaMestreCompleta() || obterCampanha();
             if (c) {
-                ns.db.exportarCampanhaJSON(c);
-                definirStatus("Campanha exportada (.json)!");
+                const res = await ns.db.exportarCampanhaJSON(c);
+                const extra = res?.totalMidias > 0 ? ` (${res.totalMidias} mídia(s) embutida(s))` : "";
+                definirStatus(`Campanha exportada (.json)${extra}!`);
             }
         };
         document.getElementById("btn-exportar-campanha")?.addEventListener("click", acaoExportarCampanha);
@@ -1484,19 +1442,30 @@ window.TWDCampanha = window.TWDCampanha || {};
             if (!itemTransferindo || !camp) return;
             const pjId = document.getElementById("transf-pj-destino").value;
             const qtd = Math.max(1, parseInt(document.getElementById("transf-qtd").value, 10) || 1);
-            const origem = itemTransferindo.dadosOrigem || { tipo: "equipamento", nome: itemTransferindo.nome, bonus: "", espacos: "1" };
-
-            ns.personagens.adicionarItemAoPj(pjId, origem);
             const atual = Math.max(0, parseInt(itemTransferindo.quantidade, 10) || 1);
-            if (qtd >= atual) {
+            const qtdEfetiva = Math.min(qtd, atual);
+            if (qtdEfetiva <= 0) {
+                definirStatus(`"${itemTransferindo.nome}" não possui mais unidades disponíveis no Refúgio.`);
+                itemTransferindo = null;
+                document.getElementById("modal-transferencia").close();
+                return;
+            }
+            const origem = { ...(itemTransferindo.dadosOrigem || { tipo: "equipamento", nome: itemTransferindo.nome, bonus: "", espacos: "1" }) };
+            delete origem.id;
+            delete origem._ofertaId;
+            origem.quantidade = qtdEfetiva;
+
+            ns.personagens.adicionarItemAoPj(pjId, origem, { quantidade: qtdEfetiva });
+            if (qtdEfetiva >= atual) {
                 camp.refugio.itensRefugio = camp.refugio.itensRefugio.filter(x => x.id !== itemTransferindo.id);
             } else {
-                itemTransferindo.quantidade = atual - qtd;
+                itemTransferindo.quantidade = atual - qtdEfetiva;
             }
             emitirPatch("refugio", "", "itensRefugio", camp.refugio.itensRefugio);
             agendarSalvamento();
             ns.refugio.renderizar();
-            definirStatus(`"${itemTransferindo.nome}" transferido para o PJ!`);
+            const sufixoQtd = qtdEfetiva > 1 ? ` (${qtdEfetiva}x)` : "";
+            definirStatus(`"${itemTransferindo.nome}"${sufixoQtd} transferido para o PJ!`);
             itemTransferindo = null;
             document.getElementById("modal-transferencia").close();
         });
@@ -1513,6 +1482,47 @@ window.TWDCampanha = window.TWDCampanha || {};
         };
         document.getElementById("btn-rolador-modo-digital")?.addEventListener("click", () => alternarAbaRolador("digital"));
         document.getElementById("btn-rolador-modo-fisico")?.addEventListener("click", () => alternarAbaRolador("fisico"));
+        const chkSempreFisico = document.getElementById("chk-rolador-sempre-fisico");
+        if (chkSempreFisico) {
+            try { chkSempreFisico.checked = localStorage.getItem("twd-rolador-sempre-fisico") === "1"; } catch (_e) { /* ignore */ }
+            chkSempreFisico.addEventListener("change", () => {
+                try { localStorage.setItem("twd-rolador-sempre-fisico", chkSempreFisico.checked ? "1" : "0"); } catch (_e) { /* ignore */ }
+            });
+        }
+
+        // Modo "Bolso" compacto no celular
+        const aplicarModoBolso = (ativo) => {
+            document.body.classList.toggle("modo-bolso", Boolean(ativo));
+            const barraBolso = document.getElementById("barra-bolso-mobile");
+            if (barraBolso) barraBolso.hidden = !ativo;
+            const btnBolso = document.getElementById("btn-toggle-modo-bolso");
+            if (btnBolso) {
+                btnBolso.classList.toggle("ativo", Boolean(ativo));
+                btnBolso.textContent = ativo ? "Sair Modo Bolso" : "Modo Bolso";
+            }
+            try { localStorage.setItem("twd-modo-bolso", ativo ? "1" : "0"); } catch (_e) { /* ignore */ }
+        };
+        try {
+            if (localStorage.getItem("twd-modo-bolso") === "1") aplicarModoBolso(true);
+        } catch (_e) { /* ignore */ }
+        document.getElementById("btn-toggle-modo-bolso")?.addEventListener("click", () => {
+            aplicarModoBolso(!document.body.classList.contains("modo-bolso"));
+        });
+        document.getElementById("bolso-btn-ficha")?.addEventListener("click", () => {
+            irParaVista("personagens");
+            ativarSubaba("pj", "pj-dados");
+        });
+        document.getElementById("bolso-btn-inv")?.addEventListener("click", () => {
+            irParaVista("personagens");
+            ativarSubaba("pj", "pj-inventario");
+        });
+        document.getElementById("bolso-btn-rolar")?.addEventListener("click", () => {
+            const vinc = ns.permissions.obterSessao().pjVinculadoId || ns.personagens.obterPjAtivoId?.() || null;
+            abrirRolador({ titulo: "Rolagem Rápida", subtitulo: "Modo Bolso", dadosBase: 4, pjId: vinc });
+        });
+        document.getElementById("bolso-btn-sinal")?.addEventListener("click", () => {
+            ns.mesa?.alternarSinalizador?.("agir");
+        });
 
         const registrarEstressePush = () => {
             const camp = obterCampanha();
@@ -1648,10 +1658,33 @@ window.TWDCampanha = window.TWDCampanha || {};
         });
     }
 
+    const canalSegundaTela = (typeof BroadcastChannel !== "undefined")
+        ? new BroadcastChannel("twd-segunda-tela")
+        : null;
+
+    function publicarParaSegundaTela(camp) {
+        if (!canalSegundaTela || !camp || !ns.permissions.ehMestre()) return;
+        try {
+            const payload = ns.permissions.sanitizarEstadoParaJogador(camp, "", "__display__");
+            canalSegundaTela.postMessage({ tipo: "FULL_SYNC", campanha: payload, timestamp: Date.now() });
+        } catch (_e) { /* ignore */ }
+    }
+
+    async function trocarCampanhaAtiva(novaCamp) {
+        if (!novaCamp || !ns.permissions.ehMestre()) return;
+        campanhaMestreLocal = ns.db.normalizarCampanha(novaCamp);
+        await ns.db.salvarCampanha(campanhaMestreLocal);
+        ns.syncManager.transmitirFullSync(campanhaMestreLocal);
+        renderizarTudo();
+        definirStatus(`Campanha "${campanhaMestreLocal.nomeCampanha}" carregada!`);
+    }
+
     ns.app = {
         obterCampanha,
         obterCampanhaMestreCompleta,
         obterCampanhaCompletoParaExportar: () => obterCampanhaMestreCompleta() || obterCampanha(),
+        trocarCampanhaAtiva,
+        publicarParaSegundaTela,
         podeEditarEntidade,
         emitirPatch,
         agendarSalvamento,
@@ -1667,6 +1700,13 @@ window.TWDCampanha = window.TWDCampanha || {};
     };
 
     window.addEventListener("DOMContentLoaded", async () => {
+        if (new URLSearchParams(window.location.search).get("tela") === "mesa") {
+            window.location.replace("tela.html");
+            return;
+        }
+        if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
         await ns.db.garantirEpocaLimpa?.();
         ns.permissions.inicializarSessaoCliente();
         campanhaMestreLocal = await ns.db.carregarCampanhaAtiva();
@@ -1685,7 +1725,9 @@ window.TWDCampanha = window.TWDCampanha || {};
         ns.relogio?.inicializar();
         ns.cenarios?.inicializar();
         ns.mesa?.inicializar();
+        ns.campanhaExtra?.inicializar?.();
         ns.ajuda.inicializar();
+        ns.i18n?.inicializar?.();
         ns.tooltips.inicializar();
         ns.icones?.inicializar();
         ns.icons?.aplicar(document);

@@ -264,6 +264,10 @@ th, td { border: 1px solid #71382f; padding: 4px; vertical-align: middle; }
 th { font-family: 'Oswald', sans-serif; font-size: 12.5px; background: #b99b78; }
 td input, td select { border: none; background: transparent; padding: 7px 6px; font-size: 13px; line-height: 1.5; min-height: 34px; }
 .col-esp { width: 60px; text-align: center; }
+.col-qtd { width: 92px; text-align: center; }
+.celula-qtd { text-align: center; white-space: nowrap; }
+.qtd-stepper { display: inline-flex; align-items: center; gap: 3px; }
+.equipamento-qtd { width: 40px !important; text-align: center; font-family: 'Oswald', sans-serif; padding: 2px !important; }
 .col-dupla { width: 88px; text-align: center; }
 .coluna-acao-dupla { white-space: nowrap; text-align: center; }
 .tabela-responsiva table { min-width: 500px; }
@@ -1681,13 +1685,25 @@ body[data-tema="escuro-contraste"] .btn-disparar-preset:hover { background: #2f3
     border-top: 1px dashed rgba(145, 106, 83, 0.55);
 }
 .btn-card-det { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }
-.card-item-municao {
+.card-item-municao,
+.card-item-qtd {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     margin-top: 2px;
     font-size: 12px;
     color: #30271f;
+}
+.badge-qtd-pilha {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    background: #71382f;
+    color: #fff;
+    vertical-align: middle;
 }
 .card-item-mun-valor { font-family: 'Oswald', sans-serif; font-size: 13.5px; min-width: 22px; text-align: center; }
 .inv-vazio-card {
@@ -1901,7 +1917,9 @@ body[data-tema="escuro-contraste"] .detalhe-item-descricao,
 body[data-tema="escuro-contraste"] .detalhe-atributo-valor,
 body[data-tema="escuro-contraste"] .detalhe-item-ref-path,
 body[data-tema="escuro-contraste"] .card-item-municao,
+body[data-tema="escuro-contraste"] .card-item-qtd,
 body[data-tema="escuro-contraste"] .receber-item-descricao { color: #f2f2f2; }
+body[data-tema="escuro-contraste"] .badge-qtd-pilha { background: #b5654d; color: #fff; }
 body[data-tema="escuro-contraste"] .item-midia-box { background: #2c2f35; border-color: #7c6750; }
 body[data-tema="escuro-contraste"] .item-placeholder-svg { color: #e6c28f; }
 body[data-tema="escuro-contraste"] .item-placeholder-legenda,
@@ -1916,6 +1934,346 @@ body[data-tema="escuro-contraste"] .btn-filtro-cat.ativo { background: #71382f; 
 body[data-tema="escuro-contraste"] .detalhe-item-ref-box { background: #1a1d20; border-color: #7c6750; }
 body[data-tema="escuro-contraste"] .badge-ref-status.ok { background: rgba(114, 189, 126, 0.2); color: #b8f2bf; }
 body[data-tema="escuro-contraste"] .badge-ref-status.pendente { background: rgba(224, 166, 59, 0.22); color: #ffe3a3; }
+
+/* F5 — Alerta fatal de lesões críticas */
+.card-lesao-ativa.urgente-fatal {
+    border-color: #b71c1c !important;
+    background: rgba(183, 28, 28, 0.14) !important;
+    box-shadow: 0 0 0 2px rgba(183, 28, 28, 0.28);
+}
+.alertas-lesoes-fatais {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 2px solid #9e1b1b;
+    background: rgba(158, 27, 27, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.alerta-lesao-fatal-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    padding: 4px 6px;
+    border-left: 3px solid #b71c1c;
+    background: rgba(255, 255, 255, 0.55);
+}
+.alerta-lesao-fatal-item.urgente {
+    font-weight: 700;
+    background: rgba(183, 28, 28, 0.16);
+}
+body[data-tema="escuro-contraste"] .alertas-lesoes-fatais {
+    background: rgba(183, 28, 28, 0.18);
+    border-color: #ef5350;
+}
+body[data-tema="escuro-contraste"] .alerta-lesao-fatal-item {
+    background: rgba(30, 30, 30, 0.8);
+    color: #ffe5e5;
+}
+body[data-tema="escuro-contraste"] .alerta-lesao-fatal-item.urgente {
+    background: rgba(183, 28, 28, 0.35);
+}
+.btn-card-recarregar,
+.btn-card-consumir {
+    white-space: nowrap;
+}
+
+/* =====================================
+   ETAPA 3 — TAGS, FILTROS LOG, TÁTICO, FROTA, PALETA, CRÔNICA, MEMORIAL, TEIA SVG, MODO BOLSO
+===================================== */
+.barra-tags-temporarias {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+    border: 1px dashed #916a53;
+    background: rgba(121, 82, 62, 0.08);
+}
+.tags-ativas-lista,
+.tags-sugestoes-lista,
+.frota-chips-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+}
+.tag-condicao-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: #71382f;
+    color: #fff;
+}
+.tag-condicao-remover {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0 2px;
+    line-height: 1;
+}
+.tag-sugestao-btn {
+    border: 1px solid #916a53;
+    background: #f6eedf;
+    color: #30271f;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+}
+.tag-sugestao-btn.ativa {
+    background: #4b7438;
+    border-color: #2e5e3a;
+    color: #fff;
+}
+.tags-add-acordeao { margin-left: auto; }
+.tags-sugestoes-wrap { margin-top: 6px; min-width: 240px; }
+
+.drawer-log-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #916a53;
+    background: rgba(121, 82, 62, 0.08);
+}
+
+.quadro-tatico-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.9fr) minmax(300px, 2fr);
+    gap: 12px;
+}
+@media (max-width: 780px) {
+    .quadro-tatico-grid { grid-template-columns: 1fr; }
+}
+.enxame-box {
+    padding: 10px;
+    border: 2px solid #71382f;
+    background: rgba(113, 56, 47, 0.08);
+}
+.lista-combatentes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.combatente-row {
+    padding: 8px 10px;
+    border: 1px solid #916a53;
+    background: rgba(255, 255, 255, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.combatente-row.combatente-errante { border-left: 4px solid #8b1e1e; }
+.combatente-row.combatente-aliado { border-left: 4px solid #2e6b3e; }
+.combatente-row.derrotado { opacity: 0.55; text-decoration: line-through; }
+.combatente-topo,
+.combatente-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.grid-frota-veiculos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 12px;
+}
+.card-veiculo-frota {
+    padding: 12px;
+    border: 2px solid #71382f;
+    background: rgba(255, 255, 255, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.frota-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+}
+.frota-status-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.frota-secao {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 6px;
+    border-top: 1px dashed #916a53;
+}
+.peca-chip {
+    border: 1px solid #916a53;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11.5px;
+    cursor: pointer;
+    background: #e6f2e8;
+    color: #1f4d28;
+}
+.peca-chip.peca-danificada { background: #fff3cd; color: #7a5200; border-color: #c79112; }
+.peca-chip.peca-faltando { background: #f8d7da; color: #7f1d1d; border-color: #b71c1c; }
+.peca-chip-del { font-weight: 700; margin-left: 3px; }
+
+.modal-paleta-comando { width: min(600px, 94vw); }
+.paleta-resultados {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 360px;
+    overflow-y: auto;
+}
+.paleta-resultado-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid #c9b594;
+    background: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    color: #2c241b;
+}
+.paleta-resultado-item.ativo,
+.paleta-resultado-item:hover {
+    background: #71382f;
+    color: #fff;
+    border-color: #4f221b;
+}
+.paleta-resultado-item.ativo small,
+.paleta-resultado-item:hover small { color: #f5e2c6; }
+.paleta-grupo {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(113, 56, 47, 0.16);
+    min-width: 72px;
+    text-align: center;
+}
+
+.grid-cola-regras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 10px;
+}
+.card-cola-regra {
+    padding: 10px;
+    border: 1px solid #916a53;
+    background: rgba(255, 255, 255, 0.35);
+}
+.card-cola-regra h4 { margin: 0 0 6px; font-family: 'Oswald', sans-serif; color: #71382f; }
+.card-cola-regra ul { margin: 0; padding-left: 16px; font-size: 12.5px; }
+
+.lista-cronica-dias { display: flex; flex-direction: column; gap: 10px; }
+.cronica-dia-card {
+    padding: 10px 12px;
+    border: 1px solid #916a53;
+    background: rgba(255, 255, 255, 0.35);
+}
+.cronica-dia-card h3 { margin: 0 0 6px; font-family: 'Oswald', sans-serif; }
+.cronica-dia-card ul { margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+
+.grid-memorial-caidos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 10px;
+}
+.card-memorial {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #4a4a4a;
+    background: rgba(40, 40, 40, 0.08);
+    align-items: flex-start;
+}
+.memorial-foto-pb {
+    width: 68px;
+    height: 82px;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.08);
+    border: 2px solid #333;
+    background: #ddd;
+    flex-shrink: 0;
+}
+.memorial-corpo { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; flex: 1; }
+.memorial-epitafio { color: #555; font-style: italic; }
+
+.teia-ancoras-svg {
+    margin-bottom: 12px;
+    padding: 10px;
+    border: 1px solid #916a53;
+    background: rgba(255, 255, 255, 0.35);
+    text-align: center;
+}
+.svg-teia-ancoras { width: 100%; max-width: 600px; height: auto; display: block; margin: 0 auto; }
+.teia-legenda { font-size: 11.5px; margin-top: 6px; color: #4a3d31; }
+.leg-vivo { color: #2e6b3e; font-weight: 600; }
+.leg-ferido { color: #b45309; font-weight: 600; }
+.leg-desap { color: #6b7280; font-weight: 600; }
+.leg-morto { color: #7f1d1d; font-weight: 600; }
+
+/* Modo Bolso (celular com uma mão) */
+.barra-bolso-mobile {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    background: #2c241b;
+    padding: 6px;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.35);
+}
+.barra-bolso-mobile button {
+    border: 1px solid #71382f;
+    background: #71382f;
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    padding: 10px 4px;
+    font-size: 14px;
+    cursor: pointer;
+}
+body.modo-bolso { padding-bottom: 64px; }
+body.modo-bolso .cabecalho-pj { grid-template-columns: 1fr; }
+body.modo-bolso .grade-inventario-cards { grid-template-columns: 1fr; }
+body.modo-bolso .barra-sub-dir,
+body.modo-bolso .btn-fab-rascunho,
+body.modo-bolso .fab-rascunho { transform: translateY(-56px); }
+
+body[data-tema="escuro-contraste"] .card-veiculo-frota,
+body[data-tema="escuro-contraste"] .combatente-row,
+body[data-tema="escuro-contraste"] .card-cola-regra,
+body[data-tema="escuro-contraste"] .cronica-dia-card,
+body[data-tema="escuro-contraste"] .teia-ancoras-svg {
+    background: rgba(32, 36, 42, 0.85);
+    color: #f2f2f2;
+}
+body[data-tema="escuro-contraste"] .card-cola-regra h4,
+body[data-tema="escuro-contraste"] .teia-legenda,
+body[data-tema="escuro-contraste"] .memorial-epitafio { color: #e6c28f; }
+body[data-tema="escuro-contraste"] .paleta-resultado-item {
+    background: #23272c;
+    color: #f2f2f2;
+    border-color: #6b5a46;
+}
 
 .card-catalogo-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .badge-item-custom,

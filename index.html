@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#71382f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
     <title>Campanha Integrada P2P — TWD Universe RPG</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -59,14 +62,23 @@
                 </div>
             </div>
             <span id="indicador-autosave-topo" class="indicador-autosave salvo" title="Salvamento automático ativo a cada ação">Salvo</span>
+            <button type="button" id="btn-abrir-paleta-comando" class="btn-mini btn-secundario apenas-mestre ocultar-impressao" title="Paleta de Comando Rápido (Ctrl+K)">Buscar (Ctrl+K)</button>
             <details id="menu-opcoes-topo" class="menu-opcoes-topo ocultar-impressao">
                 <summary class="btn-mini btn-secundario">Opções</summary>
                 <div class="menu-dropdown-painel">
-                    <button type="button" id="btn-toggle-tema" class="btn-mini btn-secundario" title="Alternar Tema Escuro de Alto Contraste">Escuro</button>
+                    <button type="button" id="btn-toggle-tema" class="btn-mini btn-secundario" title="Alternar Tema Escuro de Alto Contraste" data-i18n="btn.escuro">Escuro</button>
+                    <button type="button" id="btn-toggle-modo-bolso" class="btn-mini btn-secundario" title="Layout compacto para usar com uma mão no celular" data-i18n="btn.modo_bolso">Modo Bolso</button>
                     <button type="button" id="btn-toggle-efeito-critico" class="btn-mini btn-secundario ativo" title="Ativar/desativar vinheta de estado crítico">Crítico</button>
-                    <button type="button" id="btn-abrir-impressao" class="btn-mini btn-secundario">Imprimir / PDF</button>
-                    <button type="button" id="btn-exportar-campanha-topo" class="btn-mini btn-secundario">Exportar Backup (.json)</button>
+                    <button type="button" id="btn-abrir-gerenciador-campanhas" class="btn-mini btn-secundario apenas-mestre" data-i18n="btn.campanhas">Gerenciar Campanhas</button>
+                    <button type="button" id="btn-abrir-impressao" class="btn-mini btn-secundario" data-i18n="btn.imprimir">Imprimir / PDF</button>
+                    <button type="button" id="btn-exportar-campanha-topo" class="btn-mini btn-secundario" data-i18n="btn.exportar_backup">Exportar Backup (.json)</button>
                     <button type="button" id="btn-vincular-autosave-arquivo" class="btn-mini btn-secundario apenas-mestre">Auto-save em Arquivo</button>
+                    <label class="label-tipo-inline" style="font-size:12px;">Idioma:
+                        <select id="sel-idioma-app" style="width:auto;">
+                            <option value="pt-BR">PT-BR</option>
+                            <option value="en">EN</option>
+                        </select>
+                    </label>
                     <span id="status-db" class="status-db">Iniciando...</span>
                 </div>
             </details>
@@ -259,6 +271,7 @@
                         <option value="ocultos">Ocultos (Pré-Sessão)</option>
                         <option value="refugio">No Refúgio</option>
                         <option value="sem-refugio">Sem Refúgio / Facções</option>
+                        <option value="arquivados">Arquivados (Memorial)</option>
                     </select>
                 </div>
                 <div class="barra-sub-dir">
@@ -339,6 +352,21 @@
                         <input type="number" id="pj-sup-agua" class="inp-sup-mini" min="0" value="0">
                         <button type="button" class="btn-step-mini btn-sup-step btn-editar-pj" data-sup="agua" data-delta="1">+</button>
                     </div>
+                </div>
+
+                <div id="pj-tags-temporarias-box" class="barra-tags-temporarias ocultar-impressao">
+                    <span class="label-titulo" style="margin:0;">CONDIÇÕES:</span>
+                    <div id="pj-tags-ativas" class="tags-ativas-lista"></div>
+                    <details class="acordeao-compacto tags-add-acordeao">
+                        <summary>+ Etiqueta</summary>
+                        <div class="tags-sugestoes-wrap">
+                            <div id="pj-tags-sugestoes" class="tags-sugestoes-lista"></div>
+                            <div class="linha-inline" style="margin-top:6px;">
+                                <input type="text" id="pj-tag-custom-input" placeholder="Ex: Ferido no ombro..." maxlength="32" style="flex:1;">
+                                <button type="button" id="btn-pj-add-tag" class="btn-mini btn-editar-pj">Adicionar</button>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <header class="cabecalho-pj">
@@ -544,15 +572,34 @@
 
                 <section class="secao secao-ficha-completa secao-inv-visual">
                     <h2>EQUIPAMENTOS</h2>
-                    <div class="barra-secao ocultar-impressao">
+                    <div class="barra-secao ocultar-impressao" style="flex-wrap:wrap;gap:8px;">
                         <span class="texto-suave">Use <strong><span data-icone="acao-guardar-refugio"><img class="icone-img" src="assets/imagens/icones/acao-guardar-refugio.svg" alt="Guardar no Refúgio"></span></strong> para guardar no Refúgio ou <strong><span data-icone="acao-trocar"><img class="icone-img" src="assets/imagens/icones/acao-trocar.svg" alt="Trocar com outro PJ"></span></strong> para trocar com outro PJ.</span>
+                        <label class="checkbox-inline" style="font-size:12px;"><input type="checkbox" id="chk-consumo-atualiza-suprimentos"> Somar +1 em Rações/Água ao consumir alimento</label>
                         <button type="button" id="btn-pj-add-equip" class="btn-mini btn-editar-pj">+ Linha</button>
                     </div>
                     <div id="pj-cards-equipamentos" class="grade-inventario-cards ocultar-impressao"></div>
                     <div class="tabela-responsiva tabela-inv-toggle">
                     <table>
-                        <thead><tr><th class="ocultar-impressao">Origem</th><th>Equipamento</th><th>Bônus</th><th class="col-esp">Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
+                        <thead><tr><th class="ocultar-impressao">Origem</th><th>Equipamento</th><th>Bônus</th><th class="col-qtd">Qtd.</th><th class="col-esp">Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
                         <tbody id="pj-tabela-equipamentos"></tbody>
+                    </table>
+                    </div>
+                </section>
+
+                <section class="secao secao-ficha-completa secao-inv-visual" id="pj-secao-veiculos">
+                    <h2>VEÍCULOS</h2>
+                    <div class="barra-secao ocultar-impressao" style="flex-wrap:wrap;gap:8px;">
+                        <span class="texto-suave">Veículos ficam separados da mochila e não contam na sobrecarga pessoal.</span>
+                        <div class="linha-inline" style="gap:6px;">
+                            <button type="button" id="btn-pj-abrir-catalogo-veiculos" class="btn-mini btn-refugio btn-editar-pj">+ Catálogo de Veículos</button>
+                            <button type="button" id="btn-pj-add-veiculo" class="btn-mini btn-editar-pj">+ Linha</button>
+                        </div>
+                    </div>
+                    <div id="pj-cards-veiculos" class="grade-inventario-cards ocultar-impressao"></div>
+                    <div class="tabela-responsiva tabela-inv-toggle">
+                    <table>
+                        <thead><tr><th>Veículo</th><th>Bônus / Notas</th><th class="col-esp">Cap. / Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
+                        <tbody id="pj-tabela-veiculos"></tbody>
                     </table>
                     </div>
                 </section>
@@ -619,6 +666,11 @@
                     <div class="escolhas-talentos" id="lista-talentos"></div>
                     <textarea id="pj-talentos" rows="8"></textarea>
                 </div>
+
+                <div class="bloco secao-ficha-completa" style="margin-top:16px;">
+                    <h2>DIÁRIO PESSOAL DO SOBREVIVENTE</h2>
+                    <textarea id="pj-diario-pessoal" rows="5" placeholder="Memórias, suspeitas, promessas e anotações individuais deste personagem..."></textarea>
+                </div>
                 </div>
             </div>
         </section>
@@ -631,6 +683,8 @@
                 <button type="button" id="btn-sub-refugio-grupo" class="btn-subaba ativo" role="tab" aria-selected="true" data-subaba-alvo="ref-base">Base &amp; Projetos</button>
                 <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="ref-estoque">Recursos &amp; Estoque</button>
                 <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="ref-pessoas">Sobreviventes &amp; PNJs</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="ref-frota">Garagem &amp; Frota <span id="badge-frota-veiculos" class="aba-badge">0</span></button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="ref-memorial">Memorial <span id="badge-memorial-caidos" class="aba-badge">0</span></button>
                 <button type="button" id="btn-sub-refugio-externos" class="btn-subaba apenas-mestre" role="tab" aria-selected="false" data-subaba-alvo="ref-externos">Refúgios Externos <span id="badge-refugios-externos" class="aba-badge">0</span></button>
             </nav>
 
@@ -759,6 +813,44 @@
                 <div id="ref-lista-sobreviventes" class="grid-sobreviventes"></div>
             </section>
             </div>
+
+            <div class="subaba-painel" data-subaba-grupo="refugio" data-subaba-painel="ref-frota" id="ref-painel-frota" data-imprimir-sempre="true" hidden>
+            <section class="secao">
+                <h2>GARAGEM &amp; FROTA DO GRUPO</h2>
+                <p class="texto-suave" style="margin:0 0 10px;">Controle combustível, integridade, peças (40 peças do catálogo), ocupantes e carga de cada veículo do grupo.</p>
+                <div class="barra-secao ocultar-impressao" style="flex-wrap:wrap;gap:6px;">
+                    <select id="frota-select-catalogo" class="controle-ref" style="max-width:260px;"></select>
+                    <input type="text" id="frota-input-nome" class="controle-ref" placeholder="Ou nome personalizado..." style="flex:1;min-width:160px;">
+                    <button type="button" id="btn-frota-add" class="btn-mini btn-refugio controle-ref">+ Adicionar à Frota</button>
+                    <button type="button" id="btn-frota-importar-fichas" class="btn-mini btn-secundario controle-ref">Importar das Fichas</button>
+                </div>
+                <div id="ref-lista-frota" class="grid-frota-veiculos" style="margin-top:10px;"></div>
+            </section>
+            </div>
+
+            <div class="subaba-painel" data-subaba-grupo="refugio" data-subaba-painel="ref-memorial" id="ref-painel-memorial" data-imprimir-sempre="true" hidden>
+            <section class="secao">
+                <h2>MEMORIAL DOS CAÍDOS — OS QUE FICARAM PARA TRÁS</h2>
+                <div class="barra-secao apenas-mestre ocultar-impressao" style="flex-wrap:wrap;gap:6px;">
+                    <select id="mem-select-personagem" style="max-width:240px;"></select>
+                    <button type="button" id="btn-mem-arquivar-pj" class="btn-mini btn-perigo">Arquivar Personagem</button>
+                </div>
+                <details class="acordeao-compacto apenas-mestre ocultar-impressao" style="margin:8px 0 12px;">
+                    <summary>+ Registrar caído manualmente</summary>
+                    <form id="form-memorial-manual" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+                        <div class="linha-inline" style="flex-wrap:wrap;gap:6px;">
+                            <input type="text" id="mem-manual-nome" placeholder="Nome" required style="flex:1;min-width:140px;">
+                            <input type="number" id="mem-manual-dia" min="1" placeholder="Dia" style="max-width:75px;">
+                            <input type="text" id="mem-manual-local" placeholder="Setor / local" style="flex:1;min-width:120px;">
+                        </div>
+                        <input type="text" id="mem-manual-causa" placeholder="Causa da morte...">
+                        <input type="text" id="mem-manual-epitafio" placeholder="Epitáfio / última frase...">
+                        <div><button type="submit" class="btn-mini btn-refugio">Salvar no Memorial</button></div>
+                    </form>
+                </details>
+                <div id="ref-lista-memorial" class="grid-memorial-caidos"></div>
+            </section>
+            </div>
             </div>
 
             <div id="ref-subvista-externos" class="subaba-painel apenas-mestre ocultar-impressao" data-subaba-grupo="refugio" data-subaba-painel="ref-externos" hidden>
@@ -797,6 +889,7 @@
                             <option value="virginia">South West Virginia</option>
                             <option value="georgia">North East Georgia</option>
                         </select>
+                        <button type="button" id="btn-via-novo-mapa-custom" class="btn-mini btn-secundario apenas-mestre">+ Mapa Custom</button>
                         <span id="via-badge-setor" class="badge-setor">Setor: clique no mapa</span>
                         <button type="button" id="btn-via-refugio" class="btn-mini btn-refugio">Refúgio</button>
                         <button type="button" id="btn-via-posicao" class="btn-mini btn-posicao">Posição</button>
@@ -979,6 +1072,7 @@
             <nav class="subabas-nav ocultar-impressao" data-subaba-grupo="escudo" role="tablist" aria-label="Seções do Escudo do Mestre">
                 <button type="button" class="btn-subaba ativo" role="tab" aria-selected="true" data-subaba-alvo="escudo-aovivo">Ao Vivo</button>
                 <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="escudo-cena">Cena &amp; Clima</button>
+                <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="escudo-tatico">Tático &amp; Crônica</button>
                 <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="escudo-ferramentas">Ferramentas &amp; Notas</button>
                 <button type="button" class="btn-subaba" role="tab" aria-selected="false" data-subaba-alvo="escudo-preparo">Mesa &amp; Preparo <span id="badge-subaba-preparo" class="aba-badge" hidden>0</span></button>
             </nav>
@@ -1033,9 +1127,11 @@
                             <label style="flex:1;">Seg. reais<input type="number" id="timer-duracao-seg" min="0" max="59" value="0"></label>
                             <label style="flex:1;">Hora Alvo<input type="time" id="timer-hora-alvo" value="18:00"></label>
                         </div>
-                        <div class="linha-inline" style="margin:6px 0;flex-wrap:wrap;">
+                        <div class="linha-inline" style="margin:6px 0;flex-wrap:wrap;gap:8px;">
                             <label class="checkbox-inline"><input type="checkbox" id="timer-dia-seguinte"> Dia seguinte</label>
                             <label class="checkbox-inline"><input type="checkbox" id="timer-alerta-sonoro" checked> Alerta sonoro</label>
+                            <select id="timer-som-alerta" aria-label="Som ao encerrar o timer" style="flex:1;min-width:150px;"></select>
+                            <button type="button" id="btn-timer-testar-som" class="btn-mini btn-secundario">Testar</button>
                         </div>
                         <div class="botoes-ajuda-inline" style="margin-top:6px;">
                             <button type="button" id="btn-timer-iniciar" class="btn-destaque-medio btn-refugio">Iniciar Timer</button>
@@ -1059,6 +1155,7 @@
                         </div>
                         <div id="escudo-sinalizadores-lista" class="lista-sinalizadores-escudo"></div>
                         <div id="escudo-pedidos-mapa-box" class="pedidos-mapa-escudo" hidden></div>
+                        <div id="escudo-alertas-lesoes-fatais" class="alertas-lesoes-fatais" hidden></div>
                     </div>
                 </div>
 
@@ -1186,8 +1283,15 @@
                         <div class="barra-modo-audio-mesa">
                             <div class="checkbox-inline">
                                 <input type="checkbox" id="chk-audio-centralizado" checked>
-                                <label for="chk-audio-centralizado">Áudio Centralizado (tocar só no Mestre — evita eco presencial)</label>
+                                <label for="chk-audio-centralizado">Áudio Centralizado (tocar só no Mestre)</label>
                             </div>
+                            <label class="label-tipo-inline" for="sel-modo-audio-mesa" style="font-size:12px;">Saída de áudio:
+                                <select id="sel-modo-audio-mesa" style="width:auto;">
+                                    <option value="centralizado">PC do Mestre</option>
+                                    <option value="segunda-tela">Segunda Tela / TV (/tela)</option>
+                                    <option value="todos">Todos os dispositivos</option>
+                                </select>
+                            </label>
                         </div>
                         <span class="label-titulo">Mixer — Camadas Ativas (até 4 loops)</span>
                         <div id="escudo-audio-mixer-ativo" class="mixer-camadas-ativas" style="margin-top:4px;margin-bottom:10px;"></div>
@@ -1242,6 +1346,99 @@
                     </div>
                     <div id="escudo-pnjs-em-cena" class="grid-pnjs-em-cena"></div>
                 </div>
+
+                <div class="secao">
+                    <div class="cabecalho-notas-mestre" style="flex-wrap:wrap;gap:6px;">
+                        <h2>SEGUNDA TELA / TV DA MESA (/tela)</h2>
+                        <button type="button" id="btn-abrir-segunda-tela" class="btn-mini btn-refugio" data-i18n="btn.segunda_tela">Abrir Segunda Tela (/tela)</button>
+                    </div>
+                    <div class="linha-inline" style="flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                        <button type="button" id="btn-tela-modo-normal" class="btn-mini btn-secundario">Ao Vivo</button>
+                        <button type="button" id="btn-tela-modo-abertura" class="btn-mini btn-secundario">Cartela de Abertura</button>
+                        <button type="button" id="btn-tela-modo-pausa" class="btn-mini btn-secundario">Tela de Pausa</button>
+                        <input type="text" id="tela-ctrl-subtitulo" placeholder="Subtítulo opcional da abertura/pausa..." style="flex:1;min-width:180px;">
+                    </div>
+                    <hr class="separador-sutil">
+                    <span class="label-titulo">Transmissão de Rádio ao Vivo</span>
+                    <div class="linha-inline" style="flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                        <input type="text" id="tela-radio-freq-input" value="104.7 MHz" placeholder="Frequência" style="max-width:120px;">
+                        <input type="text" id="tela-radio-rem-input" placeholder="Remetente (ex: Estação Norte)" style="flex:1;min-width:160px;">
+                        <label class="checkbox-inline" style="font-size:12px;"><input type="checkbox" id="tela-radio-chiado-chk" checked> Chiado</label>
+                    </div>
+                    <textarea id="tela-radio-msg-input" rows="2" placeholder="Mensagem de rádio revelada gradualmente na TV da mesa..."></textarea>
+                    <div class="linha-inline" style="gap:6px;margin-top:6px;">
+                        <button type="button" id="btn-tela-radio-enviar" class="btn-mini btn-refugio">Transmitir na TV</button>
+                        <button type="button" id="btn-tela-radio-limpar" class="btn-mini btn-secundario">Encerrar Rádio</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 2B: TÁTICO, REGRAS & CRÔNICA -->
+            <div class="subaba-painel" data-subaba-grupo="escudo" data-subaba-painel="escudo-tatico" hidden>
+                <div class="secao">
+                    <h2>QUADRO TÁTICO DE CENA, ENCONTRO &amp; ENXAME</h2>
+                    <div class="quadro-tatico-grid">
+                        <div class="enxame-box">
+                            <div class="linha-inline" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                                <label class="checkbox-inline"><input type="checkbox" id="tatico-enxame-ativo"> <strong>Enxame Ativo</strong></label>
+                                <span class="badge-cat-item">Ameaça: <span id="tatico-ameaca-espelho">1</span></span>
+                            </div>
+                            <div class="linha-inline" style="margin:8px 0;">
+                                <span>Tamanho:</span>
+                                <button type="button" id="btn-tatico-enxame-menos" class="btn-step-mini">−</button>
+                                <strong id="tatico-enxame-valor">1</strong>
+                                <button type="button" id="btn-tatico-enxame-mais" class="btn-step-mini">+</button>
+                            </div>
+                            <small id="tatico-enxame-desc" class="texto-suave" style="display:block;margin-bottom:6px;"></small>
+                            <input type="text" id="tatico-enxame-nota" placeholder="Notas do enxame (ex: vindo pela ponte sul)...">
+                        </div>
+                        <div class="combatentes-box">
+                            <form id="form-tatico-combatente" class="linha-inline" style="flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                                <input type="text" id="tatico-cmb-nome" placeholder="Nome (ex: Errante Alfa, Saqueador)" required style="flex:1;min-width:150px;">
+                                <select id="tatico-cmb-tipo" style="width:auto;">
+                                    <option value="humano">Inimigo</option>
+                                    <option value="errante">Errante</option>
+                                    <option value="aliado">Aliado</option>
+                                </select>
+                                <input type="number" id="tatico-cmb-ini" placeholder="Ini." value="0" style="max-width:60px;" title="Iniciativa">
+                                <input type="number" id="tatico-cmb-vida" placeholder="Vida" min="1" value="3" style="max-width:60px;" title="Vida máxima">
+                                <select id="tatico-cmb-cob" style="width:auto;">
+                                    <option value="nenhuma">Sem cob.</option>
+                                    <option value="leve">Cob. leve</option>
+                                    <option value="pesada">Cob. pesada</option>
+                                </select>
+                                <select id="tatico-cmb-alc" style="width:auto;">
+                                    <option value="curto">Curto</option>
+                                    <option value="perto" selected>Perto</option>
+                                    <option value="longe">Longe</option>
+                                    <option value="extremo">Extremo</option>
+                                </select>
+                                <button type="submit" class="btn-mini btn-refugio">+ Adicionar</button>
+                                <button type="button" id="btn-tatico-limpar" class="btn-mini btn-secundario">Limpar Cena</button>
+                            </form>
+                            <div id="tatico-lista-combatentes" class="lista-combatentes"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="secao">
+                    <div class="cabecalho-notas-mestre">
+                        <h2>COLA RÁPIDA DE REGRAS</h2>
+                        <input type="search" id="escudo-cola-busca" placeholder="Buscar alcance, cobertura, medicina..." style="max-width:260px;">
+                    </div>
+                    <div id="escudo-cola-regras" class="grid-cola-regras"></div>
+                </div>
+
+                <div class="secao">
+                    <div class="cabecalho-notas-mestre" style="flex-wrap:wrap;gap:6px;">
+                        <h2>ANTERIORMENTE EM THE WALKING DEAD... (CRÔNICA)</h2>
+                        <div class="linha-inline" style="gap:6px;">
+                            <button type="button" id="btn-cronica-copiar-md" class="btn-mini btn-secundario">Copiar Markdown</button>
+                            <button type="button" id="btn-cronica-exportar-md" class="btn-mini btn-refugio">Exportar (.md)</button>
+                        </div>
+                    </div>
+                    <div id="escudo-cronica-dias" class="lista-cronica-dias"></div>
+                </div>
             </div>
 
             <!-- SUB-ABA 3: FERRAMENTAS & NOTAS -->
@@ -1282,6 +1479,16 @@
                             </div>
                             <div id="escudo-out-pnj" class="escudo-gerador-out">Gere nome, ocupação, traço, motivação e problema secreto em 1 clique.</div>
                         </article>
+
+                        <article class="card-ajuda escudo-gerador-card">
+                            <h3>Gerador de Local (Improviso)</h3>
+                            <div class="escudo-gerador-acoes">
+                                <button type="button" id="btn-escudo-gerar-local" class="btn-destaque-medio">Sortear Local</button>
+                                <button type="button" id="btn-escudo-log-local" class="btn-mini btn-secundario" disabled>Publicar no Log</button>
+                                <button type="button" id="btn-escudo-diario-local" class="btn-mini btn-refugio" disabled>+ Diário Viagem</button>
+                            </div>
+                            <div id="escudo-out-local" class="escudo-gerador-out">Sorteie ambiente, detalhe sensorial, complicação e achado plausível para o setor atual.</div>
+                        </article>
                     </div>
                 </div>
 
@@ -1290,6 +1497,7 @@
                         <h2>MAPA DE ÂNCORAS (RELACIONAMENTOS)</h2>
                         <button type="button" id="btn-escudo-resetar-ancoras" class="btn-mini btn-secundario">Nova Sessão (Resetar Âncoras)</button>
                     </div>
+                    <div id="escudo-teia-ancoras-svg" class="teia-ancoras-svg" hidden></div>
                     <div id="escudo-mapa-ancoras" class="grid-mapa-ancoras"></div>
                 </div>
 
@@ -1498,7 +1706,9 @@
 
                         <div class="alerta-backup-ajuda">
                             <strong>Prevenção de perda de dados:</strong> Limpar o cache do navegador apaga o IndexedDB. Exporte um backup <code>.json</code> ao final de cada sessão!
-                            <button type="button" id="btn-ajuda-exportar-json" class="btn-mini btn-secundario" style="margin-left:8px;">Exportar Backup (.json)</button>
+                            <button type="button" id="btn-ajuda-exportar-json" class="btn-mini btn-secundario" style="margin-left:8px;">Exportar Pacote Portátil (Campanha + Mídias .json)</button>
+                            <button type="button" id="btn-ajuda-limpar-orfaos" class="btn-mini btn-secundario somente-mestre" style="margin-left:6px;">Limpar Uploads Órfãos</button>
+                            <small id="status-uploads-orfaos" class="texto-suave somente-mestre" style="display:block;margin-top:4px;"></small>
                         </div>
 
                         <div class="painel-diagnostico" style="margin-top:12px;padding:10px;border:2px solid #71382f;">
@@ -1730,6 +1940,9 @@
                     <button type="button" id="btn-rolador-modo-digital" class="btn-aba-rolador ativo">Modo Digital</button>
                     <button type="button" id="btn-rolador-modo-fisico" class="btn-aba-rolador">Inserir Resultado Físico</button>
                 </div>
+                <label class="checkbox-inline" style="font-size:12px;margin:4px 0 8px;">
+                    <input type="checkbox" id="chk-rolador-sempre-fisico"> Sempre abrir em Dados Físicos
+                </label>
 
                 <div id="rolador-area-digital">
                     <div class="modal-dados-acoes">
@@ -1905,6 +2118,25 @@
         <div class="drawer-log-topo">
             <strong>Log da Sessão</strong>
             <button type="button" id="btn-fechar-log-sessao" class="btn-fechar-modal" style="width:26px;height:26px;font-size:16px;">&times;</button>
+        </div>
+        <div class="drawer-log-filtros">
+            <input type="search" id="log-filtro-busca" placeholder="Buscar no log...">
+            <div class="linha-inline" style="gap:6px;">
+                <select id="log-filtro-categoria" style="flex:1;">
+                    <option value="todas">Todas categorias</option>
+                    <option value="rolagem">Rolagens</option>
+                    <option value="item">Itens</option>
+                    <option value="vida">Vida / Lesões</option>
+                    <option value="viagem">Viagem</option>
+                    <option value="ameaca">Ameaça</option>
+                    <option value="ancora">Âncora</option>
+                    <option value="veiculo">Veículo</option>
+                    <option value="timer">Timer</option>
+                </select>
+                <select id="log-filtro-dia" style="max-width:110px;">
+                    <option value="todos">Todos dias</option>
+                </select>
+            </div>
         </div>
         <div id="drawer-log-lista" class="drawer-log-lista"></div>
     </aside>
@@ -2281,6 +2513,13 @@
                     <input type="text" id="editor-item-observacao" placeholder="Ex: Longa validade, Silenciosa, Perecível...">
                 </label>
 
+                <div id="editor-propagar-fichas-wrap" style="margin-top:8px;" hidden>
+                    <label class="checkbox-inline" style="font-size:12.5px;">
+                        <input type="checkbox" id="editor-item-propagar-fichas">
+                        Atualizar também os atributos deste item nas fichas que já o possuem
+                    </label>
+                </div>
+
                 <div class="editor-item-rodape">
                     <div class="linha-inline" style="flex-wrap:wrap;gap:6px;">
                         <button type="button" id="btn-editor-item-restaurar" class="btn-mini btn-secundario" hidden>
@@ -2330,7 +2569,47 @@
     <script src="data/glossario.js"></script>
     <script src="data/tabelasEscudo.js"></script>
 
+    <!-- MODAL MAPAS CUSTOMIZADOS -->
+    <dialog id="modal-mapa-custom" class="modal-dialog ocultar-impressao" aria-label="Gerenciar mapas customizados">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Mapas Customizados (Grade Configurável)</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-mapa-custom">&times;</button>
+            </header>
+            <form id="form-mapa-custom" style="display:flex;flex-direction:column;gap:8px;">
+                <label>Nome do Mapa<input type="text" id="mapc-nome" required placeholder="Ex: Condado de Alexandria"></label>
+                <label>URL da Imagem<input type="text" id="mapc-url" placeholder="https://... ou /uploads/..."></label>
+                <label>Ou enviar arquivo de imagem<input type="file" id="mapc-arquivo" accept="image/*"></label>
+                <div class="linha-inline" style="gap:8px;flex-wrap:wrap;">
+                    <label style="flex:1;">Colunas (4–26)<input type="number" id="mapc-colunas" min="4" max="26" value="12"></label>
+                    <label style="flex:1;">Linhas (4–20)<input type="number" id="mapc-linhas" min="4" max="20" value="10"></label>
+                    <label style="flex:1;">Escala<input type="text" id="mapc-escala" placeholder="Ex: 2 km / setor"></label>
+                </div>
+                <button type="submit" class="btn-destaque-medio btn-refugio">Criar e Ativar Mapa</button>
+            </form>
+            <hr class="separador-sutil">
+            <span class="label-titulo">Mapas Customizados Salvos</span>
+            <div id="lista-mapas-customizados" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+        </div>
+    </dialog>
+
+    <!-- MODAL GERENCIADOR DE MÚLTIPLAS CAMPANHAS & DEMO -->
+    <dialog id="modal-gerenciar-campanhas" class="modal-dialog ocultar-impressao" aria-label="Gerenciar campanhas salvas">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Múltiplas Campanhas</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-gerenciar-campanhas">&times;</button>
+            </header>
+            <div class="linha-inline" style="gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <button type="button" id="btn-camp-nova-vazia" class="btn-mini btn-refugio">+ Nova Campanha Vazia</button>
+                <button type="button" id="btn-camp-carregar-demo" class="btn-mini btn-posicao">Carregar Campanha de Demonstração</button>
+            </div>
+            <div id="lista-campanhas-salvas" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+    </dialog>
+
     <script src="js/utils/diagnostico.js"></script>
+    <script src="js/utils/i18n.js"></script>
     <script src="js/utils/imagens.js"></script>
     <script src="js/utils/qr-signaling.js"></script>
     <script src="js/utils/tooltips.js"></script>
@@ -2351,7 +2630,28 @@
     <script src="js/modulos/refugio.js"></script>
     <script src="js/modulos/viagem.js"></script>
     <script src="js/modulos/escudo.js"></script>
+    <!-- MODAL PALETA DE COMANDO RÁPIDO (Ctrl+K) -->
+    <dialog id="modal-paleta-comando" class="modal-dialog modal-paleta-comando ocultar-impressao" aria-label="Paleta de comando rápido do Mestre">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <h2>Comando Rápido (Ctrl+K)</h2>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-paleta-comando">&times;</button>
+            </header>
+            <input type="search" id="paleta-comando-input" placeholder="Buscar item, PJ/PNJ, setor, lesão d66, preset ou ação..." style="width:100%;margin-bottom:8px;">
+            <div id="paleta-comando-resultados" class="paleta-resultados"></div>
+        </div>
+    </dialog>
+
+    <!-- BARRA INFERIOR RÁPIDA — MODO BOLSO (CELULAR) -->
+    <nav id="barra-bolso-mobile" class="barra-bolso-mobile ocultar-impressao" hidden aria-label="Atalhos rápidos do modo bolso">
+        <button type="button" id="bolso-btn-ficha">Ficha</button>
+        <button type="button" id="bolso-btn-inv">Mochila</button>
+        <button type="button" id="bolso-btn-rolar">Rolar</button>
+        <button type="button" id="bolso-btn-sinal">Agir</button>
+    </nav>
+
     <script src="js/modulos/imersao.js"></script>
+    <script src="js/modulos/campanhaExtra.js"></script>
     <script src="js/modulos/ajuda.js"></script>
     <script src="js/app.js"></script>
 </body>

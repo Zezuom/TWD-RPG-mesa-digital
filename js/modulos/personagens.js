@@ -209,11 +209,27 @@ window.TWDCampanha = window.TWDCampanha || {};
         sel.value = lista.includes(atual) ? atual : "";
     }
 
+    function garantirItemIdLinha(tr, nome) {
+        const limpo = String(nome || "").trim();
+        if (!limpo) {
+            delete tr.dataset.itemId;
+            return "";
+        }
+        if (!tr.dataset.itemId) {
+            tr.dataset.itemId = ns.db.gerarId("inv");
+        }
+        return tr.dataset.itemId;
+    }
+
     function transferirItemParaRefugio(tipo, itemObj, removerCallback) {
         if (bloqueadoEdicao) return;
         const camp = getCamp();
         const pj = getPjAtivo();
         if (!camp || !pj || !String(itemObj.nome || "").trim()) return;
+
+        const qtdTransf = tipo === "equipamento"
+            ? Math.max(1, parseInt(itemObj.quantidade, 10) || 1)
+            : 1;
 
         const categoriaMap = { arma: "Arma", armadura: "Armadura", equipamento: "Geral" };
         let cat = categoriaMap[tipo] || "Geral";
@@ -241,7 +257,8 @@ window.TWDCampanha = window.TWDCampanha || {};
             ns.syncManager.enviarEventoCliente("REFUGE_DEPOSIT_ITEM", {
                 pjId: pj.id,
                 tipo,
-                item: { tipo, ...itemObj },
+                itemId: itemObj.id || "",
+                item: { tipo, ...itemObj, quantidade: qtdTransf },
                 categoria: cat,
                 local: localPadrao,
                 observacoes
@@ -250,27 +267,35 @@ window.TWDCampanha = window.TWDCampanha || {};
             return;
         }
 
+        const dadosOrigemLimpo = { tipo, ...itemObj };
+        delete dadosOrigemLimpo.id;
+        delete dadosOrigemLimpo._ofertaId;
+        delete dadosOrigemLimpo.quantidade;
+
         camp.refugio.itensRefugio.push({
             id: ns.db.gerarId("item"),
             nome: itemObj.nome,
             categoria: cat,
-            quantidade: 1,
+            quantidade: qtdTransf,
             local: localPadrao,
             observacoes,
-            dadosOrigem: { tipo, ...itemObj }
+            dadosOrigem: dadosOrigemLimpo
         });
 
         removerCallback();
-        salvarPjDoDOM(tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : "equipamentos"));
+        salvarPjDoDOM(tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : (tipo === "veiculo" ? "veiculos" : "equipamentos")));
         ns.app.emitirPatch("refugio", "", "itensRefugio", camp.refugio.itensRefugio);
         ns.app.notificarAlteracaoGlobal("refugio");
-        ns.app.definirStatus(`"${itemObj.nome}" movido para o estoque do Refúgio!`);
+        const sufixoQtd = qtdTransf > 1 ? ` (${qtdTransf}x)` : "";
+        ns.app.definirStatus(`"${itemObj.nome}"${sufixoQtd} movido para o estoque do Refúgio!`);
         atualizarRegrasECalculos();
     }
 
     function adicionarLinhaEquipamento(dado = {}) {
         const tbody = document.getElementById("pj-tabela-equipamentos");
         const tr = document.createElement("tr");
+        if (dado.id) tr.dataset.itemId = String(dado.id);
+        else if (String(dado.nome || "").trim()) tr.dataset.itemId = ns.db.gerarId("inv");
         if (dado._ofertaId) tr.dataset.ofertaId = String(dado._ofertaId);
 
         const tdOrig = document.createElement("td");
@@ -288,7 +313,10 @@ window.TWDCampanha = window.TWDCampanha || {};
         inpNome.setAttribute("list", "datalist-equipamentos");
         inpNome.placeholder = "Equipamento";
         inpNome.value = dado.nome ?? "";
-        inpNome.addEventListener("change", () => autopreencherEquip(tr));
+        inpNome.addEventListener("change", () => {
+            garantirItemIdLinha(tr, inpNome.value);
+            autopreencherEquip(tr);
+        });
         tdNome.appendChild(inpNome);
 
         const tdBonus = document.createElement("td");
@@ -298,6 +326,46 @@ window.TWDCampanha = window.TWDCampanha || {};
         inpBonus.placeholder = "Bônus";
         inpBonus.value = dado.bonus ?? "";
         tdBonus.appendChild(inpBonus);
+
+        const tdQtd = document.createElement("td");
+        tdQtd.className = "celula-qtd";
+        const wrapQtd = document.createElement("div");
+        wrapQtd.className = "qtd-stepper";
+        const btnQtdM = document.createElement("button");
+        btnQtdM.type = "button";
+        btnQtdM.className = "btn-step-mini ocultar-impressao btn-editar-pj";
+        btnQtdM.textContent = "−";
+        const inpQtd = document.createElement("input");
+        inpQtd.type = "number";
+        inpQtd.className = "equipamento-qtd";
+        inpQtd.min = "1";
+        inpQtd.value = String(Math.max(1, parseInt(dado.quantidade, 10) || 1));
+        const btnQtdP = document.createElement("button");
+        btnQtdP.type = "button";
+        btnQtdP.className = "btn-step-mini ocultar-impressao btn-editar-pj";
+        btnQtdP.textContent = "+";
+        const aplicarMudancaQtd = () => {
+            inpQtd.value = String(Math.max(1, parseInt(inpQtd.value, 10) || 1));
+            atualizarRegrasECalculos();
+            salvarPjDoDOM("equipamentos");
+            renderizarCardsInventarioVisual();
+        };
+        btnQtdM.addEventListener("click", () => {
+            if (bloqueadoEdicao) return;
+            inpQtd.value = String(Math.max(1, (parseInt(inpQtd.value, 10) || 1) - 1));
+            aplicarMudancaQtd();
+        });
+        btnQtdP.addEventListener("click", () => {
+            if (bloqueadoEdicao) return;
+            inpQtd.value = String(Math.max(1, (parseInt(inpQtd.value, 10) || 1) + 1));
+            aplicarMudancaQtd();
+        });
+        inpQtd.addEventListener("change", () => {
+            if (bloqueadoEdicao) return;
+            aplicarMudancaQtd();
+        });
+        wrapQtd.append(btnQtdM, inpQtd, btnQtdP);
+        tdQtd.appendChild(wrapQtd);
 
         const tdEsp = document.createElement("td");
         tdEsp.className = "celula-numero";
@@ -318,7 +386,13 @@ window.TWDCampanha = window.TWDCampanha || {};
         const icDetEq = ns.icons?.criar("zoom-in", { tamanho: 14 });
         if (icDetEq) btnDet.replaceChildren(icDetEq); else btnDet.textContent = "Ver";
         btnDet.addEventListener("click", () => {
-            const obj = { origem: sel.value, nome: inpNome.value.trim(), bonus: inpBonus.value.trim(), espacos: inpEsp.value };
+            const obj = {
+                origem: sel.value,
+                nome: inpNome.value.trim(),
+                bonus: inpBonus.value.trim(),
+                espacos: inpEsp.value,
+                quantidade: Math.max(1, parseInt(inpQtd.value, 10) || 1)
+            };
             if (!obj.nome) return;
             ns.catalogoVisual?.abrirDetalhesItem(obj, "equipamento");
         });
@@ -328,11 +402,21 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnRef.title = "Enviar para o Estoque do Refúgio";
         btnRef.replaceChildren(ns.icones.criar("acao-guardar-refugio"));
         btnRef.addEventListener("click", () => {
-            const obj = { origem: sel.value, nome: inpNome.value.trim(), bonus: inpBonus.value.trim(), espacos: inpEsp.value, ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {}) };
-            if (!obj.nome) return;
+            const nomeL = inpNome.value.trim();
+            if (!nomeL) return;
+            const obj = {
+                id: garantirItemIdLinha(tr, nomeL),
+                origem: sel.value,
+                nome: nomeL,
+                bonus: inpBonus.value.trim(),
+                espacos: inpEsp.value,
+                quantidade: Math.max(1, parseInt(inpQtd.value, 10) || 1),
+                ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+            };
             transferirItemParaRefugio("equipamento", obj, () => {
-                sel.value = ""; inpNome.value = ""; inpBonus.value = ""; inpEsp.value = "";
+                sel.value = ""; inpNome.value = ""; inpBonus.value = ""; inpEsp.value = ""; inpQtd.value = "1";
                 delete tr.dataset.ofertaId;
+                delete tr.dataset.itemId;
             });
         });
         const btnRem = document.createElement("button");
@@ -342,9 +426,10 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnRem.addEventListener("click", () => {
             if (bloqueadoEdicao) return;
             if (tbody.rows.length > 3) tr.remove();
-            else { sel.value = ""; inpNome.value = ""; inpBonus.value = ""; inpEsp.value = ""; delete tr.dataset.ofertaId; }
+            else { sel.value = ""; inpNome.value = ""; inpBonus.value = ""; inpEsp.value = ""; inpQtd.value = "1"; delete tr.dataset.ofertaId; delete tr.dataset.itemId; }
             atualizarRegrasECalculos();
             salvarPjDoDOM("equipamentos");
+            renderizarCardsInventarioVisual();
         });
         const btnTroca = document.createElement("button");
         btnTroca.type = "button";
@@ -354,23 +439,34 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnTroca.addEventListener("click", () => {
             if (bloqueadoEdicao) return;
             const pj = getPjAtivo();
-            const obj = { origem: sel.value, nome: inpNome.value.trim(), bonus: inpBonus.value.trim(), espacos: inpEsp.value };
-            if (!pj || !obj.nome) return;
+            const nomeL = inpNome.value.trim();
+            if (!pj || !nomeL) return;
+            const obj = {
+                id: garantirItemIdLinha(tr, nomeL),
+                origem: sel.value,
+                nome: nomeL,
+                bonus: inpBonus.value.trim(),
+                espacos: inpEsp.value,
+                quantidade: Math.max(1, parseInt(inpQtd.value, 10) || 1),
+                ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+            };
             ns.imersao?.abrirModalTrocaJogador({
                 remetentePjId: pj.id,
                 tipoItem: "equipamento",
                 itemObj: obj,
                 removerOrigemCallback: () => {
-                    sel.value = ""; inpNome.value = ""; inpBonus.value = ""; inpEsp.value = "";
+                    sel.value = ""; inpNome.value = ""; inpBonus.value = ""; inpEsp.value = ""; inpQtd.value = "1";
                     delete tr.dataset.ofertaId;
+                    delete tr.dataset.itemId;
                     atualizarRegrasECalculos();
                     salvarPjDoDOM("equipamentos");
+                    renderizarCardsInventarioVisual();
                 }
             });
         });
         tdAcao.append(btnDet, btnRef, btnTroca, btnRem);
 
-        tr.append(tdOrig, tdNome, tdBonus, tdEsp, tdAcao);
+        tr.append(tdOrig, tdNome, tdBonus, tdQtd, tdEsp, tdAcao);
         tbody.appendChild(tr);
         return tr;
     }
@@ -378,6 +474,8 @@ window.TWDCampanha = window.TWDCampanha || {};
     function adicionarLinhaArma(dado = {}) {
         const tbody = document.getElementById("pj-tabela-armas");
         const tr = document.createElement("tr");
+        if (dado.id) tr.dataset.itemId = String(dado.id);
+        else if (String(dado.nome || "").trim()) tr.dataset.itemId = ns.db.gerarId("inv");
         if (dado._ofertaId) tr.dataset.ofertaId = String(dado._ofertaId);
 
         const tdNome = document.createElement("td");
@@ -387,7 +485,10 @@ window.TWDCampanha = window.TWDCampanha || {};
         inpNome.setAttribute("list", "datalist-armas");
         inpNome.placeholder = "Arma";
         inpNome.value = dado.nome ?? "";
-        inpNome.addEventListener("change", () => autopreencherArma(tr));
+        inpNome.addEventListener("change", () => {
+            garantirItemIdLinha(tr, inpNome.value);
+            autopreencherArma(tr);
+        });
         tdNome.appendChild(inpNome);
 
         const tdDano = document.createElement("td");
@@ -463,11 +564,13 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnRef.title = "Enviar arma para o Refúgio";
         btnRef.replaceChildren(ns.icones.criar("acao-guardar-refugio"));
         btnRef.addEventListener("click", () => {
-            const obj = { nome: inpNome.value.trim(), dano: inpDano.value.trim(), bonus: inpBonus.value.trim(), alcance: inpAlc.value.trim(), espacos: inpEsp.value, municao: inpMun.value, ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {}) };
-            if (!obj.nome) return;
+            const nomeL = inpNome.value.trim();
+            if (!nomeL) return;
+            const obj = { id: garantirItemIdLinha(tr, nomeL), nome: nomeL, dano: inpDano.value.trim(), bonus: inpBonus.value.trim(), alcance: inpAlc.value.trim(), espacos: inpEsp.value, municao: inpMun.value, ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {}) };
             transferirItemParaRefugio("arma", obj, () => {
                 inpNome.value = ""; inpDano.value = ""; inpBonus.value = ""; inpAlc.value = ""; inpEsp.value = ""; inpMun.value = "0";
                 delete tr.dataset.ofertaId;
+                delete tr.dataset.itemId;
             });
         });
         const btnTroca = document.createElement("button");
@@ -478,8 +581,9 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnTroca.addEventListener("click", () => {
             if (bloqueadoEdicao) return;
             const pj = getPjAtivo();
-            const obj = { nome: inpNome.value.trim(), dano: inpDano.value.trim(), bonus: inpBonus.value.trim(), alcance: inpAlc.value.trim(), espacos: inpEsp.value, municao: parseInt(inpMun.value, 10) || 0 };
-            if (!pj || !obj.nome) return;
+            const nomeL = inpNome.value.trim();
+            if (!pj || !nomeL) return;
+            const obj = { id: garantirItemIdLinha(tr, nomeL), nome: nomeL, dano: inpDano.value.trim(), bonus: inpBonus.value.trim(), alcance: inpAlc.value.trim(), espacos: inpEsp.value, municao: parseInt(inpMun.value, 10) || 0, ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {}) };
             ns.imersao?.abrirModalTrocaJogador({
                 remetentePjId: pj.id,
                 tipoItem: "arma",
@@ -487,8 +591,10 @@ window.TWDCampanha = window.TWDCampanha || {};
                 removerOrigemCallback: () => {
                     inpNome.value = ""; inpDano.value = ""; inpBonus.value = ""; inpAlc.value = ""; inpEsp.value = ""; inpMun.value = "0";
                     delete tr.dataset.ofertaId;
+                    delete tr.dataset.itemId;
                     atualizarRegrasECalculos();
                     salvarPjDoDOM("armas");
+                    renderizarCardsInventarioVisual();
                 }
             });
         });
@@ -499,9 +605,10 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnRem.addEventListener("click", () => {
             if (bloqueadoEdicao) return;
             if (tbody.rows.length > 3) tr.remove();
-            else { inpNome.value = ""; inpDano.value = ""; inpBonus.value = ""; inpAlc.value = ""; inpEsp.value = ""; inpMun.value = "0"; delete tr.dataset.ofertaId; }
+            else { inpNome.value = ""; inpDano.value = ""; inpBonus.value = ""; inpAlc.value = ""; inpEsp.value = ""; inpMun.value = "0"; delete tr.dataset.ofertaId; delete tr.dataset.itemId; }
             atualizarRegrasECalculos();
             salvarPjDoDOM("armas");
+            renderizarCardsInventarioVisual();
         });
         tdAcao.append(btnDetArma, btnRef, btnTroca, btnRem);
 
@@ -513,6 +620,8 @@ window.TWDCampanha = window.TWDCampanha || {};
     function adicionarLinhaArmadura(dado = {}) {
         const tbody = document.getElementById("pj-tabela-armaduras");
         const tr = document.createElement("tr");
+        if (dado.id) tr.dataset.itemId = String(dado.id);
+        else if (String(dado.nome || "").trim()) tr.dataset.itemId = ns.db.gerarId("inv");
         if (dado._ofertaId) tr.dataset.ofertaId = String(dado._ofertaId);
 
         const tdNome = document.createElement("td");
@@ -522,7 +631,10 @@ window.TWDCampanha = window.TWDCampanha || {};
         inpNome.setAttribute("list", "datalist-armaduras");
         inpNome.placeholder = "Armadura";
         inpNome.value = dado.nome ?? "";
-        inpNome.addEventListener("change", () => autopreencherArmadura(tr));
+        inpNome.addEventListener("change", () => {
+            garantirItemIdLinha(tr, inpNome.value);
+            autopreencherArmadura(tr);
+        });
         tdNome.appendChild(inpNome);
 
         const tdProt = document.createElement("td");
@@ -568,11 +680,13 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnRef.title = "Enviar armadura para o Refúgio";
         btnRef.replaceChildren(ns.icones.criar("acao-guardar-refugio"));
         btnRef.addEventListener("click", () => {
-            const obj = { nome: inpNome.value.trim(), protecao: inpProt.value.trim(), penalidade: inpPen.value.trim(), espacos: inpEsp.value, ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {}) };
-            if (!obj.nome) return;
+            const nomeL = inpNome.value.trim();
+            if (!nomeL) return;
+            const obj = { id: garantirItemIdLinha(tr, nomeL), nome: nomeL, protecao: inpProt.value.trim(), penalidade: inpPen.value.trim(), espacos: inpEsp.value, ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {}) };
             transferirItemParaRefugio("armadura", obj, () => {
                 inpNome.value = ""; inpProt.value = ""; inpPen.value = ""; inpEsp.value = "";
                 delete tr.dataset.ofertaId;
+                delete tr.dataset.itemId;
             });
         });
         const btnTroca = document.createElement("button");
@@ -583,8 +697,9 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnTroca.addEventListener("click", () => {
             if (bloqueadoEdicao) return;
             const pj = getPjAtivo();
-            const obj = { nome: inpNome.value.trim(), protecao: inpProt.value.trim(), penalidade: inpPen.value.trim(), espacos: inpEsp.value };
-            if (!pj || !obj.nome) return;
+            const nomeL = inpNome.value.trim();
+            if (!pj || !nomeL) return;
+            const obj = { id: garantirItemIdLinha(tr, nomeL), nome: nomeL, protecao: inpProt.value.trim(), penalidade: inpPen.value.trim(), espacos: inpEsp.value, ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {}) };
             ns.imersao?.abrirModalTrocaJogador({
                 remetentePjId: pj.id,
                 tipoItem: "armadura",
@@ -592,8 +707,10 @@ window.TWDCampanha = window.TWDCampanha || {};
                 removerOrigemCallback: () => {
                     inpNome.value = ""; inpProt.value = ""; inpPen.value = ""; inpEsp.value = "";
                     delete tr.dataset.ofertaId;
+                    delete tr.dataset.itemId;
                     atualizarRegrasECalculos();
                     salvarPjDoDOM("armaduras");
+                    renderizarCardsInventarioVisual();
                 }
             });
         });
@@ -604,9 +721,10 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnRem.addEventListener("click", () => {
             if (bloqueadoEdicao) return;
             if (tbody.rows.length > 2) tr.remove();
-            else { inpNome.value = ""; inpProt.value = ""; inpPen.value = ""; inpEsp.value = ""; delete tr.dataset.ofertaId; }
+            else { inpNome.value = ""; inpProt.value = ""; inpPen.value = ""; inpEsp.value = ""; delete tr.dataset.ofertaId; delete tr.dataset.itemId; }
             atualizarRegrasECalculos();
             salvarPjDoDOM("armaduras");
+            renderizarCardsInventarioVisual();
         });
         tdAcao.append(btnDetAmd, btnRef, btnTroca, btnRem);
 
@@ -706,6 +824,162 @@ window.TWDCampanha = window.TWDCampanha || {};
         return true;
     }
 
+    function ehItemVeiculo(obj, tipo = "") {
+        if (tipo === "veiculo" || obj?.tipo === "veiculo" || obj?.subcategoria === "Veículos" || obj?.categoria === "veiculo") return true;
+        if (obj?.nome && TWD.obterDetalhesItem) {
+            try {
+                const det = TWD.obterDetalhesItem(obj, tipo || "equipamento");
+                if (det && det.subcategoria === "Veículos") return true;
+            } catch (_e) { /* ignore */ }
+        }
+        return false;
+    }
+
+    function adicionarLinhaVeiculo(dado = {}) {
+        const tbody = document.getElementById("pj-tabela-veiculos");
+        if (!tbody) return null;
+        const tr = document.createElement("tr");
+        if (dado.id) tr.dataset.itemId = String(dado.id);
+        else if (String(dado.nome || "").trim()) tr.dataset.itemId = ns.db.gerarId("inv");
+        if (dado._ofertaId) tr.dataset.ofertaId = String(dado._ofertaId);
+
+        const tdNome = document.createElement("td");
+        const inpNome = document.createElement("input");
+        inpNome.type = "text";
+        inpNome.className = "veiculo-nome";
+        inpNome.placeholder = "Veículo";
+        inpNome.value = dado.nome ?? "";
+        inpNome.addEventListener("change", () => {
+            garantirItemIdLinha(tr, inpNome.value);
+            renderizarCardsInventarioVisual();
+        });
+        tdNome.appendChild(inpNome);
+
+        const tdBonus = document.createElement("td");
+        const inpBonus = document.createElement("input");
+        inpBonus.type = "text";
+        inpBonus.className = "veiculo-bonus";
+        inpBonus.placeholder = "Bônus / notas";
+        inpBonus.value = dado.bonus ?? dado.observacoes ?? "";
+        tdBonus.appendChild(inpBonus);
+
+        const tdEsp = document.createElement("td");
+        tdEsp.className = "celula-numero";
+        const inpEsp = document.createElement("input");
+        inpEsp.type = "number";
+        inpEsp.className = "veiculo-espacos";
+        inpEsp.step = "0.5";
+        inpEsp.min = "0";
+        inpEsp.value = formatarEspacos(dado.espacos);
+        tdEsp.appendChild(inpEsp);
+
+        const tdAcao = document.createElement("td");
+        tdAcao.className = "coluna-acao-dupla ocultar-impressao";
+        const btnDet = document.createElement("button");
+        btnDet.type = "button";
+        btnDet.className = "btn-mini-icone";
+        btnDet.title = "Expandir detalhes do veículo";
+        const icDet = ns.icons?.criar("zoom-in", { tamanho: 14 });
+        if (icDet) btnDet.replaceChildren(icDet); else btnDet.textContent = "Ver";
+        btnDet.addEventListener("click", () => {
+            const obj = { nome: inpNome.value.trim(), bonus: inpBonus.value.trim(), espacos: inpEsp.value, tipo: "veiculo" };
+            if (!obj.nome) return;
+            ns.catalogoVisual?.abrirDetalhesItem(obj, "equipamento");
+        });
+        const btnRef = document.createElement("button");
+        btnRef.type = "button";
+        btnRef.className = "btn-mini-icone btn-editar-pj";
+        btnRef.title = "Guardar veículo no Refúgio";
+        btnRef.replaceChildren(ns.icones.criar("acao-guardar-refugio"));
+        btnRef.addEventListener("click", () => {
+            const nomeL = inpNome.value.trim();
+            if (!nomeL) return;
+            const obj = {
+                id: garantirItemIdLinha(tr, nomeL),
+                nome: nomeL,
+                bonus: inpBonus.value.trim(),
+                espacos: inpEsp.value,
+                ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+            };
+            transferirItemParaRefugio("veiculo", obj, () => {
+                tr.remove();
+                renderizarCardsInventarioVisual();
+            });
+        });
+        const btnTroca = document.createElement("button");
+        btnTroca.type = "button";
+        btnTroca.className = "btn-mini-icone btn-editar-pj";
+        btnTroca.title = "Enviar / Trocar veículo com outro PJ";
+        btnTroca.replaceChildren(ns.icones.criar("acao-trocar"));
+        btnTroca.addEventListener("click", () => {
+            if (bloqueadoEdicao) return;
+            const pj = getPjAtivo();
+            const nomeL = inpNome.value.trim();
+            if (!pj || !nomeL) return;
+            const obj = {
+                id: garantirItemIdLinha(tr, nomeL),
+                nome: nomeL,
+                bonus: inpBonus.value.trim(),
+                espacos: inpEsp.value,
+                ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+            };
+            ns.imersao?.abrirModalTrocaJogador({
+                remetentePjId: pj.id,
+                tipoItem: "veiculo",
+                itemObj: obj,
+                removerOrigemCallback: () => {
+                    tr.remove();
+                    salvarPjDoDOM("veiculos");
+                    renderizarCardsInventarioVisual();
+                }
+            });
+        });
+        const btnRem = document.createElement("button");
+        btnRem.type = "button";
+        btnRem.className = "btn-remover-linha btn-editar-pj";
+        btnRem.textContent = "×";
+        btnRem.addEventListener("click", () => {
+            if (bloqueadoEdicao) return;
+            tr.remove();
+            salvarPjDoDOM("veiculos");
+            renderizarCardsInventarioVisual();
+        });
+        tdAcao.append(btnDet, btnRef, btnTroca, btnRem);
+        tr.append(tdNome, tdBonus, tdEsp, tdAcao);
+        tbody.appendChild(tr);
+        return tr;
+    }
+
+    function inserirVeiculo(dadosVeiculo) {
+        const tbody = document.getElementById("pj-tabela-veiculos");
+        if (!tbody) return false;
+        const linhas = Array.from(tbody.rows);
+        let alvo = linhas.find(tr => !(tr.querySelector(".veiculo-nome")?.value || "").trim());
+        if (!alvo) alvo = adicionarLinhaVeiculo();
+        if (!alvo) return false;
+        alvo.querySelector(".veiculo-nome").value = dadosVeiculo.nome || "";
+        alvo.querySelector(".veiculo-bonus").value = dadosVeiculo.bonus ?? dadosVeiculo.observacoes ?? "";
+        alvo.querySelector(".veiculo-espacos").value = formatarEspacos(dadosVeiculo.espacos);
+        garantirItemIdLinha(alvo, dadosVeiculo.nome);
+        return true;
+    }
+
+    function lerVeiculosDOM() {
+        const tbody = document.getElementById("pj-tabela-veiculos");
+        if (!tbody) return [];
+        return Array.from(tbody.rows).map(tr => {
+            const nome = (tr.querySelector(".veiculo-nome")?.value || "").trim();
+            if (!nome) return null;
+            return {
+                id: garantirItemIdLinha(tr, nome),
+                nome,
+                bonus: tr.querySelector(".veiculo-bonus")?.value || "",
+                espacos: tr.querySelector(".veiculo-espacos")?.value || "",
+                ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+            };
+        }).filter(Boolean);
+    }
+
     function inserirArmadura(dadosArmadura, { evitarDuplicata = true } = {}) {
         const tbody = document.getElementById("pj-tabela-armaduras");
         const linhas = Array.from(tbody.rows);
@@ -736,20 +1010,32 @@ window.TWDCampanha = window.TWDCampanha || {};
             ns.app.definirStatus(`Armadura "${res.dados.nome}" adicionada em Armadura!`);
         } else if (res && res.destino === "equipamento") {
             const it = res.dados;
-            tr.querySelector(".equipamento-personagem").value = it.nome;
-            tr.querySelector(".equipamento-bonus").value = formatarBonusEquip(it);
-            tr.querySelector(".equipamento-espacos").value = formatarEspacos(it.espacos);
-            if (it.armaVinculada) {
-                const armaCat = catalogoArmas.find(a => TWD.normalizarTextoItem(a.nome) === TWD.normalizarTextoItem(it.armaVinculada));
-                if (armaCat) inserirArma(armaCat, { espacosOverride: 0, evitarDuplicata: true });
+            if (ehItemVeiculo(it)) {
+                inserirVeiculo({ nome: it.nome, bonus: formatarBonusEquip(it), espacos: it.espacos });
+                sel.value = "";
+                ns.app.definirStatus(`Veículo "${it.nome}" adicionado na seção Veículos!`);
+            } else {
+                tr.querySelector(".equipamento-personagem").value = it.nome;
+                garantirItemIdLinha(tr, it.nome);
+                tr.querySelector(".equipamento-bonus").value = formatarBonusEquip(it);
+                tr.querySelector(".equipamento-espacos").value = formatarEspacos(it.espacos);
+                if (it.armaVinculada) {
+                    const resArma = resolverItemCatalogo ? resolverItemCatalogo(it.armaVinculada, "arma") : null;
+                    const armaCat = (resArma && resArma.destino === "arma")
+                        ? resArma.dados
+                        : catalogoArmas.find(a => TWD.normalizarTextoItem(a.nome) === TWD.normalizarTextoItem(it.armaVinculada));
+                    if (armaCat) inserirArma(armaCat, { espacosOverride: 0, evitarDuplicata: true });
+                }
+                ns.app.definirStatus(`"${it.nome}" preenchido!`);
             }
-            ns.app.definirStatus(`"${it.nome}" preenchido!`);
         } else {
             tr.querySelector(".equipamento-personagem").value = val;
+            garantirItemIdLinha(tr, val);
             tr.querySelector(".equipamento-espacos").value = "1";
         }
         atualizarRegrasECalculos();
         salvarPjDoDOM("*");
+        renderizarCardsInventarioVisual();
     }
 
     function autopreencherEquip(tr) {
@@ -758,33 +1044,64 @@ window.TWDCampanha = window.TWDCampanha || {};
         const e = tr.querySelector(".equipamento-espacos");
         const res = resolverItemCatalogo ? resolverItemCatalogo(n.value) : null;
         if (res && res.destino === "equipamento") {
+            if (ehItemVeiculo(res.dados)) {
+                inserirVeiculo({ nome: res.dados.nome, bonus: formatarBonusEquip(res.dados), espacos: res.dados.espacos });
+                n.value = "";
+                b.value = "";
+                e.value = "";
+                delete tr.dataset.itemId;
+                atualizarRegrasECalculos();
+                salvarPjDoDOM("*");
+                renderizarCardsInventarioVisual();
+                ns.app.definirStatus(`Veículo "${res.dados.nome}" movido para a seção Veículos!`);
+                return;
+            }
             if (!b.value.trim()) b.value = formatarBonusEquip(res.dados);
             if (e.value === "") e.value = formatarEspacos(res.dados.espacos);
+            if (res.dados.armaVinculada) {
+                const resArma = resolverItemCatalogo ? resolverItemCatalogo(res.dados.armaVinculada, "arma") : null;
+                const armaCat = (resArma && resArma.destino === "arma")
+                    ? resArma.dados
+                    : catalogoArmas.find(a => TWD.normalizarTextoItem(a.nome) === TWD.normalizarTextoItem(res.dados.armaVinculada));
+                if (armaCat) inserirArma(armaCat, { espacosOverride: 0, evitarDuplicata: true });
+            }
             atualizarRegrasECalculos();
+            salvarPjDoDOM("*");
+            renderizarCardsInventarioVisual();
         }
     }
 
     function autopreencherArma(tr) {
         const n = tr.querySelector(".arma-nome");
-        const arma = catalogoArmas.find(a => TWD.normalizarTextoItem(a.nome) === TWD.normalizarTextoItem(n.value));
+        const res = resolverItemCatalogo ? resolverItemCatalogo(n.value, "arma") : null;
+        const arma = (res && res.destino === "arma")
+            ? res.dados
+            : catalogoArmas.find(a => TWD.normalizarTextoItem(a.nome) === TWD.normalizarTextoItem(n.value));
         if (!arma) return;
         const d = tr.querySelector(".arma-dano"), b = tr.querySelector(".arma-bonus"), al = tr.querySelector(".arma-alcance"), e = tr.querySelector(".arma-espacos");
         if (!d.value.trim()) d.value = arma.dano;
         if (!b.value.trim()) b.value = arma.bonus;
         if (!al.value.trim()) al.value = arma.alcance;
         if (e.value === "") e.value = formatarEspacos(arma.espacos);
+        garantirItemIdLinha(tr, n.value);
         atualizarRegrasECalculos();
+        renderizarCardsInventarioVisual();
     }
 
     function autopreencherArmadura(tr) {
         const n = tr.querySelector(".armadura-nome");
-        const amd = catalogoArmaduras.find(a => TWD.normalizarTextoItem(a.nome) === TWD.normalizarTextoItem(n.value));
+        const res = resolverItemCatalogo ? resolverItemCatalogo(n.value, "armadura") : null;
+        const amd = (res && res.destino === "armadura")
+            ? res.dados
+            : catalogoArmaduras.find(a => TWD.normalizarTextoItem(a.nome) === TWD.normalizarTextoItem(n.value));
         if (!amd) return;
         const p = tr.querySelector(".armadura-protecao"), pen = tr.querySelector(".armadura-penalidade"), e = tr.querySelector(".armadura-espacos");
         if (!p.value.trim()) p.value = amd.protecao;
         if (!pen.value.trim()) pen.value = amd.penalidade;
         if (e.value === "") e.value = formatarEspacos(amd.espacos);
+        garantirItemIdLinha(tr, n.value);
         atualizarRegrasECalculos();
+        renderizarCardsInventarioVisual();
     }
 
     function lerAtributosDOM() {
@@ -810,11 +1127,14 @@ window.TWDCampanha = window.TWDCampanha || {};
     function lerEquipamentosDOM() {
         return Array.from(document.getElementById("pj-tabela-equipamentos").rows).map(tr => {
             const nome = tr.querySelector(".equipamento-personagem")?.value || "";
+            const id = garantirItemIdLinha(tr, nome);
             return {
+                id,
                 origem: tr.querySelector(".equipamento-arquetipo")?.value || "",
                 nome,
                 bonus: tr.querySelector(".equipamento-bonus")?.value || "",
                 espacos: tr.querySelector(".equipamento-espacos")?.value || "",
+                quantidade: Math.max(1, parseInt(tr.querySelector(".equipamento-qtd")?.value, 10) || 1),
                 ...(nome.trim() && tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
             };
         });
@@ -823,7 +1143,9 @@ window.TWDCampanha = window.TWDCampanha || {};
     function lerArmasDOM() {
         return Array.from(document.getElementById("pj-tabela-armas").rows).map(tr => {
             const nome = tr.querySelector(".arma-nome")?.value || "";
+            const id = garantirItemIdLinha(tr, nome);
             return {
+                id,
                 nome,
                 dano: tr.querySelector(".arma-dano")?.value || "",
                 bonus: tr.querySelector(".arma-bonus")?.value || "",
@@ -838,7 +1160,9 @@ window.TWDCampanha = window.TWDCampanha || {};
     function lerArmadurasDOM() {
         return Array.from(document.getElementById("pj-tabela-armaduras").rows).map(tr => {
             const nome = tr.querySelector(".armadura-nome")?.value || "";
+            const id = garantirItemIdLinha(tr, nome);
             return {
+                id,
                 nome,
                 protecao: tr.querySelector(".armadura-protecao")?.value || "",
                 penalidade: tr.querySelector(".armadura-penalidade")?.value || "",
@@ -948,6 +1272,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             racoes: Math.max(0, parseInt(document.getElementById("pj-sup-racoes")?.value, 10) || 0),
             agua: Math.max(0, parseInt(document.getElementById("pj-sup-agua")?.value, 10) || 0)
         };
+        pj.diarioPessoal = document.getElementById("pj-diario-pessoal")?.value ?? (pj.diarioPessoal || "");
         pj.identificacao.nome = document.getElementById("pj-nome").value;
         pj.identificacao.arquetipo = document.getElementById("pj-arquetipo").value;
         pj.identificacao.descricao = document.getElementById("pj-descricao").value;
@@ -984,6 +1309,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         pj.equipamentos = lerEquipamentosDOM();
         pj.armas = lerArmasDOM();
         pj.armaduras = lerArmadurasDOM();
+        pj.veiculos = lerVeiculosDOM();
         pj.inventario = {
             armazenados: lerArmazenadosDOM(),
             itensMinusculos: document.getElementById("pj-itens-minusculos").value
@@ -1016,14 +1342,80 @@ window.TWDCampanha = window.TWDCampanha || {};
 
     function filtrarListaPjs(camp) {
         const lista = Array.isArray(camp?.personagens) ? camp.personagens : [];
-        if (!ns.permissions.ehMestre()) return lista;
+        if (!ns.permissions.ehMestre()) return lista.filter(p => !p.arquivadoMemorial);
         const filtro = document.getElementById("filtro-lista-pjs")?.value || "todos";
-        if (filtro === "pj") return lista.filter(p => p.tipoPersonagem !== "pnj");
-        if (filtro === "pnj") return lista.filter(p => p.tipoPersonagem === "pnj");
+        if (filtro === "arquivados") return lista.filter(p => Boolean(p.arquivadoMemorial));
+        if (filtro === "pj") return lista.filter(p => p.tipoPersonagem !== "pnj" && !p.arquivadoMemorial);
+        if (filtro === "pnj") return lista.filter(p => p.tipoPersonagem === "pnj" && !p.arquivadoMemorial);
         if (filtro === "ocultos") return lista.filter(p => p.visibilidade === "mestre");
-        if (filtro === "refugio") return lista.filter(p => (p.vinculoRefugio || (p.tipoPersonagem === "pnj" ? "nenhum" : "principal")) === "principal");
-        if (filtro === "sem-refugio") return lista.filter(p => (p.vinculoRefugio || (p.tipoPersonagem === "pnj" ? "nenhum" : "principal")) !== "principal");
+        if (filtro === "refugio") return lista.filter(p => !p.arquivadoMemorial && (p.vinculoRefugio || (p.tipoPersonagem === "pnj" ? "nenhum" : "principal")) === "principal");
+        if (filtro === "sem-refugio") return lista.filter(p => !p.arquivadoMemorial && (p.vinculoRefugio || (p.tipoPersonagem === "pnj" ? "nenhum" : "principal")) !== "principal");
         return lista;
+    }
+
+    const TAGS_TEMPORARIAS_SUGERIDAS = [
+        "Encharcado", "Sem cobertura", "De vigia", "Exausto",
+        "Faminto", "Desidratado", "Furtivo", "Machucado"
+    ];
+
+    function renderizarTagsTemporarias(pj) {
+        const boxAtivas = document.getElementById("pj-tags-ativas");
+        const boxSug = document.getElementById("pj-tags-sugestoes");
+        if (!boxAtivas || !pj) return;
+        const tags = Array.isArray(pj.tagsTemporarias) ? pj.tagsTemporarias : [];
+        boxAtivas.innerHTML = "";
+        if (tags.length === 0) {
+            const sp = document.createElement("span");
+            sp.className = "texto-suave";
+            sp.style.fontSize = "12px";
+            sp.textContent = "Nenhuma condição ativa.";
+            boxAtivas.appendChild(sp);
+        } else {
+            tags.forEach(tag => {
+                const chip = document.createElement("span");
+                chip.className = "tag-condicao-chip";
+                chip.textContent = tag;
+                if (!bloqueadoEdicao) {
+                    const btnX = document.createElement("button");
+                    btnX.type = "button";
+                    btnX.className = "tag-condicao-remover";
+                    btnX.textContent = "×";
+                    btnX.title = `Remover "${tag}"`;
+                    btnX.addEventListener("click", () => {
+                        pj.tagsTemporarias = (pj.tagsTemporarias || []).filter(t => t !== tag);
+                        ns.app.emitirPatch("personagem", pj.id, "tagsTemporarias", pj.tagsTemporarias);
+                        ns.app.agendarSalvamento();
+                        renderizarTagsTemporarias(pj);
+                    });
+                    chip.appendChild(btnX);
+                }
+                boxAtivas.appendChild(chip);
+            });
+        }
+        if (boxSug) {
+            boxSug.innerHTML = "";
+            TAGS_TEMPORARIAS_SUGERIDAS.forEach(sug => {
+                const ativa = tags.includes(sug);
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "tag-sugestao-btn" + (ativa ? " ativa" : "");
+                btn.textContent = ativa ? `✓ ${sug}` : `+ ${sug}`;
+                btn.disabled = bloqueadoEdicao;
+                btn.addEventListener("click", () => {
+                    if (bloqueadoEdicao) return;
+                    if (!Array.isArray(pj.tagsTemporarias)) pj.tagsTemporarias = [];
+                    if (pj.tagsTemporarias.includes(sug)) {
+                        pj.tagsTemporarias = pj.tagsTemporarias.filter(t => t !== sug);
+                    } else if (pj.tagsTemporarias.length < 20) {
+                        pj.tagsTemporarias.push(sug);
+                    }
+                    ns.app.emitirPatch("personagem", pj.id, "tagsTemporarias", pj.tagsTemporarias);
+                    ns.app.agendarSalvamento();
+                    renderizarTagsTemporarias(pj);
+                });
+                boxSug.appendChild(btn);
+            });
+        }
     }
 
     function popularSelectVinculoRefugio(sel, camp, valorAtual = "principal") {
@@ -1352,12 +1744,21 @@ window.TWDCampanha = window.TWDCampanha || {};
             (pj.armaduras || []).forEach(it => adicionarLinhaArmadura(it));
             while (tAm.rows.length < 2) adicionarLinhaArmadura();
 
+            const tVei = document.getElementById("pj-tabela-veiculos");
+            if (tVei) {
+                tVei.innerHTML = "";
+                (pj.veiculos || []).forEach(it => adicionarLinhaVeiculo(it));
+            }
+
             const tAz = document.getElementById("pj-tabela-armazenados");
             tAz.innerHTML = "";
             (pj.inventario.armazenados || []).forEach(it => adicionarLinhaArmazenado(it));
             while (tAz.rows.length < 3) adicionarLinhaArmazenado();
 
             document.getElementById("pj-itens-minusculos").value = pj.inventario.itensMinusculos || "";
+            const elDiario = document.getElementById("pj-diario-pessoal");
+            if (elDiario && document.activeElement !== elDiario) elDiario.value = pj.diarioPessoal || "";
+            renderizarTagsTemporarias(pj);
 
             destacarArquetipo(arqCfg);
             atualizarRegrasECalculos();
@@ -1417,6 +1818,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         if (!Array.isArray(pj.armas)) pj.armas = [];
         if (!Array.isArray(pj.armaduras)) pj.armaduras = [];
         if (!Array.isArray(pj.equipamentos)) pj.equipamentos = [];
+        if (!Array.isArray(pj.veiculos)) pj.veiculos = [];
         if (!Array.isArray(pj.ultimasOfertasRespondidas)) pj.ultimasOfertasRespondidas = [];
 
         const registrarResp = (ofertaIdResp) => {
@@ -1432,8 +1834,8 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         const ofertaId = dadosOrigem._ofertaId ? String(dadosOrigem._ofertaId) : "";
         if (ofertaId) {
-            const jaExiste = [...pj.armas, ...pj.armaduras, ...pj.equipamentos]
-                .some(x => x && x._ofertaId === ofertaId);
+            const jaExiste = [...pj.armas, ...pj.armaduras, ...pj.equipamentos, ...pj.veiculos]
+                .some(x => x && (x._ofertaId === ofertaId || String(x._ofertaId || "").startsWith(ofertaId + "#")));
             if (jaExiste) {
                 registrarResp(opcoes.registrarRespostaOfertaId || ofertaId);
                 if (pjAtivoId === pj.id || getPjAtivo()?.id === pj.id) renderizar();
@@ -1447,33 +1849,73 @@ window.TWDCampanha = window.TWDCampanha || {};
             else lista.push(novoItem);
         };
 
+        const qtd = Math.max(1, parseInt(opcoes.quantidade ?? dadosOrigem.quantidade, 10) || 1);
+        const nomeLimpo = String(dadosOrigem.nome).trim();
         const espNorm = formatarEspacos(dadosOrigem.espacos ?? "1") || "1";
-        if (dadosOrigem.tipo === "arma") {
-            inserirNaPrimeiraVaga(pj.armas, {
-                nome: String(dadosOrigem.nome).trim(),
-                dano: dadosOrigem.dano || "",
-                bonus: dadosOrigem.bonus || "",
-                alcance: dadosOrigem.alcance || "",
-                espacos: espNorm,
-                municao: Math.max(0, parseInt(dadosOrigem.municao, 10) || 0),
-                ...(ofertaId ? { _ofertaId: ofertaId } : {})
-            });
+        if (ehItemVeiculo(dadosOrigem, dadosOrigem.tipo)) {
+            for (let i = 0; i < qtd; i++) {
+                const oidInst = ofertaId ? (qtd > 1 ? `${ofertaId}#${i}` : ofertaId) : "";
+                pj.veiculos.push({
+                    id: ns.db.gerarId("inv"),
+                    nome: nomeLimpo,
+                    bonus: dadosOrigem.bonus || "",
+                    espacos: espNorm,
+                    observacoes: dadosOrigem.observacoes || "",
+                    ...(oidInst ? { _ofertaId: oidInst } : {})
+                });
+            }
+        } else if (dadosOrigem.tipo === "arma") {
+            for (let i = 0; i < qtd; i++) {
+                const oidInst = ofertaId ? (qtd > 1 ? `${ofertaId}#${i}` : ofertaId) : "";
+                inserirNaPrimeiraVaga(pj.armas, {
+                    id: ns.db.gerarId("inv"),
+                    nome: nomeLimpo,
+                    dano: dadosOrigem.dano || "",
+                    bonus: dadosOrigem.bonus || "",
+                    alcance: dadosOrigem.alcance || "",
+                    espacos: espNorm,
+                    municao: Math.max(0, parseInt(dadosOrigem.municao, 10) || 0),
+                    ...(oidInst ? { _ofertaId: oidInst } : {})
+                });
+            }
         } else if (dadosOrigem.tipo === "armadura") {
-            inserirNaPrimeiraVaga(pj.armaduras, {
-                nome: String(dadosOrigem.nome).trim(),
-                protecao: dadosOrigem.protecao || "",
-                penalidade: dadosOrigem.penalidade ?? "0",
-                espacos: espNorm,
-                ...(ofertaId ? { _ofertaId: ofertaId } : {})
-            });
+            for (let i = 0; i < qtd; i++) {
+                const oidInst = ofertaId ? (qtd > 1 ? `${ofertaId}#${i}` : ofertaId) : "";
+                inserirNaPrimeiraVaga(pj.armaduras, {
+                    id: ns.db.gerarId("inv"),
+                    nome: nomeLimpo,
+                    protecao: dadosOrigem.protecao || "",
+                    penalidade: dadosOrigem.penalidade ?? "0",
+                    espacos: espNorm,
+                    ...(oidInst ? { _ofertaId: oidInst } : {})
+                });
+            }
         } else {
-            inserirNaPrimeiraVaga(pj.equipamentos, {
-                origem: dadosOrigem.origem || "",
-                nome: String(dadosOrigem.nome).trim(),
-                bonus: dadosOrigem.bonus || "",
-                espacos: espNorm,
-                ...(ofertaId ? { _ofertaId: ofertaId } : {})
+            const normNome = TWD.normalizarTextoItem ? TWD.normalizarTextoItem(nomeLimpo) : nomeLimpo.toLowerCase();
+            const bonusLimpo = String(dadosOrigem.bonus || "").trim();
+            const espNum = parseFloat(String(espNorm).replace(",", ".")) || 0;
+            const existente = pj.equipamentos.find(x => {
+                if (!x || !String(x.nome || "").trim()) return false;
+                const xNome = TWD.normalizarTextoItem ? TWD.normalizarTextoItem(x.nome) : String(x.nome).trim().toLowerCase();
+                const xBonus = String(x.bonus || "").trim();
+                const xEsp = parseFloat(String(x.espacos ?? "0").replace(",", ".")) || 0;
+                return xNome === normNome && xBonus === bonusLimpo && Math.abs(xEsp - espNum) < 0.0001;
             });
+            if (existente) {
+                existente.id = existente.id || ns.db.gerarId("inv");
+                existente.quantidade = Math.max(1, parseInt(existente.quantidade, 10) || 1) + qtd;
+                if (ofertaId) existente._ofertaId = ofertaId;
+            } else {
+                inserirNaPrimeiraVaga(pj.equipamentos, {
+                    id: ns.db.gerarId("inv"),
+                    origem: dadosOrigem.origem || "",
+                    nome: nomeLimpo,
+                    bonus: dadosOrigem.bonus || "",
+                    espacos: espNorm,
+                    quantidade: qtd,
+                    ...(ofertaId ? { _ofertaId: ofertaId } : {})
+                });
+            }
         }
 
         if (opcoes.registrarRespostaOfertaId) {
@@ -1527,6 +1969,13 @@ window.TWDCampanha = window.TWDCampanha || {};
         const nomeEl = document.createElement("strong");
         nomeEl.className = "card-item-nome";
         nomeEl.textContent = obj.nome;
+        const qtdEq = tipo === "equipamento" ? Math.max(1, parseInt(obj.quantidade, 10) || 1) : 1;
+        if (tipo === "equipamento" && qtdEq > 1) {
+            const badgeQtd = document.createElement("span");
+            badgeQtd.className = "badge-qtd-pilha";
+            badgeQtd.textContent = `x${qtdEq}`;
+            nomeEl.appendChild(badgeQtd);
+        }
 
         const chips = ns.catalogoVisual?.criarChipsAtributosResumo
             ? ns.catalogoVisual.criarChipsAtributosResumo(det)
@@ -1534,8 +1983,43 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         corpo.append(badge, nomeEl, chips);
 
+        // Stepper rápido de quantidade em equipamentos
+        if (tipo === "equipamento") {
+            const qtdBox = document.createElement("div");
+            qtdBox.className = "card-item-qtd";
+            const lbl = document.createElement("span");
+            lbl.textContent = "Qtd.:";
+            const btnM = document.createElement("button");
+            btnM.type = "button"; btnM.className = "btn-step-mini"; btnM.textContent = "−"; btnM.disabled = bloqueadoEdicao;
+            const valQtd = document.createElement("strong");
+            valQtd.className = "card-item-mun-valor";
+            valQtd.textContent = String(qtdEq);
+            const btnP = document.createElement("button");
+            btnP.type = "button"; btnP.className = "btn-step-mini"; btnP.textContent = "+"; btnP.disabled = bloqueadoEdicao;
+
+            const inpOrigQtd = tr.querySelector(".equipamento-qtd");
+            btnM.addEventListener("click", () => {
+                if (bloqueadoEdicao || !inpOrigQtd) return;
+                const nv = Math.max(1, (parseInt(inpOrigQtd.value, 10) || 1) - 1);
+                inpOrigQtd.value = String(nv);
+                atualizarRegrasECalculos();
+                salvarPjDoDOM("equipamentos");
+                renderizarCardsInventarioVisual();
+            });
+            btnP.addEventListener("click", () => {
+                if (bloqueadoEdicao || !inpOrigQtd) return;
+                const nv = Math.max(1, (parseInt(inpOrigQtd.value, 10) || 1) + 1);
+                inpOrigQtd.value = String(nv);
+                atualizarRegrasECalculos();
+                salvarPjDoDOM("equipamentos");
+                renderizarCardsInventarioVisual();
+            });
+            qtdBox.append(lbl, btnM, valQtd, btnP);
+            corpo.appendChild(qtdBox);
+        }
+
         // Stepper rápido de munição em armas de distância ou com munição > 0
-        if (tipo === "arma" && (det.subtipo === "Distância" || (parseInt(obj.municao, 10) || 0) > 0)) {
+        if (tipo === "arma" && (det.subtipo === "Distância" || det.dadosCatalogo?.calibre || (parseInt(obj.municao, 10) || 0) > 0)) {
             const munBox = document.createElement("div");
             munBox.className = "card-item-municao";
             const lbl = document.createElement("span");
@@ -1564,11 +2048,102 @@ window.TWDCampanha = window.TWDCampanha || {};
                 salvarPjDoDOM("armas");
             });
             munBox.append(lbl, btnM, valMun, btnP);
+
+            const calibreArma = String(det.dadosCatalogo?.calibre || "").trim();
+            if (calibreArma && regras.encontrarMunicaoCompativelNoInventario) {
+                const compativeis = regras.encontrarMunicaoCompativelNoInventario(calibreArma, lerEquipamentosDOM());
+                const btnRec = document.createElement("button");
+                btnRec.type = "button";
+                btnRec.className = "btn-mini btn-secundario btn-card-recarregar btn-editar-pj";
+                btnRec.textContent = "Recarregar";
+                btnRec.disabled = bloqueadoEdicao || compativeis.length === 0;
+                btnRec.title = compativeis.length > 0
+                    ? `Descontar 1× "${compativeis[0].nome}" da mochila (+1 munição)`
+                    : `Sem munição compatível na mochila (${calibreArma})`;
+                btnRec.addEventListener("click", () => {
+                    if (bloqueadoEdicao || !inpOrig || compativeis.length === 0) return;
+                    const alvoMun = compativeis[0];
+                    const tbodyEq = document.getElementById("pj-tabela-equipamentos");
+                    const trEq = tbodyEq?.rows[alvoMun.index];
+                    if (!trEq) return;
+                    const inpQ = trEq.querySelector(".equipamento-qtd");
+                    const qAtual = Math.max(1, parseInt(inpQ?.value, 10) || 1);
+                    if (qAtual > 1 && inpQ) {
+                        inpQ.value = String(qAtual - 1);
+                    } else if (tbodyEq.rows.length > 3) {
+                        trEq.remove();
+                    } else {
+                        trEq.querySelectorAll("input, select").forEach(el => {
+                            el.value = el.classList.contains("equipamento-qtd") ? "1" : "";
+                        });
+                        delete trEq.dataset.ofertaId;
+                        delete trEq.dataset.itemId;
+                    }
+                    const nvMun = (parseInt(inpOrig.value, 10) || 0) + 1;
+                    inpOrig.value = String(nvMun);
+                    const pjNome = getPjAtivo()?.identificacao?.nome || "PJ";
+                    ns.imersao?.registrarLog("item", `${pjNome} recarregou "${obj.nome}" usando 1× "${alvoMun.nome}".`);
+                    atualizarRegrasECalculos();
+                    salvarPjDoDOM("*");
+                    renderizarCardsInventarioVisual();
+                    ns.app.definirStatus(`"${obj.nome}" recarregada (+1) usando 1× "${alvoMun.nome}".`);
+                });
+                munBox.appendChild(btnRec);
+            }
             corpo.appendChild(munBox);
         }
 
         const acoes = document.createElement("div");
         acoes.className = "card-item-acoes";
+
+        if (tipo === "equipamento" && (det.subcategoria === "Alimentos" || det.subcategoria === "Remédios")) {
+            const ehAlimento = det.subcategoria === "Alimentos";
+            const btnCons = document.createElement("button");
+            btnCons.type = "button";
+            btnCons.className = "btn-mini btn-refugio btn-card-consumir btn-editar-pj";
+            btnCons.textContent = ehAlimento ? "Consumir" : "Usar";
+            btnCons.disabled = bloqueadoEdicao;
+            btnCons.title = ehAlimento
+                ? "Consumir 1 unidade e registrar no Log da Sessão"
+                : "Usar 1 unidade e registrar no Log da Sessão";
+            btnCons.addEventListener("click", () => {
+                if (bloqueadoEdicao) return;
+                const tbodyEq = tr.parentElement;
+                const inpQ = tr.querySelector(".equipamento-qtd");
+                const qAtual = Math.max(1, parseInt(inpQ?.value, 10) || 1);
+                if (qAtual > 1 && inpQ) {
+                    inpQ.value = String(qAtual - 1);
+                } else if (tbodyEq && tbodyEq.rows.length > 3) {
+                    tr.remove();
+                } else {
+                    tr.querySelectorAll("input, select").forEach(el => {
+                        el.value = el.classList.contains("equipamento-qtd") ? "1" : "";
+                    });
+                    delete tr.dataset.ofertaId;
+                    delete tr.dataset.itemId;
+                }
+                let atualizouSup = false;
+                let supRotulo = "";
+                const chkSup = document.getElementById("chk-consumo-atualiza-suprimentos");
+                if (ehAlimento && chkSup?.checked) {
+                    const catSup = regras.classificarAlimentoBebida ? regras.classificarAlimentoBebida(obj, det) : "racoes";
+                    const inpSup = document.getElementById(catSup === "agua" ? "pj-sup-agua" : "pj-sup-racoes");
+                    if (inpSup) {
+                        inpSup.value = String((parseInt(inpSup.value, 10) || 0) + 1);
+                        atualizouSup = true;
+                        supRotulo = catSup === "agua" ? " (+1 Água pessoal)" : " (+1 Ração pessoal)";
+                    }
+                }
+                const pjNome = getPjAtivo()?.identificacao?.nome || "PJ";
+                const verbo = ehAlimento ? "consumiu" : "usou";
+                ns.imersao?.registrarLog("item", `${pjNome} ${verbo} 1× "${obj.nome}"${supRotulo}.`);
+                atualizarRegrasECalculos();
+                salvarPjDoDOM(atualizouSup ? "*" : "equipamentos");
+                renderizarCardsInventarioVisual();
+                ns.app.definirStatus(`${verbo.charAt(0).toUpperCase() + verbo.slice(1)} 1× "${obj.nome}"${supRotulo}.`);
+            });
+            acoes.appendChild(btnCons);
+        }
 
         const btnDet = document.createElement("button");
         btnDet.type = "button";
@@ -1599,13 +2174,18 @@ window.TWDCampanha = window.TWDCampanha || {};
                     tr.querySelector(".armadura-protecao").value = "";
                     tr.querySelector(".armadura-penalidade").value = "";
                     tr.querySelector(".armadura-espacos").value = "";
+                } else if (tipo === "veiculo") {
+                    tr.remove();
                 } else {
                     tr.querySelector(".equipamento-arquetipo").value = "";
                     tr.querySelector(".equipamento-personagem").value = "";
                     tr.querySelector(".equipamento-bonus").value = "";
                     tr.querySelector(".equipamento-espacos").value = "";
+                    const inpQ = tr.querySelector(".equipamento-qtd");
+                    if (inpQ) inpQ.value = "1";
                 }
                 delete tr.dataset.ofertaId;
+                delete tr.dataset.itemId;
                 renderizarCardsInventarioVisual();
             });
         });
@@ -1626,11 +2206,13 @@ window.TWDCampanha = window.TWDCampanha || {};
                 itemObj: obj,
                 removerOrigemCallback: () => {
                     tr.querySelectorAll("input, select").forEach(el => {
-                        el.value = el.classList.contains("arma-municao") ? "0" : "";
+                        el.value = el.classList.contains("arma-municao") ? "0" : (el.classList.contains("equipamento-qtd") ? "1" : "");
                     });
+                    if (tipo === "veiculo") tr.remove();
                     delete tr.dataset.ofertaId;
+                    delete tr.dataset.itemId;
                     atualizarRegrasECalculos();
-                    salvarPjDoDOM(tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : "equipamentos"));
+                    salvarPjDoDOM(tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : (tipo === "veiculo" ? "veiculos" : "equipamentos")));
                     renderizarCardsInventarioVisual();
                 }
             });
@@ -1645,16 +2227,17 @@ window.TWDCampanha = window.TWDCampanha || {};
         btnRem.addEventListener("click", () => {
             if (bloqueadoEdicao) return;
             const tbody = tr.parentElement;
-            const minRows = tipo === "armadura" ? 2 : 3;
+            const minRows = tipo === "veiculo" ? 0 : (tipo === "armadura" ? 2 : 3);
             if (tbody && tbody.rows.length > minRows) tr.remove();
             else {
                 tr.querySelectorAll("input, select").forEach(el => {
-                    el.value = el.classList.contains("arma-municao") ? "0" : "";
+                    el.value = el.classList.contains("arma-municao") ? "0" : (el.classList.contains("equipamento-qtd") ? "1" : "");
                 });
                 delete tr.dataset.ofertaId;
+                delete tr.dataset.itemId;
             }
             atualizarRegrasECalculos();
-            salvarPjDoDOM(tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : "equipamentos"));
+            salvarPjDoDOM(tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : (tipo === "veiculo" ? "veiculos" : "equipamentos")));
             renderizarCardsInventarioVisual();
         });
 
@@ -1693,6 +2276,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         };
 
         preencher("pj-cards-armas", "pj-tabela-armas", "arma", "Armas", tr => ({
+            id: tr.dataset.itemId || "",
             nome: (tr.querySelector(".arma-nome")?.value || "").trim(),
             dano: (tr.querySelector(".arma-dano")?.value || "").trim(),
             bonus: (tr.querySelector(".arma-bonus")?.value || "").trim(),
@@ -1703,6 +2287,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         }), "Nenhuma arma equipada.");
 
         preencher("pj-cards-armaduras", "pj-tabela-armaduras", "armadura", "Armaduras", tr => ({
+            id: tr.dataset.itemId || "",
             nome: (tr.querySelector(".armadura-nome")?.value || "").trim(),
             protecao: (tr.querySelector(".armadura-protecao")?.value || "").trim(),
             penalidade: (tr.querySelector(".armadura-penalidade")?.value || "").trim(),
@@ -1711,12 +2296,22 @@ window.TWDCampanha = window.TWDCampanha || {};
         }), "Nenhuma armadura equipada.");
 
         preencher("pj-cards-equipamentos", "pj-tabela-equipamentos", "equipamento", "Todos", tr => ({
+            id: tr.dataset.itemId || "",
             origem: tr.querySelector(".equipamento-arquetipo")?.value || "",
             nome: (tr.querySelector(".equipamento-personagem")?.value || "").trim(),
             bonus: (tr.querySelector(".equipamento-bonus")?.value || "").trim(),
             espacos: tr.querySelector(".equipamento-espacos")?.value || "",
+            quantidade: Math.max(1, parseInt(tr.querySelector(".equipamento-qtd")?.value, 10) || 1),
             ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
         }), "Nenhum equipamento carregado.");
+
+        preencher("pj-cards-veiculos", "pj-tabela-veiculos", "veiculo", "Veículos", tr => ({
+            id: tr.dataset.itemId || "",
+            nome: (tr.querySelector(".veiculo-nome")?.value || "").trim(),
+            bonus: (tr.querySelector(".veiculo-bonus")?.value || "").trim(),
+            espacos: tr.querySelector(".veiculo-espacos")?.value || "",
+            ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+        }), "Nenhum veículo registrado nesta ficha.");
     }
 
     function inicializar() {
@@ -1726,6 +2321,21 @@ window.TWDCampanha = window.TWDCampanha || {};
         document.getElementById("btn-pj-abrir-catalogo-visual")?.addEventListener("click", () => {
             ns.catalogoVisual?.abrirCatalogo({ destinoContexto: "personagem", categoriaInicial: "Todos" });
         });
+        document.getElementById("btn-pj-abrir-catalogo-veiculos")?.addEventListener("click", () => {
+            ns.catalogoVisual?.abrirCatalogo({ destinoContexto: "personagem", categoriaInicial: "Veículos" });
+        });
+        document.getElementById("btn-pj-add-veiculo")?.addEventListener("click", () => {
+            adicionarLinhaVeiculo();
+            salvarPjDoDOM("veiculos");
+            renderizarCardsInventarioVisual();
+        });
+        const chkConsumoSup = document.getElementById("chk-consumo-atualiza-suprimentos");
+        if (chkConsumoSup) {
+            try { chkConsumoSup.checked = localStorage.getItem("twd-consumo-atualiza-sup") === "1"; } catch (_e) { /* ignore */ }
+            chkConsumoSup.addEventListener("change", () => {
+                try { localStorage.setItem("twd-consumo-atualiza-sup", chkConsumoSup.checked ? "1" : "0"); } catch (_e) { /* ignore */ }
+            });
+        }
         document.getElementById("btn-inv-modo-cards")?.addEventListener("click", () => {
             modoInventario = "cards";
             try { localStorage.setItem(CHAVE_MODO_INV, "cards"); } catch (_e) { /* ignore */ }
@@ -1893,6 +2503,31 @@ window.TWDCampanha = window.TWDCampanha || {};
                 inp.value = String(Math.max(0, (parseInt(inp.value, 10) || 0) + delta));
                 salvarPjDoDOM("suprimentosPessoais");
             });
+        });
+
+        document.getElementById("btn-pj-add-tag")?.addEventListener("click", () => {
+            if (bloqueadoEdicao) return;
+            const pj = getPjAtivo();
+            const inp = document.getElementById("pj-tag-custom-input");
+            const val = (inp?.value || "").trim().slice(0, 32);
+            if (!pj || !val) return;
+            if (!Array.isArray(pj.tagsTemporarias)) pj.tagsTemporarias = [];
+            if (!pj.tagsTemporarias.includes(val) && pj.tagsTemporarias.length < 20) {
+                pj.tagsTemporarias.push(val);
+                ns.app.emitirPatch("personagem", pj.id, "tagsTemporarias", pj.tagsTemporarias);
+                ns.app.agendarSalvamento();
+                renderizarTagsTemporarias(pj);
+            }
+            if (inp) inp.value = "";
+        });
+        document.getElementById("pj-tag-custom-input")?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                document.getElementById("btn-pj-add-tag")?.click();
+            }
+        });
+        document.getElementById("pj-diario-pessoal")?.addEventListener("input", () => {
+            salvarPjDoDOM("diarioPessoal");
         });
 
         document.getElementById("btn-pj-atualizar-vinculo")?.addEventListener("click", () => {
@@ -2122,6 +2757,15 @@ window.TWDCampanha = window.TWDCampanha || {};
                         renderizar();
                     });
                     resumoEl.appendChild(btnRev);
+
+                    const btnMem = document.createElement("button");
+                    btnMem.type = "button";
+                    btnMem.className = "btn-mini btn-perigo";
+                    btnMem.textContent = "Arquivar no Memorial";
+                    btnMem.addEventListener("click", () => {
+                        ns.campanhaExtra?.arquivarNoMemorialDePersonagem?.(pj.id);
+                    });
+                    resumoEl.appendChild(btnMem);
                 }
             } else {
                 resumoEl.hidden = true;
@@ -2132,7 +2776,8 @@ window.TWDCampanha = window.TWDCampanha || {};
         listaEl.innerHTML = "";
         ativas.forEach(les => {
             const card = document.createElement("div");
-            card.className = "card-lesao-ativa" + (les.morteImediata ? " mortal" : (les.letal && !les.estabilizada ? " letal-instavel" : (les.estabilizada ? " estabilizada" : "")));
+            const urgenteFatal = regras.ehLimiteFatalUrgente ? regras.ehLimiteFatalUrgente(les) : false;
+            card.className = "card-lesao-ativa" + (les.morteImediata ? " mortal" : (les.letal && !les.estabilizada ? (" letal-instavel" + (urgenteFatal ? " urgente-fatal" : "")) : (les.estabilizada ? " estabilizada" : "")));
 
             const info = document.createElement("div");
             const st = document.createElement("strong");
@@ -2142,7 +2787,14 @@ window.TWDCampanha = window.TWDCampanha || {};
             meta.style.display = "block";
             const partes = [`Pen.: ${les.penalidade}`];
             if (les.letal && !les.morteImediata) {
-                partes.push(les.estabilizada ? "Estabilizada" : `LETAL (Limite: ${les.limite}${les.equipamento && les.equipamento !== "—" ? `, Equip. ${les.equipamento}` : ""})`);
+                if (les.estabilizada) {
+                    partes.push("Estabilizada");
+                } else {
+                    const limFmt = regras.formatarTempoLimiteFatal
+                        ? regras.formatarTempoLimiteFatal(les.minutosLimiteRestantes)
+                        : (les.limite || "—");
+                    partes.push(`LETAL • Prazo: ${limFmt}${les.equipamento && les.equipamento !== "—" ? `, Equip. ${les.equipamento}` : ""}`);
+                }
             }
             if (!les.morteImediata && les.recuperacao && les.recuperacao !== "—") {
                 partes.push(`Rec.: ${regras.formatarTempoRestanteLesao(les.minutosRestantes)}`);

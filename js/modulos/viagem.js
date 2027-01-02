@@ -27,7 +27,30 @@ window.TWDCampanha = window.TWDCampanha || {};
     const getCamp = () => ns.app.obterCampanha();
     const getCampMestre = () => ns.app.obterCampanhaMestreCompleta ? ns.app.obterCampanhaMestreCompleta() : ns.app.obterCampanha();
     const mapaAtivoId = () => getCamp().viagens.mapaAtivo || "virginia";
-    const metaMapa = () => MAPAS[mapaAtivoId()] || MAPAS.virginia;
+    const metaMapa = () => {
+        const camp = getCamp();
+        const mId = mapaAtivoId();
+        if (MAPAS[mId]) return MAPAS[mId];
+        const mc = (camp?.viagens?.mapasCustomizados || []).find(x => x && x.id === mId);
+        if (mc) {
+            const cols = Math.max(4, Math.min(26, parseInt(mc.colunas, 10) || 12));
+            const lins = Math.max(4, Math.min(20, parseInt(mc.linhas, 10) || 10));
+            return {
+                id: mc.id,
+                nome: mc.nome || "Mapa Customizado",
+                arquivo: mc.imagemUrl,
+                margens: { top: 0, right: 0, bottom: 0, left: 0 },
+                pesosColunas: Array(cols).fill(1),
+                pesosLinhas: Array(lins).fill(1),
+                colunasLista: Array.from({ length: cols }, (_, i) => String.fromCharCode(65 + i)),
+                linhasLista: Array.from({ length: lins }, (_, i) => i + 1),
+                escalaTexto: mc.escalaTexto || "",
+                locais: {},
+                custom: true
+            };
+        }
+        return MAPAS.virginia;
+    };
 
     function garantirNevoa(camp) {
         if (!camp || !camp.viagens) return null;
@@ -254,11 +277,19 @@ window.TWDCampanha = window.TWDCampanha || {};
         grade.style.setProperty("--grade-linhas", meta.pesosLinhas.map(p => `${p}fr`).join(" "));
     }
 
+    let sigGradeAtual = "";
+
     function construirGrade() {
         const grade = document.getElementById("via-mapa-grade");
+        const meta = metaMapa();
+        const cols = meta.colunasLista || COLUNAS;
+        const lins = meta.linhasLista || LINHAS;
+        const sig = `${cols.join("")}|${lins.length}`;
+        if (sig === sigGradeAtual && grade.children.length > 0) return;
+        sigGradeAtual = sig;
         grade.innerHTML = "";
-        LINHAS.forEach(l => {
-            COLUNAS.forEach(c => {
+        lins.forEach(l => {
+            cols.forEach(c => {
                 const coord = `${c}${l}`;
                 const cel = document.createElement("div");
                 cel.className = "setor-celula";
@@ -1029,7 +1060,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                 selPj.innerHTML = '<option value="">(Sem PJs)</option>';
             } else {
                 pjs.forEach(pj => {
-                    const tem = ns.permissions.pjPossuiItemMapa(pj, mId);
+                    const tem = ns.permissions.pjPossuiItemMapa(pj, mId, cM);
                     const lib = nv.compartilhamentosAtivos.some(c => c.origem === "mestre" && c.paraPjId === pj.id && (c.mapa === mId || c.mapa === "todos"));
                     const o = document.createElement("option");
                     o.value = pj.id;
@@ -1186,7 +1217,23 @@ window.TWDCampanha = window.TWDCampanha || {};
         const camp = getCamp();
         if (!camp) return;
         const mId = mapaAtivoId();
-        document.getElementById("via-seletor-mapa").value = mId;
+        const selMapa = document.getElementById("via-seletor-mapa");
+        if (selMapa) {
+            const customList = camp.viagens?.mapasCustomizados || [];
+            const sigMapas = customList.map(m => `${m.id}:${m.nome}`).join("|");
+            if (selMapa.dataset.sigCustom !== sigMapas) {
+                selMapa.dataset.sigCustom = sigMapas;
+                selMapa.innerHTML = '<option value="virginia">South West Virginia</option><option value="georgia">North East Georgia</option>';
+                customList.forEach(mc => {
+                    const o = document.createElement("option");
+                    o.value = mc.id;
+                    o.textContent = `${mc.nome} (Custom)`;
+                    selMapa.appendChild(o);
+                });
+            }
+            selMapa.value = mId;
+        }
+        construirGrade();
         document.getElementById("via-anotacoes").value = camp.viagens.notasPorMapa?.[mId] ?? camp.viagens.anotacoesGerais ?? "";
         document.getElementById("via-chk-rota").checked = Boolean(camp.viagens.mostrarRota);
 

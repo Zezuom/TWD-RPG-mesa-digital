@@ -100,6 +100,56 @@ function garantirDiretoriosUploads() {
 }
 garantirDiretoriosUploads();
 
+function coletarUrlsUploadsReferenciados(camp) {
+    const refs = new Set();
+    const rx = /\/uploads\/(cenarios|pnjs|audio|itens)\/([a-zA-Z0-9._-]+)/g;
+    const visitados = new WeakSet();
+    const visitar = (val) => {
+        if (typeof val === "string") {
+            let m;
+            rx.lastIndex = 0;
+            while ((m = rx.exec(val)) !== null) {
+                refs.add(`/uploads/${m[1]}/${m[2]}`);
+            }
+            return;
+        }
+        if (!val || typeof val !== "object") return;
+        if (visitados.has(val)) return;
+        visitados.add(val);
+        if (Array.isArray(val)) {
+            for (let i = 0; i < val.length; i++) visitar(val[i]);
+        } else {
+            for (const k of Object.keys(val)) visitar(val[k]);
+        }
+    };
+    if (camp) visitar(camp);
+    return refs;
+}
+
+function listarArquivosOrfaosUploads(camp) {
+    const refs = coletarUrlsUploadsReferenciados(camp);
+    const orfaos = [];
+    for (const cat of UPLOAD_CATEGORIAS) {
+        const dir = path.join(UPLOADS_DIR, cat);
+        if (!fs.existsSync(dir)) continue;
+        let arquivos = [];
+        try { arquivos = fs.readdirSync(dir); } catch (_e) { continue; }
+        for (const arquivo of arquivos) {
+            if (!arquivo || arquivo === ".gitkeep") continue;
+            const caminhoAbs = path.resolve(dir, arquivo);
+            if (!caminhoAbs.startsWith(UPLOADS_DIR)) continue;
+            let st;
+            try { st = fs.statSync(caminhoAbs); } catch (_e) { continue; }
+            if (!st.isFile()) continue;
+            const url = `/uploads/${cat}/${arquivo}`;
+            if (!refs.has(url)) {
+                orfaos.push({ categoria: cat, arquivo, url, caminhoAbs, tamanho: st.size });
+            }
+        }
+    }
+    return orfaos;
+}
+
 function carregarCampanhaDisco() {
     try {
         if (fs.existsSync(STORAGE_FILE)) {
@@ -189,7 +239,9 @@ let socketMestre = null;
 const salaEspera = new Map();
 // Map<playerId, { playerId, nome, pjVinculadoId, socket, conectado }>
 const jogadoresAprovados = new Map();
-// Map<socket, { role: "gm"|"lobby"|"player", playerId: string }>
+// Telas secundárias (TV / Segunda Tela somente leitura, sem segredos)
+const telasConectadas = new Set();
+// Map<socket, { role: "gm"|"lobby"|"player"|"display", playerId: string }>
 const metaPorSocket = new WeakMap();
 
 function listarSalaEspera() {
@@ -317,6 +369,14 @@ function retransmitirPatchSanitizado(patch, excluirPlayerId = "") {
         const limpo = permissions.sanitizarPatchParaJogador(patch, campanhaMestre, jog.pjVinculadoId, pid);
         if (limpo) enviarJson(jog.socket, limpo);
     });
+    if (telasConectadas.size > 0) {
+        const limpoTela = permissions.sanitizarPatchParaJogador(patch, campanhaMestre, "", "__display__");
+        if (limpoTela) {
+            telasConectadas.forEach(telaSock => {
+                if (telaSock && telaSock.aberto) enviarJson(telaSock, limpoTela);
+            });
+        }
+    }
 }
 
 /* -----------------------------
@@ -342,6 +402,127 @@ function avancarDiasProjetosRefugio(camp, diasPassados) {
         }
     });
     return concluidos;
+}
+
+function avancarRecuperacaoLesoesServidor(camp, deltaMin) {
+    const pjsAlterados = [];
+    let concluiuAlguma = false;
+    if (!camp || deltaMin <= 0 || !Array.isArray(camp.personagens)) {
+        return { pjsAlterados, concluiuAlguma };
+    }
+    const estimarLimite = (limStr) => {
+        const s = String(limStr || "");
+        if (/minuto/i.test(s)) return 10;
+        if (/hora/i.test(s)) return 240;
+        if (/dia/i.test(s)) return 2880;
+        return 0;
+    };
+    const formatarLim = (minutos) => {
+        const m = Math.max(0, Math.round(Number(minutos) || 0));
+        if (m <= 0) return "PRAZO ESGOTADO";
+        if (m < 60) return `${m}min`;
+        if (m < 1440) {
+            const h = Math.floor(m / 60);
+            const remM = m % 60;
+            return remM > 0 ? `${h}h ${remM}min` : `${h}h`;
+        }
+        const dias = Math.floor(m / 1440);
+        const remH = Math.floor((m % 1440) / 60);
+        return remH > 0 ? `${dias}d ${remH}h` : `${dias}d`;
+    };
+    const agora = Date.now();
+    const horaStr = new Date(agora).toLocaleTimeString("pt-BR", { hour12: false, hour: "2-digit", minute: "2-digit" });
+    const pushLogVida = (texto) => {
+        if (!Array.isArray(camp.historicoSessao)) camp.historicoSessao = [];
+        camp.historicoSessao.push({
+            id: "log-" + agora.toString(36) + "-" + Math.random().toString(36).slice(2, 5),
+            timestamp: agora,
+            hora: horaStr,
+            dia: camp.diaAtual || 1,
+            categoria: "vida",
+            autor: "Sistema",
+            texto,
+            destaque: true,
+            visibilidade: "todos"
+        });
+        if (camp.historicoSessao.length > 150) {
+            camp.historicoSessao.splice(0, camp.historicoSessao.length - 150);
+        }
+    };
+    camp.personagens.forEach(pj => {
+        const lista = pj?.vida?.lesoesAtivas;
+        if (!Array.isArray(lista) || lista.length === 0) return;
+        let mudou = false;
+        const nomePj = pj.identificacao?.nome || "PJ";
+        lista.forEach(les => {
+            if (!les || les.morteImediata) return;
+            if (les.letal && !les.estabilizada) {
+                const baseLim = Number.isFinite(Number(les.minutosLimiteRestantes))
+                    ? Number(les.minutosLimiteRestantes)
+                    : estimarLimite(les.limite);
+                if (baseLim <= 0) return;
+                const antesLim = baseLim;
+                les.minutosLimiteRestantes = Math.max(0, baseLim - deltaMin);
+                if (les.minutosLimiteRestantes !== antesLim) mudou = true;
+                const limiarUrg = /minuto/i.test(String(les.limite || "")) ? 5 : 60;
+                if (les.minutosLimiteRestantes > 0 && les.minutosLimiteRestantes <= limiarUrg && !les.alertaFatalEmitido) {
+                    les.alertaFatalEmitido = true;
+                    mudou = true;
+                    concluiuAlguma = true;
+                    pushLogVida(`ALERTA FATAL: ${nomePj} tem ${formatarLim(les.minutosLimiteRestantes)} para estabilizar "${les.nome}"!`);
+                }
+                if (antesLim > 0 && les.minutosLimiteRestantes === 0) {
+                    pj.vida.morto = true;
+                    mudou = true;
+                    concluiuAlguma = true;
+                    pushLogVida(`ÓBITO: ${nomePj} morreu por "${les.nome}" (prazo fatal esgotado)!`);
+                }
+                return;
+            }
+            if (!(Number(les.minutosRestantes) > 0)) return;
+            const antes = Number(les.minutosRestantes) || 0;
+            les.minutosRestantes = Math.max(0, antes - deltaMin);
+            if (les.minutosRestantes !== antes) mudou = true;
+            if (antes > 0 && les.minutosRestantes === 0) {
+                concluiuAlguma = true;
+                pushLogVida(`Lesão "${les.nome}" de ${nomePj} completou o tempo de recuperação (pronta para cura)!`);
+            }
+        });
+        if (mudou) pjsAlterados.push(pj);
+    });
+    return { pjsAlterados, concluiuAlguma };
+}
+
+function emitirPatchesLesoesServidor(pjsAlterados, concluiuAlguma) {
+    const ts = Date.now();
+    pjsAlterados.forEach(pj => {
+        const patch = {
+            tipo: "PATCH",
+            entidade: "personagem",
+            id: pj.id,
+            caminho: "vida",
+            valor: pj.vida,
+            timestamp: ts
+        };
+        retransmitirPatchSanitizado(patch, "");
+        if (socketMestre && socketMestre.aberto) {
+            enviarJson(socketMestre, patch);
+        }
+    });
+    if (concluiuAlguma && campanhaMestre) {
+        const patchLog = {
+            tipo: "PATCH",
+            entidade: "campanha",
+            id: "",
+            caminho: "historicoSessao",
+            valor: campanhaMestre.historicoSessao || [],
+            timestamp: ts
+        };
+        retransmitirPatchSanitizado(patchLog, "");
+        if (socketMestre && socketMestre.aberto) {
+            enviarJson(socketMestre, patchLog);
+        }
+    }
 }
 
 function calcularEstadoTimerServidor(camp, agoraMs = Date.now()) {
@@ -372,6 +553,11 @@ function transmitirParaTodos(obj) {
             enviarJson(jog.socket, obj);
         }
     });
+    telasConectadas.forEach((telaSock) => {
+        if (telaSock && telaSock.aberto) {
+            enviarJson(telaSock, obj);
+        }
+    });
 }
 
 function tickTimerServidor() {
@@ -381,6 +567,13 @@ function tickTimerServidor() {
     if (!calc) return;
 
     const diaAnterior = Math.max(1, parseInt(campanhaMestre.diaAtual, 10) || 1);
+    const minAnterior = Number.isFinite(Number(campanhaMestre.horaMinutos))
+        ? Math.max(0, Math.min(1439, Math.floor(Number(campanhaMestre.horaMinutos))))
+        : 480;
+    const totalAntes = (diaAnterior - 1) * 1440 + minAnterior;
+    const totalDepois = (calc.novoDia - 1) * 1440 + calc.novoMin;
+    const deltaMin = Math.max(0, totalDepois - totalAntes);
+
     let concluidos = [];
     if (calc.novoDia > diaAnterior) {
         concluidos = avancarDiasProjetosRefugio(campanhaMestre, calc.novoDia - diaAnterior);
@@ -389,6 +582,10 @@ function tickTimerServidor() {
     campanhaMestre.horaMinutos = calc.novoMin;
     t.restanteRealSegundos = Math.ceil(calc.restante);
 
+    const resLes = deltaMin > 0
+        ? avancarRecuperacaoLesoesServidor(campanhaMestre, deltaMin)
+        : { pjsAlterados: [], concluiuAlguma: false };
+
     if (calc.restante <= 0) {
         t.ativo = false;
         t.pausado = false;
@@ -396,11 +593,16 @@ function tickTimerServidor() {
         t.concluidoEm = Date.now();
         const diaAlvoFinal = Math.max(1, parseInt(t.diaAlvo, 10) || diaAnterior);
         const minAlvoFinal = Math.max(0, Math.min(1439, parseInt(t.minutoAlvo, 10) || 0));
+        const totalFinalAntes = (campanhaMestre.diaAtual - 1) * 1440 + campanhaMestre.horaMinutos;
+        const totalFinalAlvo = (diaAlvoFinal - 1) * 1440 + minAlvoFinal;
         if (diaAlvoFinal > campanhaMestre.diaAtual) {
             concluidos.push(...avancarDiasProjetosRefugio(campanhaMestre, diaAlvoFinal - campanhaMestre.diaAtual));
         }
         campanhaMestre.diaAtual = diaAlvoFinal;
         campanhaMestre.horaMinutos = minAlvoFinal;
+        if (totalFinalAlvo > totalFinalAntes) {
+            avancarRecuperacaoLesoesServidor(campanhaMestre, totalFinalAlvo - totalFinalAntes);
+        }
 
         if (!Array.isArray(campanhaMestre.historicoSessao)) campanhaMestre.historicoSessao = [];
         const agora = Date.now();
@@ -426,11 +628,17 @@ function tickTimerServidor() {
             diaAtual: campanhaMestre.diaAtual,
             horaMinutos: campanhaMestre.horaMinutos,
             tocarAlertaSonoro: t.tocarAlertaSonoro !== false,
+            alertaSomId: String(t.alertaSomId || "bipe"),
             projetosProntos: concluidos,
             timerProporcional: t
         });
         sincronizarTodos();
         return;
+    }
+
+    if (resLes.pjsAlterados.length > 0) {
+        emitirPatchesLesoesServidor(resLes.pjsAlterados, resLes.concluiuAlguma);
+        if (resLes.concluiuAlguma) salvarCampanhaDisco(campanhaMestre);
     }
 
     if (calc.novoDia > diaAnterior) {
@@ -481,6 +689,18 @@ function sincronizarTodos() {
             });
         }
     });
+    if (telasConectadas.size > 0 && campanhaMestre) {
+        const payloadTela = permissions.sanitizarEstadoParaJogador(campanhaMestre, "", "__display__");
+        telasConectadas.forEach((telaSock) => {
+            if (telaSock && telaSock.aberto) {
+                enviarJson(telaSock, {
+                    tipo: "FULL_SYNC",
+                    campanha: payloadTela,
+                    timestamp: Date.now()
+                });
+            }
+        });
+    }
 }
 
 function processarMensagem(sock, rawTexto) {
@@ -494,6 +714,22 @@ function processarMensagem(sock, rawTexto) {
 
     const ips = detectarIpsLocais();
     const meta = metaPorSocket.get(sock) || { role: "lobby", playerId: "" };
+
+    if (msg.tipo === "DISPLAY_HELLO") {
+        metaPorSocket.set(sock, { role: "display", playerId: "__display__" });
+        telasConectadas.add(sock);
+        enviarJson(sock, {
+            tipo: "FULL_SYNC",
+            campanha: campanhaMestre ? permissions.sanitizarEstadoParaJogador(campanhaMestre, "", "__display__") : null,
+            timestamp: Date.now()
+        });
+        return;
+    }
+
+    if (meta.role === "display") {
+        // Segunda Tela é estritamente somente leitura
+        return;
+    }
 
     if (msg.tipo === "GM_AUTH") {
         meta.role = "gm";
@@ -711,6 +947,7 @@ function processarMensagem(sock, rawTexto) {
             tempoDecorridoBaseSeg: 0,
             retomadoEmMs: agora,
             tocarAlertaSonoro: msg.tocarAlertaSonoro !== false,
+            alertaSomId: String(msg.alertaSomId || "bipe"),
             concluidoEm: 0
         };
         salvarCampanhaDisco(campanhaMestre);
@@ -726,10 +963,17 @@ function processarMensagem(sock, rawTexto) {
     if (msg.tipo === "TIMER_PAUSE" && meta.role === "gm" && campanhaMestre?.timerProporcional?.ativo) {
         const calc = calcularEstadoTimerServidor(campanhaMestre, Date.now());
         if (calc) {
+            const diaAntes = Math.max(1, parseInt(campanhaMestre.diaAtual, 10) || 1);
+            const minAntes = Number.isFinite(Number(campanhaMestre.horaMinutos)) ? Math.max(0, Math.min(1439, Math.floor(Number(campanhaMestre.horaMinutos)))) : 480;
+            const deltaMin = Math.max(0, ((calc.novoDia - 1) * 1440 + calc.novoMin) - ((diaAntes - 1) * 1440 + minAntes));
             campanhaMestre.timerProporcional.tempoDecorridoBaseSeg = calc.decorrido;
             campanhaMestre.timerProporcional.restanteRealSegundos = Math.ceil(calc.restante);
             campanhaMestre.diaAtual = calc.novoDia;
             campanhaMestre.horaMinutos = calc.novoMin;
+            if (deltaMin > 0) {
+                const resLes = avancarRecuperacaoLesoesServidor(campanhaMestre, deltaMin);
+                if (resLes.pjsAlterados.length > 0) emitirPatchesLesoesServidor(resLes.pjsAlterados, resLes.concluiuAlguma);
+            }
         }
         campanhaMestre.timerProporcional.pausado = true;
         salvarCampanhaDisco(campanhaMestre);
@@ -760,6 +1004,9 @@ function processarMensagem(sock, rawTexto) {
         const calc = calcularEstadoTimerServidor(campanhaMestre, Date.now());
         const t = campanhaMestre.timerProporcional;
         if (calc) {
+            const diaAntes = Math.max(1, parseInt(campanhaMestre.diaAtual, 10) || 1);
+            const minAntes = Number.isFinite(Number(campanhaMestre.horaMinutos)) ? Math.max(0, Math.min(1439, Math.floor(Number(campanhaMestre.horaMinutos)))) : 480;
+            const deltaMin = Math.max(0, ((calc.novoDia - 1) * 1440 + calc.novoMin) - ((diaAntes - 1) * 1440 + minAntes));
             t.diaInicial = calc.novoDia;
             t.minutoInicial = calc.novoMin;
             campanhaMestre.diaAtual = calc.novoDia;
@@ -768,6 +1015,10 @@ function processarMensagem(sock, rawTexto) {
             t.restanteRealSegundos = Math.ceil(t.duracaoRealSegundos);
             t.tempoDecorridoBaseSeg = 0;
             t.retomadoEmMs = Date.now();
+            if (deltaMin > 0) {
+                const resLes = avancarRecuperacaoLesoesServidor(campanhaMestre, deltaMin);
+                if (resLes.pjsAlterados.length > 0) emitirPatchesLesoesServidor(resLes.pjsAlterados, resLes.concluiuAlguma);
+            }
         } else {
             t.duracaoRealSegundos = Math.max(1, (Number(t.duracaoRealSegundos) || 60) + extra);
             t.restanteRealSegundos = Math.ceil((Number(t.restanteRealSegundos) || 0) + extra);
@@ -898,6 +1149,10 @@ function processarMensagem(sock, rawTexto) {
 function aoDesconectarSocket(sock) {
     const meta = metaPorSocket.get(sock);
     if (!meta) return;
+    if (meta.role === "display") {
+        telasConectadas.delete(sock);
+        return;
+    }
     if (meta.role === "gm" && socketMestre === sock) {
         socketMestre = null;
         return;
@@ -1114,6 +1369,69 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    if (pathname === "/api/uploads/orfaos" && req.method === "GET") {
+        const remote = String(req.socket?.remoteAddress || "");
+        const ehLocal = remote === "127.0.0.1" || remote === "::1" || remote === "::ffff:127.0.0.1";
+        const token = String(req.headers["x-twd-gm-token"] || "");
+        if (!ehLocal && token !== gmUploadToken) {
+            res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+            res.end(JSON.stringify({ ok: false, erro: "Apenas o Mestre pode inspecionar uploads órfãos." }));
+            return;
+        }
+        const camp = campanhaMestre || carregarCampanhaDisco();
+        if (!camp) {
+            res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+            res.end(JSON.stringify({ ok: false, erro: "Nenhuma campanha carregada ou salva no servidor para comparar referências." }));
+            return;
+        }
+        const orfaos = listarArquivosOrfaosUploads(camp);
+        const bytesTotal = orfaos.reduce((acc, a) => acc + a.tamanho, 0);
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        res.end(JSON.stringify({
+            ok: true,
+            total: orfaos.length,
+            bytesTotal,
+            arquivos: orfaos.map(({ categoria, arquivo, url, tamanho }) => ({ categoria, arquivo, url, tamanho }))
+        }));
+        return;
+    }
+
+    if (pathname === "/api/uploads/limpar-orfaos" && req.method === "POST") {
+        const remote = String(req.socket?.remoteAddress || "");
+        const ehLocal = remote === "127.0.0.1" || remote === "::1" || remote === "::ffff:127.0.0.1";
+        const token = String(req.headers["x-twd-gm-token"] || "");
+        if (!ehLocal && token !== gmUploadToken) {
+            res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+            res.end(JSON.stringify({ ok: false, erro: "Apenas o Mestre pode limpar uploads órfãos." }));
+            return;
+        }
+        const camp = campanhaMestre || carregarCampanhaDisco();
+        if (!camp) {
+            res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+            res.end(JSON.stringify({ ok: false, erro: "Nenhuma campanha carregada ou salva no servidor para comparar referências." }));
+            return;
+        }
+        const orfaos = listarArquivosOrfaosUploads(camp);
+        const removidos = [];
+        let bytesLiberados = 0;
+        for (const item of orfaos) {
+            if (!item.caminhoAbs.startsWith(UPLOADS_DIR) || item.arquivo === ".gitkeep") continue;
+            try {
+                fs.unlinkSync(item.caminhoAbs);
+                removidos.push(item.url);
+                bytesLiberados += item.tamanho;
+            } catch (_err) { /* ignore */ }
+        }
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        res.end(JSON.stringify({
+            ok: true,
+            totalRemovidos: removidos.length,
+            bytesLiberados,
+            removidos
+        }));
+        return;
+    }
+
     if (pathname === "/api/itens-imagens" && req.method === "GET") {
         const itensDir = path.join(ROOT_DIR, "assets", "imagens", "itens");
         const extsOk = new Set([".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg"]);
@@ -1195,7 +1513,7 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    let rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+    let rel = pathname === "/" ? "index.html" : (pathname === "/tela" ? "tela.html" : pathname.replace(/^\/+/, ""));
     // Bloqueia acesso direto ao arquivo de persistência interno via HTTP
     const fullPath = path.resolve(ROOT_DIR, rel);
     if (!fullPath.startsWith(ROOT_DIR) || fullPath.startsWith(STORAGE_DIR)) {

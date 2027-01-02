@@ -107,19 +107,20 @@ window.TWDCampanha = window.TWDCampanha || {};
                 experiencia: 0
             },
             equipamentos: [
-                { origem: "", nome: "", bonus: "", espacos: "" },
-                { origem: "", nome: "", bonus: "", espacos: "" },
-                { origem: "", nome: "", bonus: "", espacos: "" }
+                { id: "", origem: "", nome: "", bonus: "", espacos: "", quantidade: 1 },
+                { id: "", origem: "", nome: "", bonus: "", espacos: "", quantidade: 1 },
+                { id: "", origem: "", nome: "", bonus: "", espacos: "", quantidade: 1 }
             ],
             armas: [
-                { nome: "", dano: "", bonus: "", alcance: "", espacos: "" },
-                { nome: "", dano: "", bonus: "", alcance: "", espacos: "" },
-                { nome: "", dano: "", bonus: "", alcance: "", espacos: "" }
+                { id: "", nome: "", dano: "", bonus: "", alcance: "", espacos: "", municao: 0 },
+                { id: "", nome: "", dano: "", bonus: "", alcance: "", espacos: "", municao: 0 },
+                { id: "", nome: "", dano: "", bonus: "", alcance: "", espacos: "", municao: 0 }
             ],
             armaduras: [
-                { nome: "", protecao: "", penalidade: "", espacos: "" },
-                { nome: "", protecao: "", penalidade: "", espacos: "" }
+                { id: "", nome: "", protecao: "", penalidade: "", espacos: "" },
+                { id: "", nome: "", protecao: "", penalidade: "", espacos: "" }
             ],
+            veiculos: [],
             inventario: {
                 armazenados: [
                     { nome: "", local: "", localidade: "", coordenadaMapa: "" },
@@ -127,8 +128,23 @@ window.TWDCampanha = window.TWDCampanha || {};
                     { nome: "", local: "", localidade: "", coordenadaMapa: "" }
                 ],
                 itensMinusculos: ""
-            }
+            },
+            diarioPessoal: "",
+            tagsTemporarias: [],
+            arquivadoMemorial: false
         };
+    }
+
+    function ehItemVeiculoLocal(item) {
+        if (!item || typeof item !== "object") return false;
+        if (item.tipo === "veiculo" || item.subcategoria === "Veículos" || item.categoria === "veiculo") return true;
+        if (item.nome && window.TWD?.obterDetalhesItem) {
+            try {
+                const det = window.TWD.obterDetalhesItem(item, item.tipo || "equipamento");
+                if (det && det.subcategoria === "Veículos") return true;
+            } catch (_e) { /* ignore */ }
+        }
+        return false;
     }
 
     function normalizarPersonagem(obj) {
@@ -146,34 +162,73 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         while (armaz.length < 3) armaz.push({ nome: "", local: "", localidade: "", coordenadaMapa: "" });
 
-        const eq = Array.isArray(obj.equipamentos) ? obj.equipamentos.map(x => ({
-            origem: x?.origem ?? "",
-            nome: x?.nome ?? "",
-            bonus: x?.bonus ?? "",
-            espacos: x?.espacos ?? "",
-            ...(x?._ofertaId ? { _ofertaId: String(x._ofertaId) } : {})
-        })) : base.equipamentos;
-        while (eq.length < 3) eq.push({ origem: "", nome: "", bonus: "", espacos: "" });
+        const veiculos = Array.isArray(obj.veiculos) ? obj.veiculos
+            .filter(x => x && typeof x === "object" && String(x.nome || "").trim())
+            .map(x => ({
+                id: x?.id ? String(x.id) : gerarId("inv"),
+                nome: String(x.nome || "").trim(),
+                bonus: x?.bonus ?? "",
+                espacos: x?.espacos ?? "",
+                observacoes: x?.observacoes ?? "",
+                ...(x?._ofertaId ? { _ofertaId: String(x._ofertaId) } : {})
+            })) : [];
 
-        const ar = Array.isArray(obj.armas) ? obj.armas.map(x => ({
-            nome: x?.nome ?? "",
-            dano: x?.dano ?? "",
-            bonus: x?.bonus ?? "",
-            alcance: x?.alcance ?? "",
-            espacos: x?.espacos ?? "",
-            municao: Math.max(0, parseInt(x?.municao, 10) || 0),
-            ...(x?._ofertaId ? { _ofertaId: String(x._ofertaId) } : {})
-        })) : base.armas;
-        while (ar.length < 3) ar.push({ nome: "", dano: "", bonus: "", alcance: "", espacos: "", municao: 0 });
+        const eqBrutos = Array.isArray(obj.equipamentos) ? obj.equipamentos.map(x => {
+            const nome = x?.nome ?? "";
+            return {
+                id: x?.id ? String(x.id) : (String(nome).trim() ? gerarId("inv") : ""),
+                origem: x?.origem ?? "",
+                nome,
+                bonus: x?.bonus ?? "",
+                espacos: x?.espacos ?? "",
+                quantidade: Math.max(1, parseInt(x?.quantidade, 10) || 1),
+                ...(x?._ofertaId ? { _ofertaId: String(x._ofertaId) } : {})
+            };
+        }) : base.equipamentos;
+        const eq = [];
+        eqBrutos.forEach(item => {
+            if (String(item.nome || "").trim() && ehItemVeiculoLocal(item)) {
+                veiculos.push({
+                    id: item.id || gerarId("inv"),
+                    nome: String(item.nome).trim(),
+                    bonus: item.bonus || "",
+                    espacos: item.espacos || "",
+                    observacoes: "",
+                    ...(item._ofertaId ? { _ofertaId: item._ofertaId } : {})
+                });
+            } else {
+                eq.push(item);
+            }
+        });
+        while (eq.length < 3) eq.push({ id: "", origem: "", nome: "", bonus: "", espacos: "", quantidade: 1 });
 
-        const amd = Array.isArray(obj.armaduras) ? obj.armaduras.map(x => ({
-            nome: x?.nome ?? "",
-            protecao: x?.protecao ?? "",
-            penalidade: x?.penalidade ?? "",
-            espacos: x?.espacos ?? "",
-            ...(x?._ofertaId ? { _ofertaId: String(x._ofertaId) } : {})
-        })) : base.armaduras;
-        while (amd.length < 2) amd.push({ nome: "", protecao: "", penalidade: "", espacos: "" });
+        const ar = Array.isArray(obj.armas) ? obj.armas.map(x => {
+            const nome = x?.nome ?? "";
+            return {
+                id: x?.id ? String(x.id) : (String(nome).trim() ? gerarId("inv") : ""),
+                nome,
+                dano: x?.dano ?? "",
+                bonus: x?.bonus ?? "",
+                alcance: x?.alcance ?? "",
+                espacos: x?.espacos ?? "",
+                municao: Math.max(0, parseInt(x?.municao, 10) || 0),
+                ...(x?._ofertaId ? { _ofertaId: String(x._ofertaId) } : {})
+            };
+        }) : base.armas;
+        while (ar.length < 3) ar.push({ id: "", nome: "", dano: "", bonus: "", alcance: "", espacos: "", municao: 0 });
+
+        const amd = Array.isArray(obj.armaduras) ? obj.armaduras.map(x => {
+            const nome = x?.nome ?? "";
+            return {
+                id: x?.id ? String(x.id) : (String(nome).trim() ? gerarId("inv") : ""),
+                nome,
+                protecao: x?.protecao ?? "",
+                penalidade: x?.penalidade ?? "",
+                espacos: x?.espacos ?? "",
+                ...(x?._ofertaId ? { _ofertaId: String(x._ofertaId) } : {})
+            };
+        }) : base.armaduras;
+        while (amd.length < 2) amd.push({ id: "", nome: "", protecao: "", penalidade: "", espacos: "" });
 
         const tipoPersonagem = obj.tipoPersonagem === "pnj" ? "pnj" : "pj";
         const selecaoBloqueada = obj.selecaoBloqueada !== undefined
@@ -222,6 +277,12 @@ window.TWDCampanha = window.TWDCampanha || {};
             equipamentos: eq,
             armas: ar,
             armaduras: amd,
+            veiculos,
+            diarioPessoal: String(obj.diarioPessoal ?? ""),
+            tagsTemporarias: Array.isArray(obj.tagsTemporarias)
+                ? obj.tagsTemporarias.map(t => String(t || "").trim()).filter(Boolean).slice(0, 20)
+                : [],
+            arquivadoMemorial: Boolean(obj.arquivadoMemorial),
             ultimasOfertasRespondidas: Array.isArray(obj.ultimasOfertasRespondidas)
                 ? obj.ultimasOfertasRespondidas.filter(r => r && r.id).slice(-50)
                 : [],
@@ -284,6 +345,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                 tempoDecorridoBaseSeg: 0,
                 retomadoEmMs: 0,
                 tocarAlertaSonoro: true,
+                alertaSomId: "bipe",
                 concluidoEm: 0
             },
             cenariosSetores: {},
@@ -348,6 +410,22 @@ window.TWDCampanha = window.TWDCampanha || {};
             sussurros: [],
             ofertasItensPendentes: [],
             eventosNarrativos: [],
+            quadroTatico: {
+                enxameAtivo: false,
+                tamanhoEnxame: 1,
+                notaEnxame: "",
+                combatentes: []
+            },
+            frotaVeiculos: [],
+            memorialCaidos: [],
+            cronicaNotasPorDia: {},
+            segundaTela: {
+                modo: "normal",
+                subtituloAbertura: "",
+                imagemFundo: "",
+                mostrarMapa: true,
+                transmissaoRadio: null
+            },
             notasMestre: {
                 painel: "",
                 personagens: "",
@@ -457,6 +535,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                 tempoDecorridoBaseSeg: Math.max(0, parseFloat(obj.timerProporcional?.tempoDecorridoBaseSeg) || 0),
                 retomadoEmMs: Math.max(0, parseInt(obj.timerProporcional?.retomadoEmMs, 10) || 0),
                 tocarAlertaSonoro: obj.timerProporcional?.tocarAlertaSonoro !== false,
+                alertaSomId: String(obj.timerProporcional?.alertaSomId || "bipe"),
                 concluidoEm: Math.max(0, parseInt(obj.timerProporcional?.concluidoEm, 10) || 0)
             },
             cenariosSetores: normalizarCenariosSetores(obj.cenariosSetores),
@@ -503,6 +582,85 @@ window.TWDCampanha = window.TWDCampanha || {};
             sussurros: Array.isArray(obj.sussurros) ? obj.sussurros.slice(-200) : [],
             ofertasItensPendentes: Array.isArray(obj.ofertasItensPendentes) ? obj.ofertasItensPendentes : [],
             eventosNarrativos: Array.isArray(obj.eventosNarrativos) ? obj.eventosNarrativos : [],
+            quadroTatico: (obj.quadroTatico && typeof obj.quadroTatico === "object") ? {
+                enxameAtivo: Boolean(obj.quadroTatico.enxameAtivo),
+                tamanhoEnxame: Math.max(1, Math.min(6, parseInt(obj.quadroTatico.tamanhoEnxame, 10) || 1)),
+                notaEnxame: String(obj.quadroTatico.notaEnxame || ""),
+                combatentes: Array.isArray(obj.quadroTatico.combatentes)
+                    ? obj.quadroTatico.combatentes.filter(c => c && typeof c === "object").map(c => ({
+                        id: c.id || gerarId("cmb"),
+                        nome: String(c.nome || "Inimigo").trim(),
+                        tipo: ["errante", "humano", "aliado"].includes(c.tipo) ? c.tipo : "humano",
+                        iniciativa: Number.isFinite(Number(c.iniciativa)) ? Number(c.iniciativa) : 0,
+                        vida: Math.max(0, parseInt(c.vida, 10) || 0),
+                        vidaMax: Math.max(1, parseInt(c.vidaMax, 10) || 3),
+                        cobertura: ["nenhuma", "leve", "pesada"].includes(c.cobertura) ? c.cobertura : "nenhuma",
+                        alcance: ["curto", "perto", "longe", "extremo"].includes(c.alcance) ? c.alcance : "perto",
+                        notas: String(c.notas || "")
+                    }))
+                    : []
+            } : base.quadroTatico,
+            frotaVeiculos: Array.isArray(obj.frotaVeiculos)
+                ? obj.frotaVeiculos.filter(v => v && typeof v === "object" && String(v.nome || "").trim()).map(v => ({
+                    id: v.id || gerarId("vei"),
+                    nome: String(v.nome || "").trim(),
+                    tipoCombustivel: String(v.tipoCombustivel || "Gasolina"),
+                    combustivelAtual: Math.max(0, parseInt(v.combustivelAtual, 10) || 0),
+                    combustivelMax: Math.max(1, parseInt(v.combustivelMax, 10) || 6),
+                    integridade: Math.max(0, parseInt(v.integridade, 10) || 0),
+                    integridadeMax: Math.max(1, parseInt(v.integridadeMax, 10) || 4),
+                    pecas: Array.isArray(v.pecas)
+                        ? v.pecas.filter(p => p && typeof p === "object" && String(p.nome || "").trim()).map(p => ({
+                            id: p.id || gerarId("peca"),
+                            nome: String(p.nome).trim(),
+                            estado: ["ok", "danificada", "faltando"].includes(p.estado) ? p.estado : "ok"
+                        }))
+                        : [],
+                    ocupantesIds: Array.isArray(v.ocupantesIds) ? v.ocupantesIds.map(String) : [],
+                    carga: Array.isArray(v.carga)
+                        ? v.carga.filter(c => c && typeof c === "object" && String(c.nome || "").trim()).map(c => ({
+                            id: c.id || gerarId("crg"),
+                            nome: String(c.nome).trim(),
+                            quantidade: Math.max(1, parseInt(c.quantidade, 10) || 1)
+                        }))
+                        : [],
+                    local: String(v.local || "Refúgio"),
+                    notas: String(v.notas || "")
+                }))
+                : [],
+            memorialCaidos: Array.isArray(obj.memorialCaidos)
+                ? obj.memorialCaidos.filter(m => m && typeof m === "object" && String(m.nome || "").trim()).map(m => ({
+                    id: m.id || gerarId("mem"),
+                    origemTipo: m.origemTipo === "pnj" ? "pnj" : (m.origemTipo === "manual" ? "manual" : "pj"),
+                    origemId: String(m.origemId || ""),
+                    nome: String(m.nome).trim(),
+                    foto: String(m.foto || ""),
+                    diaMorte: Math.max(1, parseInt(m.diaMorte, 10) || 1),
+                    local: String(m.local || ""),
+                    causa: String(m.causa || ""),
+                    epitafio: String(m.epitafio || ""),
+                    arquivadoEm: Number(m.arquivadoEm) || Date.now()
+                }))
+                : [],
+            cronicaNotasPorDia: (obj.cronicaNotasPorDia && typeof obj.cronicaNotasPorDia === "object" && !Array.isArray(obj.cronicaNotasPorDia))
+                ? { ...obj.cronicaNotasPorDia }
+                : {},
+            segundaTela: (obj.segundaTela && typeof obj.segundaTela === "object") ? {
+                modo: ["normal", "abertura", "pausa"].includes(obj.segundaTela.modo) ? obj.segundaTela.modo : "normal",
+                subtituloAbertura: String(obj.segundaTela.subtituloAbertura || ""),
+                imagemFundo: String(obj.segundaTela.imagemFundo || ""),
+                mostrarMapa: obj.segundaTela.mostrarMapa !== false,
+                transmissaoRadio: (obj.segundaTela.transmissaoRadio && typeof obj.segundaTela.transmissaoRadio === "object" && obj.segundaTela.transmissaoRadio.texto)
+                    ? {
+                        id: String(obj.segundaTela.transmissaoRadio.id || gerarId("rad")),
+                        frequencia: String(obj.segundaTela.transmissaoRadio.frequencia || "104.7 MHz"),
+                        remetente: String(obj.segundaTela.transmissaoRadio.remetente || "Sinal Desconhecido"),
+                        texto: String(obj.segundaTela.transmissaoRadio.texto || ""),
+                        comChiado: obj.segundaTela.transmissaoRadio.comChiado !== false,
+                        ts: Number(obj.segundaTela.transmissaoRadio.ts) || Date.now()
+                    }
+                    : null
+            } : base.segundaTela,
             notasMestre: {
                 painel: obj.notasMestre?.painel ?? "",
                 personagens: obj.notasMestre?.personagens ?? "",
@@ -564,7 +722,19 @@ window.TWDCampanha = window.TWDCampanha || {};
                 })) : []
             },
             viagens: {
-                mapaAtivo,
+                mapasCustomizados: Array.isArray(via.mapasCustomizados)
+                    ? via.mapasCustomizados.filter(mc => mc && typeof mc === "object" && String(mc.nome || "").trim() && String(mc.imagemUrl || "").trim()).map(mc => ({
+                        id: String(mc.id || gerarId("mapc")),
+                        nome: String(mc.nome).trim(),
+                        imagemUrl: String(mc.imagemUrl).trim(),
+                        colunas: Math.max(4, Math.min(26, parseInt(mc.colunas, 10) || 12)),
+                        linhas: Math.max(4, Math.min(20, parseInt(mc.linhas, 10) || 10)),
+                        escalaTexto: String(mc.escalaTexto || "Setor").trim()
+                    }))
+                    : [],
+                mapaAtivo: (via.mapaAtivo === "georgia" || via.mapaAtivo === "virginia" || (Array.isArray(via.mapasCustomizados) && via.mapasCustomizados.some(mc => mc && mc.id === via.mapaAtivo)))
+                    ? via.mapaAtivo
+                    : mapaAtivo,
                 mostrarRota: via.mostrarRota !== undefined ? Boolean(via.mostrarRota) : true,
                 anotacoesGerais: via.anotacoesGerais || "",
                 posicaoAtual: String(via.posicaoAtual || "F6").toUpperCase(),
@@ -795,6 +965,121 @@ window.TWDCampanha = window.TWDCampanha || {};
         }));
     }
 
+    async function carregarCampanhaPorId(campanhaId) {
+        await inicializar();
+        if (!dbInstancia || !campanhaId) return null;
+        const encontrada = await idbGet(STORE_CAMPANHAS, campanhaId);
+        if (!encontrada) return null;
+        await idbPut(STORE_META, { chave: CHAVE_ATIVA, valor: campanhaId });
+        return normalizarCampanha(encontrada);
+    }
+
+    async function excluirCampanha(campanhaId) {
+        await inicializar();
+        if (!dbInstancia || !campanhaId) return false;
+        await new Promise((resolve) => {
+            try {
+                const tx = dbInstancia.transaction(STORE_CAMPANHAS, "readwrite");
+                tx.objectStore(STORE_CAMPANHAS).delete(campanhaId);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            } catch (_e) { resolve(false); }
+        });
+        return true;
+    }
+
+    async function duplicarCampanha(campanha) {
+        if (!campanha) return null;
+        const clone = JSON.parse(JSON.stringify(campanha));
+        clone.campanhaId = gerarId("camp");
+        clone.nomeCampanha = `${campanha.nomeCampanha || "Campanha"} (Cópia)`;
+        clone.atualizadoEm = new Date().toISOString();
+        const norm = normalizarCampanha(clone);
+        await salvarCampanha(norm);
+        return norm;
+    }
+
+    function criarCampanhaDemonstracao() {
+        const base = criarCampanhaPadrao("Demo — Fazenda Greene");
+        base.diaAtual = 4;
+        base.horaMinutos = 1095; // 18:15
+        base.nivelAmeacaGlobal = 3;
+        base.refugio.nome = "Fazenda Greene";
+        base.refugio.tipoLocal = "fazenda";
+        base.refugio.coordenadaMapa = { mapa: "virginia", setor: "F6" };
+        base.refugio.recursos = { racoes: 8, agua: 10, combustivel: 4, municao: 6, materiais: 5 };
+        base.refugio.projetosAtuais = [
+            { id: gerarId("prj"), nome: "Fortificar cerca norte", diasRestantes: 2, progresso: 1, trabalhadoresIds: [], observacoes: "Barricada de madeira e arame." }
+        ];
+        base.refugio.itensRefugio = [
+            { id: gerarId("item"), nome: "Lata de Feijão", categoria: "Alimento", quantidade: 6, local: "Despensa", observacoes: "0.5 esp.", visibilidade: "todos", dadosOrigem: { tipo: "equipamento", nome: "Lata de Feijão", bonus: "0", espacos: "0.5" } },
+            { id: gerarId("item"), nome: "Munição 9mm", categoria: "Munição", quantidade: 4, local: "Arsenal", observacoes: "0.5 esp.", visibilidade: "todos", dadosOrigem: { tipo: "equipamento", nome: "Munição 9mm", bonus: "0", espacos: "0.5" } }
+        ];
+        base.refugio.pnjs = [
+            { id: gerarId("pnj"), nome: "Hershel Greene", idade: "62", ocupacao: "Veterinário", vidaAtual: 3, talentos: "Medicina", descricao: "Dono da fazenda, firme e protetor.", foto: "", visibilidade: "todos", vinculoRefugio: "principal", emCena: true, postura: "cooperativo", statusSituacao: "normal" }
+        ];
+
+        const pj1 = criarPersonagemVazio("Rick Grimes", { tipoPersonagem: "pj", visibilidade: "todos", vinculoRefugio: "principal" });
+        pj1.identificacao.arquetipo = "oficial";
+        pj1.atributos = { vigor: 3, agilidade: 3, perspicacia: 4, empatia: 3 };
+        pj1.pericias = { forca: 1, "combate-proximo": 1, tolerancia: 1, mobilidade: 1, "combate-distancia": 2, furtividade: 0, reconhecimento: 2, sobrevivencia: 1, tecnologia: 0, lideranca: 2, manipulacao: 1, medicina: 0 };
+        pj1.relacionamentos.pjAncora = "Glenn Rhee";
+        pj1.relacionamentos.pnjAncora = "Hershel Greene";
+        pj1.tagsTemporarias = ["De vigia"];
+        pj1.armas[0] = { id: gerarId("inv"), nome: "Revólver .357", dano: "2", bonus: "+1", alcance: "Longe", espacos: "1", municao: 6 };
+        pj1.equipamentos[0] = { id: gerarId("inv"), origem: "", nome: "Munição .357 Magnum", bonus: "0", espacos: "0.5", quantidade: 2 };
+        pj1.equipamentos[1] = { id: gerarId("inv"), origem: "", nome: "Mapa da Virgínia", bonus: "0", espacos: "0", quantidade: 1 };
+
+        const pj2 = criarPersonagemVazio("Michonne", { tipoPersonagem: "pj", visibilidade: "todos", vinculoRefugio: "principal" });
+        pj2.identificacao.arquetipo = "militar";
+        pj2.atributos = { vigor: 3, agilidade: 4, perspicacia: 3, empatia: 2 };
+        pj2.pericias = { forca: 1, "combate-proximo": 3, tolerancia: 1, mobilidade: 2, "combate-distancia": 0, furtividade: 2, reconhecimento: 1, sobrevivencia: 2, tecnologia: 0, lideranca: 0, manipulacao: 0, medicina: 0 };
+        pj2.relacionamentos.pjAncora = "Rick Grimes";
+        pj2.armas[0] = { id: gerarId("inv"), nome: "Katana", dano: "3", bonus: "+2", alcance: "Curto", espacos: "1", municao: 0 };
+        pj2.vida.atual = 2;
+
+        const pj3 = criarPersonagemVazio("Glenn Rhee", { tipoPersonagem: "pj", visibilidade: "todos", vinculoRefugio: "principal" });
+        pj3.identificacao.arquetipo = "fora-da-lei";
+        pj3.atributos = { vigor: 2, agilidade: 4, perspicacia: 4, empatia: 3 };
+        pj3.pericias = { forca: 0, "combate-proximo": 1, tolerancia: 1, mobilidade: 2, "combate-distancia": 1, furtividade: 2, reconhecimento: 2, sobrevivencia: 1, tecnologia: 1, lideranca: 0, manipulacao: 1, medicina: 0 };
+        pj3.relacionamentos.pjAncora = "Rick Grimes";
+        pj3.armas[0] = { id: gerarId("inv"), nome: "Pistola", dano: "2", bonus: "+1", alcance: "Perto", espacos: "1", municao: 5 };
+        pj3.equipamentos[0] = { id: gerarId("inv"), origem: "", nome: "Munição 9mm", bonus: "0", espacos: "0.5", quantidade: 2 };
+        pj3.veiculos = [{ id: gerarId("inv"), nome: "Ford F-150", bonus: "Cabine dupla", espacos: "0", observacoes: "Estacionada no celeiro." }];
+
+        base.personagens = [pj1, pj2, pj3];
+        base.frotaVeiculos = [{
+            id: gerarId("vei"),
+            nome: "Ford F-150",
+            tipoCombustivel: "Gasolina",
+            combustivelAtual: 4,
+            combustivelMax: 6,
+            integridade: 4,
+            integridadeMax: 4,
+            pecas: [{ id: gerarId("peca"), nome: "Bateria automotiva", estado: "ok" }, { id: gerarId("peca"), nome: "Radiador", estado: "danificada" }],
+            ocupantesIds: [pj1.id, pj3.id],
+            carga: [{ id: gerarId("crg"), nome: "Galão de reserva", quantidade: 1 }],
+            local: "Refúgio",
+            notas: "Veículo principal de expedição."
+        }];
+        base.viagens.registros = [{
+            id: gerarId("reg"),
+            mapa: "virginia",
+            coordenada: "F6",
+            dia: 1,
+            local: "Fazenda Greene",
+            terreno: "Campo / Fazenda",
+            ameaca: "2",
+            descricao: "Base estabelecida com acesso a água de poço e celeiro amplo.",
+            visibilidade: "todos"
+        }];
+        base.historicoSessao = [
+            { id: gerarId("log"), timestamp: Date.now() - 3600000, hora: "17:00", dia: 4, categoria: "viagem", autor: "Mestre", texto: "Grupo retornou da rodovia com suprimentos antes do anoitecer.", destaque: true, visibilidade: "todos" }
+        ];
+        base.cronicaNotasPorDia = { 4: "Tensão crescente ao redor da cerca norte." };
+        return normalizarCampanha(base);
+    }
+
     function criarSlug(nome) {
         return String(nome || "campanha")
             .normalize("NFD")
@@ -816,8 +1101,191 @@ window.TWDCampanha = window.TWDCampanha || {};
         URL.revokeObjectURL(url);
     }
 
-    function exportarCampanhaJSON(campanha) {
-        baixarJSON(campanha, `campanha-twd-${criarSlug(campanha.nomeCampanha)}-dia${campanha.diaAtual}.json`);
+    function coletarUrlsUploadsCampanha(obj) {
+        const urls = new Set();
+        const rx = /\/uploads\/(cenarios|pnjs|audio|itens)\/([a-zA-Z0-9._-]+)/g;
+        const visitados = new WeakSet();
+        const visitar = (val) => {
+            if (typeof val === "string") {
+                let m;
+                rx.lastIndex = 0;
+                while ((m = rx.exec(val)) !== null) {
+                    urls.add(`/uploads/${m[1]}/${m[2]}`);
+                }
+                return;
+            }
+            if (!val || typeof val !== "object" || visitados.has(val)) return;
+            visitados.add(val);
+            if (Array.isArray(val)) {
+                for (let i = 0; i < val.length; i++) visitar(val[i]);
+            } else {
+                for (const k of Object.keys(val)) visitar(val[k]);
+            }
+        };
+        if (obj) visitar(obj);
+        return Array.from(urls);
+    }
+
+    function substituirUrlsCampanha(obj, mapa) {
+        const chaves = Object.keys(mapa || {});
+        if (chaves.length === 0) return obj;
+        const rx = /\/uploads\/(cenarios|pnjs|audio|itens)\/([a-zA-Z0-9._-]+)/g;
+        const transformar = (val) => {
+            if (typeof val === "string") {
+                if (!val.includes("/uploads/")) return val;
+                return val.replace(rx, (match) => (Object.prototype.hasOwnProperty.call(mapa, match) ? mapa[match] : match));
+            }
+            if (!val || typeof val !== "object") return val;
+            if (Array.isArray(val)) return val.map(transformar);
+            const out = {};
+            for (const k of Object.keys(val)) {
+                out[k] = transformar(val[k]);
+            }
+            return out;
+        };
+        return transformar(obj);
+    }
+
+    function blobParaDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () => reject(new Error("Falha ao ler mídia."));
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async function dataUrlParaBlob(dataUrl) {
+        const resp = await fetch(dataUrl);
+        return await resp.blob();
+    }
+
+    async function empacotarMidiasParaExportacao(campanha, { maxBytesPorMidia = 10 * 1024 * 1024 } = {}) {
+        const urls = coletarUrlsUploadsCampanha(campanha);
+        const pacote = JSON.parse(JSON.stringify(campanha));
+        if (urls.length === 0 || !window.location?.protocol?.startsWith("http")) {
+            return { pacote, totalMidias: 0, falhas: 0 };
+        }
+        const midias = {};
+        let totalMidias = 0;
+        let falhas = 0;
+        for (const url of urls) {
+            const m = url.match(/^\/uploads\/(cenarios|pnjs|audio|itens)\/([a-zA-Z0-9._-]+)$/);
+            if (!m) continue;
+            try {
+                const resp = await fetch(url, { cache: "no-store" });
+                if (!resp.ok) { falhas++; continue; }
+                const blob = await resp.blob();
+                if (blob.size > maxBytesPorMidia) { falhas++; continue; }
+                const dataUrl = await blobParaDataUrl(blob);
+                midias[url] = { categoria: m[1], nome: m[2], mime: blob.type || "application/octet-stream", dataUrl };
+                totalMidias++;
+            } catch (_e) {
+                falhas++;
+            }
+        }
+        if (totalMidias > 0) {
+            pacote.versaoPacotePortatil = 1;
+            pacote._midiasEmbutidas = midias;
+        }
+        return { pacote, totalMidias, falhas };
+    }
+
+    async function desempacotarMidiasNaImportacao(parsed) {
+        const midias = parsed?._midiasEmbutidas;
+        if (!midias || typeof midias !== "object") {
+            return { objeto: parsed, restauradasLan: 0, embutidasOffline: 0 };
+        }
+        const ehHttp = Boolean(window.location?.protocol?.startsWith("http"));
+        const token = window.TWDCampanha?.lanWs?.obterUploadToken?.() || "";
+        const mapa = {};
+        let restauradasLan = 0;
+        let embutidasOffline = 0;
+
+        for (const [urlAntiga, entry] of Object.entries(midias)) {
+            if (!entry || typeof entry.dataUrl !== "string" || !entry.dataUrl.startsWith("data:")) continue;
+            let novaUrl = "";
+            if (ehHttp) {
+                try {
+                    const blob = await dataUrlParaBlob(entry.dataUrl);
+                    const cat = ["cenarios", "pnjs", "audio", "itens"].includes(entry.categoria) ? entry.categoria : "cenarios";
+                    const nome = encodeURIComponent(String(entry.nome || "midia.png"));
+                    const headers = { "Content-Type": entry.mime || blob.type || "application/octet-stream" };
+                    if (token) headers["x-twd-gm-token"] = token;
+                    const resp = await fetch(`/api/upload?categoria=${cat}&nome=${nome}`, {
+                        method: "POST",
+                        headers,
+                        body: blob
+                    });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        if (data?.ok && data.url) {
+                            novaUrl = data.url;
+                            restauradasLan++;
+                        }
+                    }
+                } catch (_e) { /* fallback para dataUrl */ }
+            }
+            if (!novaUrl) {
+                novaUrl = entry.dataUrl;
+                embutidasOffline++;
+            }
+            mapa[urlAntiga] = novaUrl;
+        }
+
+        const copia = { ...parsed };
+        delete copia._midiasEmbutidas;
+        delete copia.versaoPacotePortatil;
+        return {
+            objeto: substituirUrlsCampanha(copia, mapa),
+            restauradasLan,
+            embutidasOffline
+        };
+    }
+
+    const cacheMidiasWebRTC = new Map();
+
+    async function resolverMidiasUploadParaWebRTC(payload, { maxBytesPorMidia = 450000 } = {}) {
+        if (!payload || typeof payload !== "object" || !window.location?.protocol?.startsWith("http")) {
+            return payload;
+        }
+        const urls = coletarUrlsUploadsCampanha(payload);
+        if (urls.length === 0) return payload;
+        const mapa = {};
+        for (const url of urls) {
+            if (cacheMidiasWebRTC.has(url)) {
+                const cached = cacheMidiasWebRTC.get(url);
+                if (cached) mapa[url] = cached;
+                continue;
+            }
+            if (url.startsWith("/uploads/audio/")) {
+                // Evita saturar DataChannel com áudios grandes
+                cacheMidiasWebRTC.set(url, null);
+                continue;
+            }
+            try {
+                const resp = await fetch(url, { cache: "no-store" });
+                if (!resp.ok) { cacheMidiasWebRTC.set(url, null); continue; }
+                const blob = await resp.blob();
+                if (blob.size > maxBytesPorMidia) { cacheMidiasWebRTC.set(url, null); continue; }
+                const dataUrl = await blobParaDataUrl(blob);
+                cacheMidiasWebRTC.set(url, dataUrl);
+                mapa[url] = dataUrl;
+            } catch (_e) {
+                cacheMidiasWebRTC.set(url, null);
+            }
+        }
+        return Object.keys(mapa).length > 0 ? substituirUrlsCampanha(payload, mapa) : payload;
+    }
+
+    async function exportarCampanhaJSON(campanha, { incluirMidias = true } = {}) {
+        if (!incluirMidias) {
+            baixarJSON(campanha, `campanha-twd-${criarSlug(campanha.nomeCampanha)}-dia${campanha.diaAtual}.json`);
+            return { totalMidias: 0, falhas: 0 };
+        }
+        const res = await empacotarMidiasParaExportacao(campanha);
+        baixarJSON(res.pacote, `campanha-twd-${criarSlug(campanha.nomeCampanha)}-dia${campanha.diaAtual}.json`);
+        return { totalMidias: res.totalMidias, falhas: res.falhas };
     }
 
     function exportarPersonagemJSON(pj) {
@@ -834,14 +1302,24 @@ window.TWDCampanha = window.TWDCampanha || {};
      * - Registro de Viagem avulso (twd-rpg-registro-viagem-v1)
      */
     async function importarArquivoJSON(arquivo, campanhaAtual) {
-        const parsed = JSON.parse(await arquivo.text());
+        let parsed = JSON.parse(await arquivo.text());
         if (!parsed || typeof parsed !== "object") {
             throw new Error("Arquivo JSON inválido.");
         }
 
+        let infoMidias = "";
+        if (parsed._midiasEmbutidas && typeof parsed._midiasEmbutidas === "object") {
+            const resMid = await desempacotarMidiasNaImportacao(parsed);
+            parsed = resMid.objeto;
+            const partes = [];
+            if (resMid.restauradasLan > 0) partes.push(`${resMid.restauradasLan} mídia(s) restaurada(s) no servidor LAN`);
+            if (resMid.embutidasOffline > 0) partes.push(`${resMid.embutidasOffline} mídia(s) embutida(s) offline`);
+            if (partes.length > 0) infoMidias = ` (${partes.join(", ")})`;
+        }
+
         // 1. Campanha completa
         if (parsed.versaoCampanha === 1 || (parsed.refugio && parsed.viagens && Array.isArray(parsed.personagens))) {
-            return { tipo: "campanha", campanha: normalizarCampanha(parsed), mensagem: "Campanha completa importada!" };
+            return { tipo: "campanha", campanha: normalizarCampanha(parsed), mensagem: `Campanha completa importada${infoMidias}!` };
         }
 
         // 2. Pacote multi-fichas v2
@@ -963,6 +1441,12 @@ window.TWDCampanha = window.TWDCampanha || {};
                 const naoPodeAgir = Boolean(l.naoPodeAgir) || cod === "56" || /n[aã]o\s+pode\s+agir/i.test(penStr);
                 const morteImediata = Boolean(l.morteImediata) || ["63", "64", "65", "66"].includes(cod) || /morre/i.test(penStr);
                 if (morteImediata) mortFlag = true;
+                const limStr = String(l.limite ?? ref.limite ?? "—");
+                const letalFlag = l.letal !== undefined ? Boolean(l.letal) : Boolean(ref.letal);
+                const estimarLim = (s) => (/minuto/i.test(s) ? 10 : (/hora/i.test(s) ? 240 : (/dia/i.test(s) ? 2880 : 0)));
+                const limMin = Number.isFinite(Number(l.minutosLimiteRestantes))
+                    ? Math.max(0, Math.round(Number(l.minutosLimiteRestantes)))
+                    : ((letalFlag && !l.estabilizada && !morteImediata) ? estimarLim(limStr) : 0);
                 return {
                     id: l.id || gerarId("les"),
                     codigo: cod,
@@ -971,10 +1455,12 @@ window.TWDCampanha = window.TWDCampanha || {};
                     penalidadeNum: penNum,
                     naoPodeAgir,
                     morteImediata,
-                    letal: l.letal !== undefined ? Boolean(l.letal) : Boolean(ref.letal),
+                    letal: letalFlag,
                     estabilizada: Boolean(l.estabilizada),
                     equipamento: String(l.equipamento ?? ref.equipamento ?? "—"),
-                    limite: String(l.limite ?? ref.limite ?? "—"),
+                    limite: limStr,
+                    minutosLimiteRestantes: limMin,
+                    alertaFatalEmitido: Boolean(l.alertaFatalEmitido),
                     recuperacao: String(l.recuperacao ?? ref.recuperacao ?? "—"),
                     minutosRestantes: Math.max(0, Math.round(Number(l.minutosRestantes) || 0)),
                     aplicadaDia: Math.max(1, parseInt(l.aplicadaDia, 10) || 1),
@@ -1007,6 +1493,10 @@ window.TWDCampanha = window.TWDCampanha || {};
                     estabilizada: false,
                     equipamento: String(ref.equipamento || "—"),
                     limite: String(ref.limite || "—"),
+                    minutosLimiteRestantes: (Boolean(ref.letal) && !morteImediata)
+                        ? (/minuto/i.test(String(ref.limite || "")) ? 10 : (/hora/i.test(String(ref.limite || "")) ? 240 : (/dia/i.test(String(ref.limite || "")) ? 2880 : 0)))
+                        : 0,
+                    alertaFatalEmitido: false,
                     recuperacao: rec,
                     minutosRestantes: minRec,
                     aplicadaDia: 1,
@@ -1106,7 +1596,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                 }))
             : [];
 
-        const modoAudioMesa = obj.modoAudioMesa === "todos" ? "todos" : "centralizado";
+        const modoAudioMesa = ["centralizado", "segunda-tela", "todos"].includes(obj.modoAudioMesa) ? obj.modoAudioMesa : "centralizado";
         const loopsAtivos = [];
         const vistosLoop = new Set();
 
@@ -1400,10 +1890,19 @@ window.TWDCampanha = window.TWDCampanha || {};
         obterNomeArquivoVinculado,
         gravarNoArquivoVinculado,
         carregarCampanhaAtiva,
+        carregarCampanhaPorId,
         listarCampanhas,
+        excluirCampanha,
+        duplicarCampanha,
+        criarCampanhaDemonstracao,
         exportarCampanhaJSON,
         exportarPersonagemJSON,
-        importarArquivoJSON
+        importarArquivoJSON,
+        coletarUrlsUploadsCampanha,
+        substituirUrlsCampanha,
+        empacotarMidiasParaExportacao,
+        desempacotarMidiasNaImportacao,
+        resolverMidiasUploadParaWebRTC
     };
 
 })(window.TWDCampanha);

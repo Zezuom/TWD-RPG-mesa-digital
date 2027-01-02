@@ -48,7 +48,53 @@ window.TWDCampanha = window.TWDCampanha || {};
         return `${mm}:${ss}`;
     }
 
-    function tocarSomAlertaTimer() {
+    function popularSeletorSomTimer() {
+        const sel = document.getElementById("timer-som-alerta");
+        if (!sel) return;
+        const valAtual = sel.value || "bipe";
+        sel.innerHTML = "";
+        const optBipe = document.createElement("option");
+        optBipe.value = "bipe";
+        optBipe.textContent = "Bipe sintético (padrão)";
+        sel.appendChild(optBipe);
+
+        const faixas = getCampMestre()?.ambienciaSonora?.faixasCustom || [];
+        if (Array.isArray(faixas) && faixas.length > 0) {
+            const grp = document.createElement("optgroup");
+            grp.label = "Sons do Soundboard";
+            const ordenadas = [...faixas].sort((a, b) => (a.tipo === "sfx" ? -1 : 1) - (b.tipo === "sfx" ? -1 : 1));
+            ordenadas.forEach(f => {
+                if (!f || !f.id || !f.url) return;
+                const o = document.createElement("option");
+                o.value = f.id;
+                o.textContent = `${f.nome || "Som"}${f.tipo === "sfx" ? " (SFX)" : " (Loop)"}`;
+                grp.appendChild(o);
+            });
+            if (grp.children.length > 0) sel.appendChild(grp);
+        }
+        if (Array.from(sel.options).some(o => o.value === valAtual)) {
+            sel.value = valAtual;
+        }
+        const chk = document.getElementById("timer-alerta-sonoro");
+        const desab = chk ? !chk.checked : false;
+        sel.disabled = desab;
+        const btnTestar = document.getElementById("btn-timer-testar-som");
+        if (btnTestar) btnTestar.disabled = desab;
+    }
+
+    function tocarSomAlertaTimer(somId = "bipe") {
+        const id = String(somId || "bipe");
+        if (!id || id === "silencioso") return;
+        if (id !== "bipe") {
+            const camp = getCamp();
+            const faixa = (camp?.ambienciaSonora?.faixasCustom || []).find(f => f && (f.id === id || f.url === id));
+            if (faixa) {
+                if (ns.permissions.ehMestre()) {
+                    ns.cenarios?.dispararEfeitoAmbiencia?.(faixa.id);
+                }
+                return;
+            }
+        }
         try {
             const Ctx = window.AudioContext || window.webkitAudioContext;
             if (!Ctx) return;
@@ -74,29 +120,71 @@ window.TWDCampanha = window.TWDCampanha || {};
     }
 
     function avancarRecuperacaoLesoes(camp, deltaMin) {
-        if (!camp || deltaMin <= 0 || !Array.isArray(camp.personagens)) return;
+        if (!camp || deltaMin <= 0 || !Array.isArray(camp.personagens)) return false;
+        let algumMudou = false;
+        const estimarLimite = (limStr) => {
+            if (ns.regras?.estimarMinutosLimiteFatal) return ns.regras.estimarMinutosLimiteFatal(limStr);
+            const s = String(limStr || "");
+            if (/minuto/i.test(s)) return 10;
+            if (/hora/i.test(s)) return 240;
+            if (/dia/i.test(s)) return 2880;
+            return 0;
+        };
+        const formatarLim = (m) => ns.regras?.formatarTempoLimiteFatal ? ns.regras.formatarTempoLimiteFatal(m) : `${Math.max(0, Math.round(m))}min`;
         camp.personagens.forEach(pj => {
             const lista = pj?.vida?.lesoesAtivas;
             if (!Array.isArray(lista) || lista.length === 0) return;
             let mudou = false;
+            const nomePj = pj.identificacao?.nome || "PJ";
             lista.forEach(les => {
-                if (!les || les.morteImediata || les.minutosRestantes <= 0) return;
-                if (les.letal && !les.estabilizada) return;
+                if (!les || les.morteImediata) return;
+                if (les.letal && !les.estabilizada) {
+                    const baseLim = Number.isFinite(Number(les.minutosLimiteRestantes))
+                        ? Number(les.minutosLimiteRestantes)
+                        : estimarLimite(les.limite);
+                    if (baseLim <= 0) return;
+                    const antesLim = baseLim;
+                    les.minutosLimiteRestantes = Math.max(0, baseLim - deltaMin);
+                    if (les.minutosLimiteRestantes !== antesLim) mudou = true;
+                    const limiarUrg = /minuto/i.test(String(les.limite || "")) ? 5 : 60;
+                    if (les.minutosLimiteRestantes > 0 && les.minutosLimiteRestantes <= limiarUrg && !les.alertaFatalEmitido) {
+                        les.alertaFatalEmitido = true;
+                        mudou = true;
+                        ns.imersao?.registrarLog(
+                            "vida",
+                            `ALERTA FATAL: ${nomePj} tem ${formatarLim(les.minutosLimiteRestantes)} para estabilizar "${les.nome}"!`,
+                            { destaque: true }
+                        );
+                    }
+                    if (antesLim > 0 && les.minutosLimiteRestantes === 0) {
+                        pj.vida.morto = true;
+                        mudou = true;
+                        ns.imersao?.registrarLog(
+                            "vida",
+                            `ÓBITO: ${nomePj} morreu por "${les.nome}" (prazo fatal esgotado)!`,
+                            { destaque: true }
+                        );
+                    }
+                    return;
+                }
+                if (les.minutosRestantes <= 0) return;
                 const antes = les.minutosRestantes;
                 les.minutosRestantes = Math.max(0, les.minutosRestantes - deltaMin);
                 if (les.minutosRestantes !== antes) mudou = true;
                 if (antes > 0 && les.minutosRestantes === 0) {
                     ns.imersao?.registrarLog(
                         "vida",
-                        `Lesão "${les.nome}" de ${pj.identificacao?.nome || "PJ"} completou o tempo de recuperação (pronta para cura)!`,
+                        `Lesão "${les.nome}" de ${nomePj} completou o tempo de recuperação (pronta para cura)!`,
                         { destaque: true }
                     );
                 }
             });
             if (mudou) {
+                algumMudou = true;
                 ns.app.emitirPatch("personagem", pj.id, "vida", pj.vida);
             }
         });
+        return algumMudou;
     }
 
     function avancarProjetosPorDias(camp, dias) {
@@ -129,8 +217,6 @@ window.TWDCampanha = window.TWDCampanha || {};
         const horaStr = formatarHora(min);
         const per = formatarPeriodo(min);
 
-        const inpDia = document.getElementById("input-dia-atual");
-        if (inpDia && document.activeElement !== inpDia) inpDia.value = String(dia);
         const elTopoDia = document.getElementById("topo-dia-texto");
         if (elTopoDia) elTopoDia.textContent = String(dia);
 
@@ -357,6 +443,8 @@ window.TWDCampanha = window.TWDCampanha || {};
             const novoMin = ((totalAtual % 1440) + 1440) % 1440;
 
             const diaAnt = Math.max(1, parseInt(camp.diaAtual, 10) || 1);
+            const minAnt = Number.isFinite(Number(camp.horaMinutos)) ? Math.max(0, Math.min(1439, Math.floor(Number(camp.horaMinutos)))) : 480;
+            const deltaMin = Math.max(0, ((novoDia - 1) * 1440 + novoMin) - ((diaAnt - 1) * 1440 + minAnt));
             let concluidos = [];
             if (novoDia > diaAnt) {
                 concluidos = avancarProjetosPorDias(camp, novoDia - diaAnt);
@@ -365,12 +453,28 @@ window.TWDCampanha = window.TWDCampanha || {};
             }
             camp.diaAtual = novoDia;
             camp.horaMinutos = novoMin;
+            let mudouLesao = false;
+            if (deltaMin > 0) {
+                mudouLesao = avancarRecuperacaoLesoes(camp, deltaMin);
+            }
             t.restanteRealSegundos = Math.ceil(restante);
             ns.app.emitirPatch("campanha", "", "horaMinutos", novoMin);
             if (novoDia > diaAnt) ns.app.emitirPatch("campanha", "", "diaAtual", novoDia);
             ns.app.emitirPatch("campanha", "", "timerProporcional", t);
 
             if (restante <= 0) {
+                const diaAlvoFinal = Math.max(1, parseInt(t.diaAlvo, 10) || diaAnt);
+                const minAlvoFinal = Math.max(0, Math.min(1439, parseInt(t.minutoAlvo, 10) || 0));
+                const deltaFinal = Math.max(0, ((diaAlvoFinal - 1) * 1440 + minAlvoFinal) - ((camp.diaAtual - 1) * 1440 + camp.horaMinutos));
+                if (diaAlvoFinal > camp.diaAtual) {
+                    concluidos.push(...avancarProjetosPorDias(camp, diaAlvoFinal - camp.diaAtual));
+                    ns.app.emitirPatch("refugio", "", "projetosAtuais", camp.refugio.projetosAtuais);
+                }
+                camp.diaAtual = diaAlvoFinal;
+                camp.horaMinutos = minAlvoFinal;
+                if (deltaFinal > 0) {
+                    mudouLesao = avancarRecuperacaoLesoes(camp, deltaFinal) || mudouLesao;
+                }
                 t.ativo = false;
                 t.pausado = false;
                 t.restanteRealSegundos = 0;
@@ -381,6 +485,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                     diaAtual: camp.diaAtual,
                     horaMinutos: camp.horaMinutos,
                     tocarAlertaSonoro: t.tocarAlertaSonoro !== false,
+                    alertaSomId: t.alertaSomId || "bipe",
                     projetosProntos: concluidos,
                     timerProporcional: t
                 });
@@ -389,8 +494,14 @@ window.TWDCampanha = window.TWDCampanha || {};
                     `Timer finalizado: "${t.tituloEvento || "Evento"}" (Dia ${camp.diaAtual} - ${formatarHora(camp.horaMinutos)})`,
                     { destaque: true }
                 );
+                if (mudouLesao && !document.activeElement?.closest("#vista-personagens input, #vista-personagens textarea, #vista-personagens select")) {
+                    ns.personagens?.renderizar?.();
+                }
                 ns.app.agendarSalvamento();
                 return;
+            }
+            if (mudouLesao && !document.activeElement?.closest("#vista-personagens input, #vista-personagens textarea, #vista-personagens select")) {
+                ns.personagens?.renderizar?.();
             }
             atualizarDomRelogioLeve();
         }, 1000);
@@ -408,6 +519,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         const minutoAlvo = parseHHMM(horaAlvoStr, 1080);
         const diaSeg = Boolean(document.getElementById("timer-dia-seguinte")?.checked);
         const tocarAlertaSonoro = Boolean(document.getElementById("timer-alerta-sonoro")?.checked);
+        const alertaSomId = String(document.getElementById("timer-som-alerta")?.value || "bipe");
 
         const diaInicial = Math.max(1, parseInt(camp.diaAtual, 10) || 1);
         const minutoInicial = Number.isFinite(Number(camp.horaMinutos)) ? Math.floor(Number(camp.horaMinutos)) : 480;
@@ -424,7 +536,8 @@ window.TWDCampanha = window.TWDCampanha || {};
                 minutoInicial,
                 diaAlvo,
                 minutoAlvo,
-                tocarAlertaSonoro
+                tocarAlertaSonoro,
+                alertaSomId
             });
         } else {
             camp.timerProporcional = {
@@ -440,6 +553,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                 tempoDecorridoBaseSeg: 0,
                 retomadoEmMs: Date.now(),
                 tocarAlertaSonoro,
+                alertaSomId,
                 concluidoEm: 0
             };
             ns.app.emitirPatch("campanha", "", "timerProporcional", camp.timerProporcional);
@@ -547,7 +661,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             camp.horaMinutos = alertaFinalizado.horaMinutos;
         }
         if (msg.tocarAlertaSonoro !== false) {
-            tocarSomAlertaTimer();
+            tocarSomAlertaTimer(msg.alertaSomId || camp?.timerProporcional?.alertaSomId || "bipe");
         }
         atualizarDomRelogioLeve();
         ns.refugio?.renderizar();
@@ -561,6 +675,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         const inpManualHora = document.getElementById("escudo-manual-hora");
         if (inpManualDia && document.activeElement !== inpManualDia) inpManualDia.value = String(camp.diaAtual || 1);
         if (inpManualHora && document.activeElement !== inpManualHora) inpManualHora.value = formatarHora(camp.horaMinutos ?? 480);
+        popularSeletorSomTimer();
         atualizarDomRelogioLeve();
         if (camp.timerProporcional?.ativo && !camp.timerProporcional.pausado && !modoEhLan() && ns.permissions.ehMestre()) {
             iniciarLoopLocalSeNecessario();
@@ -579,6 +694,17 @@ window.TWDCampanha = window.TWDCampanha || {};
         });
 
         document.getElementById("btn-timer-iniciar")?.addEventListener("click", iniciarTimer);
+        document.getElementById("timer-alerta-sonoro")?.addEventListener("change", (e) => {
+            const desab = !e.target.checked;
+            const sel = document.getElementById("timer-som-alerta");
+            const btn = document.getElementById("btn-timer-testar-som");
+            if (sel) sel.disabled = desab;
+            if (btn) btn.disabled = desab;
+        });
+        document.getElementById("btn-timer-testar-som")?.addEventListener("click", () => {
+            const somId = document.getElementById("timer-som-alerta")?.value || "bipe";
+            tocarSomAlertaTimer(somId);
+        });
         document.getElementById("btn-timer-pausar")?.addEventListener("click", alternarPausaTimer);
         document.getElementById("btn-timer-mais-min")?.addEventListener("click", () => adicionarTempoTimer(60));
         document.getElementById("btn-timer-cancelar")?.addEventListener("click", cancelarTimer);
@@ -602,7 +728,8 @@ window.TWDCampanha = window.TWDCampanha || {};
         definirDiaHoraExatos,
         aoReceberTimerTick,
         aoFinalizarTimer,
-        tocarSomAlertaTimer
+        tocarSomAlertaTimer,
+        atualizarOpcoesSomTimer: popularSeletorSomTimer
     };
 
 })(window.TWDCampanha);

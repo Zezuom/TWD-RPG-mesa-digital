@@ -114,6 +114,93 @@ window.TWDCampanha = window.TWDCampanha || {};
         return 0;
     }
 
+    function estimarMinutosLimiteFatal(limiteStr) {
+        const s = String(limiteStr || "");
+        if (/minuto/i.test(s)) return 10;      // 10 minutos
+        if (/hora/i.test(s)) return 240;       // 4 horas
+        if (/dia/i.test(s)) return 2880;       // 2 dias
+        return 0;
+    }
+
+    function formatarTempoLimiteFatal(minutos) {
+        const m = Math.max(0, Math.round(Number(minutos) || 0));
+        if (m <= 0) return "PRAZO ESGOTADO";
+        if (m < 60) return `${m}min`;
+        if (m < 1440) {
+            const h = Math.floor(m / 60);
+            const remM = m % 60;
+            return remM > 0 ? `${h}h ${remM}min` : `${h}h`;
+        }
+        const dias = Math.floor(m / 1440);
+        const remH = Math.floor((m % 1440) / 60);
+        return remH > 0 ? `${dias}d ${remH}h` : `${dias}d`;
+    }
+
+    function ehLimiteFatalUrgente(les) {
+        if (!les || !les.letal || les.estabilizada || les.morteImediata) return false;
+        const limMin = Number.isFinite(Number(les.minutosLimiteRestantes))
+            ? Number(les.minutosLimiteRestantes)
+            : estimarMinutosLimiteFatal(les.limite);
+        if (limMin <= 0) return true;
+        const limiar = /minuto/i.test(String(les.limite || "")) ? 5 : 60;
+        return limMin <= limiar;
+    }
+
+    function encontrarMunicaoCompativelNoInventario(calibreStr, equipamentos) {
+        const bruto = String(calibreStr || "").trim();
+        if (!bruto || !Array.isArray(equipamentos)) return [];
+        const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const calNorm = norm(bruto);
+        const partes = calNorm.split(/[/,]+/).map(p => p.trim()).filter(Boolean);
+        const tokens = [];
+        partes.forEach(p => {
+            if (p.includes("9mm")) tokens.push("9mm");
+            else if (p.includes("45")) tokens.push(".45", "45 acp");
+            else if (p.includes("223")) tokens.push(".223", "223");
+            else if (p.includes("22")) tokens.push(".22", "22 lr");
+            else if (p.includes("38")) tokens.push(".38", "38 especial");
+            else if (p.includes("357")) tokens.push(".357", "357");
+            else if (p.includes("308")) tokens.push(".308", "308");
+            else if (p.includes("5.56")) tokens.push("5.56");
+            else if (p.includes("7.62")) tokens.push("7.62");
+            else if (p.includes("calibre 12") || p === "12") tokens.push("calibre 12");
+            else if (p.includes("calibre 20") || p === "20") tokens.push("calibre 20");
+            else if (p.includes("flecha")) tokens.push("flecha");
+            else if (p.includes("virote")) tokens.push("virote");
+            else if (p.includes("combustiv")) tokens.push("combustiv", "gasolina", "diesel", "etanol");
+            else if (p.includes("granada")) tokens.push("granada");
+            else if (p.includes("foguete")) tokens.push("foguete");
+            else if (p.length >= 2) tokens.push(p);
+        });
+        if (tokens.length === 0) return [];
+        const achados = [];
+        equipamentos.forEach((item, index) => {
+            const nome = String(item?.nome || "").trim();
+            if (!nome) return;
+            const n = norm(nome);
+            if (tokens.some(t => n.includes(t))) {
+                achados.push({
+                    index,
+                    item,
+                    nome,
+                    quantidade: Math.max(1, parseInt(item.quantidade, 10) || 1)
+                });
+            }
+        });
+        return achados;
+    }
+
+    function classificarAlimentoBebida(itemObj, detalhes) {
+        const txt = String(`${itemObj?.nome || ""} ${detalhes?.descricao || ""}`)
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+        if (/\bagua\b|refrigerante|coca|pepsi|redbull|\bcha\b|isotonic|suco|\bcafe\b|leite|cerveja|vinho|bebida/.test(txt)) {
+            return "agua";
+        }
+        return "racoes";
+    }
+
     function formatarTempoRestanteLesao(minutos) {
         const m = Math.max(0, Math.round(Number(minutos) || 0));
         if (m <= 0) return "Pronta p/ cura";
@@ -130,6 +217,8 @@ window.TWDCampanha = window.TWDCampanha || {};
         const penStr = String(lesaoTabela?.penalidade || "—");
         const parsed = parsePenalidadeLesao(penStr, cod);
         const rec = String(lesaoTabela?.recuperacao || "—");
+        const letal = Boolean(lesaoTabela?.letal);
+        const limStr = String(lesaoTabela?.limite || "—");
         return {
             id: (ns.db?.gerarId ? ns.db.gerarId("les") : `les-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`),
             codigo: cod,
@@ -138,10 +227,12 @@ window.TWDCampanha = window.TWDCampanha || {};
             penalidadeNum: parsed.penalidadeNum,
             naoPodeAgir: parsed.naoPodeAgir,
             morteImediata: parsed.morteImediata,
-            letal: Boolean(lesaoTabela?.letal),
+            letal,
             estabilizada: false,
             equipamento: String(lesaoTabela?.equipamento || "—"),
-            limite: String(lesaoTabela?.limite || "—"),
+            limite: limStr,
+            minutosLimiteRestantes: (letal && !parsed.morteImediata) ? estimarMinutosLimiteFatal(limStr) : 0,
+            alertaFatalEmitido: false,
             recuperacao: rec,
             minutosRestantes: estimarMinutosRecuperacao(rec),
             aplicadaDia: Math.max(1, parseInt(dia, 10) || 1),
@@ -155,6 +246,9 @@ window.TWDCampanha = window.TWDCampanha || {};
         let naoPodeAgir = false;
         let morto = Boolean(vidaObj?.morto);
         let temLetalInstavel = false;
+        let temLimiteFatalUrgente = false;
+        let prazoFatalEsgotado = false;
+        let menorLimiteFatalMin = null;
 
         lista.forEach(l => {
             if (!l) return;
@@ -162,7 +256,20 @@ window.TWDCampanha = window.TWDCampanha || {};
             if (num < 0) penalidadeTotal += num;
             if (l.naoPodeAgir) naoPodeAgir = true;
             if (l.morteImediata) morto = true;
-            if (l.letal && !l.estabilizada && !l.morteImediata) temLetalInstavel = true;
+            if (l.letal && !l.estabilizada && !l.morteImediata) {
+                temLetalInstavel = true;
+                const limMin = Number.isFinite(Number(l.minutosLimiteRestantes))
+                    ? Math.max(0, Number(l.minutosLimiteRestantes))
+                    : estimarMinutosLimiteFatal(l.limite);
+                if (limMin <= 0 && /minuto|hora|dia/i.test(String(l.limite || ""))) {
+                    prazoFatalEsgotado = true;
+                    morto = true;
+                }
+                if (menorLimiteFatalMin === null || limMin < menorLimiteFatalMin) {
+                    menorLimiteFatalMin = limMin;
+                }
+                if (ehLimiteFatalUrgente(l)) temLimiteFatalUrgente = true;
+            }
         });
 
         const penalidadeAbs = Math.abs(penalidadeTotal);
@@ -170,7 +277,13 @@ window.TWDCampanha = window.TWDCampanha || {};
         if (morto) partes.push("MORTO");
         else if (naoPodeAgir) partes.push("COMA — Não pode agir");
         if (penalidadeAbs > 0) partes.push(`${penalidadeTotal} dados em rolagens`);
-        if (temLetalInstavel) partes.push("Lesão LETAL não estabilizada");
+        if (temLetalInstavel) {
+            if (menorLimiteFatalMin !== null && menorLimiteFatalMin > 0) {
+                partes.push(`Prazo fatal: ${formatarTempoLimiteFatal(menorLimiteFatalMin)}${temLimiteFatalUrgente ? "!" : ""}`);
+            } else if (!prazoFatalEsgotado) {
+                partes.push("Lesão LETAL não estabilizada");
+            }
+        }
 
         return {
             penalidadeTotal,
@@ -178,6 +291,9 @@ window.TWDCampanha = window.TWDCampanha || {};
             naoPodeAgir,
             morto,
             temLetalInstavel,
+            temLimiteFatalUrgente,
+            prazoFatalEsgotado,
+            menorLimiteFatalMin,
             ativasCount: lista.length,
             resumo: partes.join(" • ")
         };
@@ -259,12 +375,13 @@ window.TWDCampanha = window.TWDCampanha || {};
         const temCarregador = Array.isArray(talentosSelecionados) && talentosSelecionados.includes("Carregador");
         const capacidade = Math.max(0, (parseInt(vigor, 10) || 0)) + 2 + (temCarregador ? 1 : 0);
 
-        const somar = (lista) => (Array.isArray(lista) ? lista : []).reduce((acc, it) => {
+        const somar = (lista, usarQuantidade = false) => (Array.isArray(lista) ? lista : []).reduce((acc, it) => {
             if (!it || !String(it.nome || "").trim()) return acc;
-            return acc + Math.max(0, parseNumeroFlexivel(it.espacos));
+            const qtd = usarQuantidade ? Math.max(1, parseInt(it.quantidade, 10) || 1) : 1;
+            return acc + Math.max(0, parseNumeroFlexivel(it.espacos)) * qtd;
         }, 0);
 
-        const ocupado = arredondarEspacos(somar(equipamentos) + somar(armas) + somar(armaduras));
+        const ocupado = arredondarEspacos(somar(equipamentos, true) + somar(armas, false) + somar(armaduras, false));
         return { ocupado, capacidade, temCarregador, sobrecarregado: ocupado > capacidade };
     }
 
@@ -451,6 +568,11 @@ window.TWDCampanha = window.TWDCampanha || {};
         parsePenalidadeLesao,
         estimarMinutosRecuperacao,
         formatarTempoRestanteLesao,
+        estimarMinutosLimiteFatal,
+        formatarTempoLimiteFatal,
+        ehLimiteFatalUrgente,
+        encontrarMunicaoCompativelNoInventario,
+        classificarAlimentoBebida,
         criarRegistroLesaoCritica,
         calcularImpactoLesoes,
         calcularParadasDeDados,

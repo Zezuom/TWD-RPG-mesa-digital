@@ -1472,15 +1472,19 @@ window.TWDCampanha = window.TWDCampanha || {};
     function sincronizarAudioCliente() {
         const amb = getCamp()?.ambienciaSonora;
         const ehMestre = ns.permissions.ehMestre();
-        const centralizado = (amb?.modoAudioMesa || "centralizado") === "centralizado";
-        const bloquearJogador = !ehMestre && centralizado;
+        const modo = amb?.modoAudioMesa || "centralizado";
+        const centralizado = modo === "centralizado";
+        const naSegundaTela = modo === "segunda-tela";
+        const bloquearJogador = (!ehMestre && centralizado) || naSegundaTela;
 
         const btnAtivar = document.getElementById("btn-ativar-audio-mesa");
         const boxVol = document.getElementById("audio-controles-locais");
         if (btnAtivar) {
             btnAtivar.hidden = bloquearJogador ? false : audioHabilitado;
             btnAtivar.disabled = bloquearJogador;
-            btnAtivar.textContent = bloquearJogador ? "Áudio na Mesa (Mestre)" : "Ativar Áudio da Mesa";
+            btnAtivar.textContent = naSegundaTela
+                ? "Áudio na TV (/tela)"
+                : (bloquearJogador ? "Áudio na Mesa (Mestre)" : "Ativar Áudio da Mesa");
         }
         if (boxVol) boxVol.hidden = bloquearJogador || !audioHabilitado;
         const btnMudo = document.getElementById("btn-audio-mudo");
@@ -1552,6 +1556,8 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         const chkCentral = document.getElementById("chk-audio-centralizado");
         if (chkCentral) chkCentral.checked = (amb.modoAudioMesa || "centralizado") === "centralizado";
+        const selModoAudio = document.getElementById("sel-modo-audio-mesa");
+        if (selModoAudio) selModoAudio.value = amb.modoAudioMesa || "centralizado";
 
         // Mixer de camadas ativas (volume individual + fade-out rápido)
         const boxMixer = document.getElementById("escudo-audio-mixer-ativo");
@@ -1666,6 +1672,9 @@ window.TWDCampanha = window.TWDCampanha || {};
                 });
             }
         }
+
+        // Mantém o seletor de som do Timer Proporcional sincronizado com o Soundboard
+        ns.relogio?.atualizarOpcoesSomTimer?.();
 
         // Lista de gerenciamento inline
         const listaGer = document.getElementById("escudo-audio-gerenciar-lista");
@@ -2308,6 +2317,22 @@ window.TWDCampanha = window.TWDCampanha || {};
             ns.app.definirStatus(amb.modoAudioMesa === "centralizado"
                 ? "Áudio centralizado: tocando apenas no dispositivo do Mestre."
                 : "Áudio sincronizado em todos os dispositivos conectados.");
+        });
+        document.getElementById("sel-modo-audio-mesa")?.addEventListener("change", (e) => {
+            if (!ns.permissions.ehMestre()) return;
+            const cM = getCampMestre();
+            const amb = garantirEstruturaAmbiencia(cM);
+            const v = e.target.value;
+            amb.modoAudioMesa = ["centralizado", "segunda-tela", "todos"].includes(v) ? v : "centralizado";
+            emitirAmbiencia();
+            sincronizarAudioCliente();
+            ns.app.definirStatus(
+                amb.modoAudioMesa === "segunda-tela"
+                    ? "Áudio direcionado para a Segunda Tela (/tela)."
+                    : (amb.modoAudioMesa === "centralizado"
+                        ? "Áudio centralizado no PC do Mestre."
+                        : "Áudio sincronizado em todos os dispositivos.")
+            );
         });
         document.getElementById("btn-preset-capturar-atual")?.addEventListener("click", capturarEstadoParaFormPreset);
         document.getElementById("form-preset-cena")?.addEventListener("submit", salvarNovoPresetCena);

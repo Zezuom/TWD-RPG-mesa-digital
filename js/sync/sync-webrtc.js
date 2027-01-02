@@ -310,7 +310,7 @@ window.TWDCampanha = window.TWDCampanha || {};
        Envio com Chunking <= 14 KB
     ----------------------------- */
 
-    function enviarJsonPeloCanal(dc, obj) {
+    function enviarJsonBruto(dc, obj) {
         if (!dc || dc.readyState !== "open") return false;
         const json = JSON.stringify(obj);
 
@@ -331,6 +331,29 @@ window.TWDCampanha = window.TWDCampanha || {};
                 data: slice
             }));
         }
+        return true;
+    }
+
+    let filaEnvioMidias = Promise.resolve();
+
+    function enviarJsonPeloCanal(dc, obj) {
+        if (!dc || dc.readyState !== "open") return false;
+        const precisaResolver = papel === "host" &&
+            (obj?.tipo === "FULL_SYNC" || obj?.tipo === "PATCH") &&
+            ns.db?.resolverMidiasUploadParaWebRTC &&
+            JSON.stringify(obj).includes("/uploads/");
+        if (!precisaResolver) {
+            return enviarJsonBruto(dc, obj);
+        }
+        filaEnvioMidias = filaEnvioMidias.then(async () => {
+            if (!dc || dc.readyState !== "open") return;
+            try {
+                const resolvido = await ns.db.resolverMidiasUploadParaWebRTC(obj);
+                enviarJsonBruto(dc, resolvido);
+            } catch (_e) {
+                enviarJsonBruto(dc, obj);
+            }
+        });
         return true;
     }
 
@@ -374,6 +397,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                     : camp;
                 enviarJsonPeloCanal(dcOrigem, {
                     tipo: "FULL_SYNC",
+                    pjVinculadoId: info?.pjControladoId || "",
                     campanha: payload,
                     timestamp: Date.now()
                 });
@@ -408,8 +432,11 @@ window.TWDCampanha = window.TWDCampanha || {};
         }
 
         if (msg.tipo === "FULL_SYNC" && papel === "peer") {
+            if (msg.pjVinculadoId !== undefined) {
+                ns.permissions?.definirPjVinculado?.(msg.pjVinculadoId || "");
+            }
             if (msg.campanha) {
-                callbacks.onFullSync(msg.campanha);
+                callbacks.onFullSync(msg.campanha, msg);
             }
             return;
         }
@@ -423,6 +450,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                     : camp;
                 enviarJsonPeloCanal(dcOrigem, {
                     tipo: "FULL_SYNC",
+                    pjVinculadoId: info?.pjControladoId || "",
                     campanha: payload,
                     timestamp: Date.now()
                 });
@@ -653,6 +681,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                     : camp;
                 enviarJsonPeloCanal(info.dc, {
                     tipo: "FULL_SYNC",
+                    pjVinculadoId: info.pjControladoId || "",
                     campanha: payload,
                     timestamp: Date.now()
                 });
@@ -719,10 +748,11 @@ window.TWDCampanha = window.TWDCampanha || {};
             const camp = callbacks.obterCampanha();
             if (camp) {
                 const payload = ns.permissions
-                    ? ns.permissions.sanitizarEstadoParaJogador(camp, info.pjControladoId)
+                    ? ns.permissions.sanitizarEstadoParaJogador(camp, info.pjControladoId, peerId)
                     : camp;
                 enviarJsonPeloCanal(dc, {
                     tipo: "FULL_SYNC",
+                    pjVinculadoId: info.pjControladoId || "",
                     campanha: payload,
                     timestamp: Date.now()
                 });

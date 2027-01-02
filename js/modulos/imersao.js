@@ -134,7 +134,44 @@ window.TWDCampanha = window.TWDCampanha || {};
             lista.innerHTML = '<div class="empty-state-guiado"><p>Nenhum evento registrado nesta sessão ainda.</p><small class="texto-suave">Rolagens digitais/físicas, trocas, loot, mudanças de vida e aprovações aparecerão aqui em ordem cronológica.</small></div>';
             return;
         }
-        logs.slice().reverse().forEach(it => {
+        const busca = (document.getElementById("log-filtro-busca")?.value || "").trim().toLowerCase();
+        const catFiltro = document.getElementById("log-filtro-categoria")?.value || "todas";
+        const selDia = document.getElementById("log-filtro-dia");
+        const diaAtualFiltro = selDia?.value || "todos";
+
+        const itensVis = logs.filter(it => ns.permissions.ehMestre() || it.visibilidade !== "mestre");
+        if (selDia) {
+            const diasUnicos = Array.from(new Set(itensVis.map(it => String(it.dia || 1)))).sort((a, b) => Number(b) - Number(a));
+            const sig = diasUnicos.join(",");
+            if (selDia.dataset.sig !== sig) {
+                selDia.dataset.sig = sig;
+                selDia.innerHTML = '<option value="todos">Todos os dias</option>';
+                diasUnicos.forEach(d => {
+                    const o = document.createElement("option");
+                    o.value = d;
+                    o.textContent = `Dia ${d}`;
+                    selDia.appendChild(o);
+                });
+                selDia.value = Array.from(selDia.options).some(o => o.value === diaAtualFiltro) ? diaAtualFiltro : "todos";
+            }
+        }
+        const diaFiltro = selDia?.value || "todos";
+
+        const filtrados = itensVis.filter(it => {
+            if (catFiltro !== "todas" && String(it.categoria || "geral") !== catFiltro) return false;
+            if (diaFiltro !== "todos" && String(it.dia || 1) !== diaFiltro) return false;
+            if (busca) {
+                const hay = `${it.texto || ""} ${it.autor || ""} ${it.categoria || ""}`.toLowerCase();
+                if (!hay.includes(busca)) return false;
+            }
+            return true;
+        });
+
+        if (filtrados.length === 0) {
+            lista.innerHTML = '<div class="texto-suave" style="padding:10px;">Nenhum registro corresponde ao filtro atual.</div>';
+            return;
+        }
+        filtrados.slice().reverse().forEach(it => {
             const div = document.createElement("div");
             div.className = `log-sessao-item log-cat-${it.categoria}` + (it.destaque ? " destaque" : "");
             const meta = document.createElement("div");
@@ -238,8 +275,9 @@ window.TWDCampanha = window.TWDCampanha || {};
         const vBruta = Number(pj.vida?.atual);
         const vida = Number.isFinite(vBruta) ? vBruta : 3;
         const est = parseInt(pj.recursos?.estresse ?? 0, 10) || 0;
+        const impLes = ns.regras?.calcularImpactoLesoes ? ns.regras.calcularImpactoLesoes(pj.vida) : null;
         let cls = "vinheta-critica ocultar-impressao";
-        if (vida === 0) cls += " critico-incapacitado";
+        if (vida === 0 || impLes?.temLimiteFatalUrgente || impLes?.prazoFatalEsgotado) cls += " critico-incapacitado";
         else if (vida === 1) cls += " critico-surrado";
         else if (est >= 4) cls += " critico-estresse";
         vin.className = cls;
@@ -1088,10 +1126,9 @@ window.TWDCampanha = window.TWDCampanha || {};
         document.getElementById("btn-fechar-log-sessao")?.addEventListener("click", () => {
             document.getElementById("drawer-log-sessao").hidden = true;
         });
-
-        // Controles da Barra Global de Ameaça
-        document.getElementById("btn-ameaca-menos")?.addEventListener("click", () => alterarNivelAmeaca(-1));
-        document.getElementById("btn-ameaca-mais")?.addEventListener("click", () => alterarNivelAmeaca(1));
+        document.getElementById("log-filtro-busca")?.addEventListener("input", renderizarLog);
+        document.getElementById("log-filtro-categoria")?.addEventListener("change", renderizarLog);
+        document.getElementById("log-filtro-dia")?.addEventListener("change", renderizarLog);
 
         // Envio de Loot
         document.getElementById("btn-loot-abrir-catalogo-visual")?.addEventListener("click", () => {

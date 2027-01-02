@@ -45,14 +45,19 @@ window.TWDCampanha = window.TWDCampanha || {};
             const pj = camp.personagens.find(p => p.id === sol.pjId);
             const item = camp.refugio.itensRefugio.find(it => it.id === sol.itemId);
             if (!pj || !item) return false;
-            const qtd = Math.max(1, parseInt(sol.quantidade, 10) || 1);
-            const origem = item.dadosOrigem || { tipo: "equipamento", nome: item.nome, bonus: "", espacos: "1" };
-            ns.personagens.adicionarItemAoPj(pj.id, origem);
             const atual = Math.max(0, parseInt(item.quantidade, 10) || 1);
-            if (qtd >= atual) {
+            if (atual <= 0) return false;
+            const qtd = Math.max(1, parseInt(sol.quantidade, 10) || 1);
+            const qtdEfetiva = Math.min(qtd, atual);
+            const origem = { ...(item.dadosOrigem || { tipo: "equipamento", nome: item.nome, bonus: "", espacos: "1" }) };
+            delete origem.id;
+            delete origem._ofertaId;
+            origem.quantidade = qtdEfetiva;
+            ns.personagens.adicionarItemAoPj(pj.id, origem, { quantidade: qtdEfetiva });
+            if (qtdEfetiva >= atual) {
                 camp.refugio.itensRefugio = camp.refugio.itensRefugio.filter(x => x.id !== item.id);
             } else {
-                item.quantidade = atual - qtd;
+                item.quantidade = atual - qtdEfetiva;
             }
             return true;
         }
@@ -61,11 +66,23 @@ window.TWDCampanha = window.TWDCampanha || {};
             const rem = camp.personagens.find(p => p.id === sol.remetentePjId);
             if (!rem) return false;
             // Move item para ofertas pendentes do destinatário
-            const arrTipo = sol.itemTipo === "arma" ? "armas" : (sol.itemTipo === "armadura" ? "armaduras" : "equipamentos");
-            const idx = (rem[arrTipo] || []).findIndex(x => (x.nome || "").trim() === (sol.item?.nome || "").trim());
+            const arrTipo = sol.itemTipo === "arma" ? "armas" : (sol.itemTipo === "armadura" ? "armaduras" : (sol.itemTipo === "veiculo" ? "veiculos" : "equipamentos"));
+            const arrRem = rem[arrTipo] || [];
+            const itemIdInv = String(sol.item?.id || "");
+            const oid = String(sol.item?._ofertaId || "");
+            let idx = -1;
+            if (itemIdInv) idx = arrRem.findIndex(x => x && String(x.id || "") === itemIdInv);
+            if (idx < 0 && oid) idx = arrRem.findIndex(x => x && String(x._ofertaId || "") === oid);
+            if (idx < 0) idx = arrRem.findIndex(x => x && (x.nome || "").trim() === (sol.item?.nome || "").trim());
+            const itemEnvio = { ...(sol.item || {}) };
             if (idx >= 0) {
-                rem[arrTipo].splice(idx, 1);
+                const [removido] = arrRem.splice(idx, 1);
+                if (sol.itemTipo === "equipamento") {
+                    itemEnvio.quantidade = Math.max(1, parseInt(removido?.quantidade ?? itemEnvio.quantidade, 10) || 1);
+                }
             }
+            delete itemEnvio.id;
+            delete itemEnvio._ofertaId;
             if (!Array.isArray(camp.ofertasItensPendentes)) camp.ofertasItensPendentes = [];
             camp.ofertasItensPendentes.push({
                 id: ns.db.gerarId("ofr"),
@@ -77,7 +94,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                 destinatarioPjId: sol.destinatarioPjId,
                 destinatarioPlayerId: sol.destinatarioPlayerId || "",
                 destinatarioNome: sol.destinatarioNome || "Jogador",
-                item: sol.item,
+                item: itemEnvio,
                 mensagemNarrativa: sol.mensagemNarrativa || "Troca aprovada pelo Mestre."
             });
             return true;
@@ -180,6 +197,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             card.append(topo, resumo, acoes);
             box.appendChild(card);
         });
+        ns.campanhaExtra?.renderizarTeiaAncorasSvg?.();
     }
 
     function renderizarMapaAncoras(camp) {
@@ -226,6 +244,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             }
             box.appendChild(card);
         });
+        ns.campanhaExtra?.renderizarTeiaAncorasSvg?.();
     }
 
     function atualizarSelectsGerador(camp) {
@@ -399,6 +418,52 @@ window.TWDCampanha = window.TWDCampanha || {};
         atualizarSelectsGerador(camp);
         renderizarBancoPersonagensPreSessao(camp);
         renderizarMapaAncoras(camp);
+        renderizarAlertasLesoesFatais(camp);
+    }
+
+    function renderizarAlertasLesoesFatais(camp) {
+        const box = document.getElementById("escudo-alertas-lesoes-fatais");
+        if (!box) return;
+        const alertas = [];
+        (camp.personagens || []).forEach(pj => {
+            const lista = pj?.vida?.lesoesAtivas;
+            if (!Array.isArray(lista)) return;
+            lista.forEach(les => {
+                if (!les || !les.letal || les.estabilizada || les.morteImediata) return;
+                alertas.push({ pj, les });
+            });
+        });
+        if (alertas.length === 0) {
+            box.hidden = true;
+            box.innerHTML = "";
+            return;
+        }
+        box.hidden = false;
+        box.innerHTML = "";
+        const tit = document.createElement("span");
+        tit.className = "label-titulo";
+        tit.textContent = "Alertas de Lesão Letal";
+        box.appendChild(tit);
+        alertas.forEach(({ pj, les }) => {
+            const urgente = ns.regras?.ehLimiteFatalUrgente ? ns.regras.ehLimiteFatalUrgente(les) : false;
+            const row = document.createElement("div");
+            row.className = "alerta-lesao-fatal-item" + (urgente ? " urgente" : "");
+            const txt = document.createElement("span");
+            const limFmt = ns.regras?.formatarTempoLimiteFatal
+                ? ns.regras.formatarTempoLimiteFatal(les.minutosLimiteRestantes)
+                : (les.limite || "—");
+            txt.textContent = `${pj.identificacao?.nome || "PJ"} — ${les.nome} (${limFmt})`;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-mini btn-secundario";
+            btn.textContent = "Ver Ficha";
+            btn.addEventListener("click", () => {
+                ns.personagens?.selecionarPj?.(pj.id);
+                ns.app.irParaVista("personagens");
+            });
+            row.append(txt, btn);
+            box.appendChild(row);
+        });
     }
 
     function inicializar() {
@@ -423,17 +488,11 @@ window.TWDCampanha = window.TWDCampanha || {};
         });
 
         // Atalhos rápidos
-        document.getElementById("escudo-btn-conexoes")?.addEventListener("click", () => {
-            document.getElementById("btn-abrir-rede")?.click();
-        });
         document.getElementById("escudo-btn-enviar-loot")?.addEventListener("click", () => {
             ns.imersao?.abrirModalEnviarLoot();
         });
         document.getElementById("escudo-btn-enviar-handout")?.addEventListener("click", () => {
             ns.imersao?.abrirModalEnviarHandout();
-        });
-        document.getElementById("escudo-btn-sussurros")?.addEventListener("click", () => {
-            ns.imersao?.abrirModalSussurros();
         });
         document.getElementById("escudo-btn-refugios-externos")?.addEventListener("click", () => {
             ns.refugio?.abrirSubvista?.("externos");

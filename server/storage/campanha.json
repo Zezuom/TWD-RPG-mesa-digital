@@ -17,6 +17,7 @@
     "tempoDecorridoBaseSeg": 0,
     "retomadoEmMs": 0,
     "tocarAlertaSonoro": true,
+    "alertaSomId": "bipe",
     "concluidoEm": 0
   },
   "cenariosSetores": {
@@ -81,7 +82,12 @@
   "edicaoColetiva": false,
   "trancarSelecaoPnjs": true,
   "iconesPersonalizados": {},
-  "atualizadoEm": "2027-01-02T14:59:23.968Z",
+  "catalogoPersonalizado": {
+    "itensAdicionados": [],
+    "itensAlterados": {},
+    "itensRemovidos": []
+  },
+  "atualizadoEm": "2027-01-02T20:02:56.949Z",
   "governanca": {
     "liberacaoLivre": false,
     "exigirAprovacao": {
@@ -1978,26 +1984,33 @@
       },
       "equipamentos": [
         {
+          "id": "inv-myeumk12-hnp48",
           "origem": "Equipamento médico básico",
           "nome": "Equipamento médico básico",
           "bonus": "+1 (Medicina)",
-          "espacos": "1"
+          "espacos": "1",
+          "quantidade": 1
         },
         {
+          "id": "inv-myeumk12-obyvf",
           "origem": "",
           "nome": "Cartuchos calibre 20",
           "bonus": "0",
-          "espacos": "0.5"
+          "espacos": "0.5",
+          "quantidade": 1
         },
         {
+          "id": "",
           "origem": "",
           "nome": "",
           "bonus": "",
-          "espacos": ""
+          "espacos": "",
+          "quantidade": 1
         }
       ],
       "armas": [
         {
+          "id": "inv-myeumk13-77rki",
           "nome": "Rifle de assalto",
           "dano": "2",
           "bonus": "+3",
@@ -2006,6 +2019,7 @@
           "municao": 0
         },
         {
+          "id": "inv-myeumk13-i74of",
           "nome": "Granadas de mão",
           "dano": "PE 8",
           "bonus": "+1",
@@ -2014,6 +2028,7 @@
           "municao": 0
         },
         {
+          "id": "inv-myeumk13-c0mat",
           "nome": "Granadas de mão",
           "dano": "PE 8",
           "bonus": "+1",
@@ -2022,6 +2037,7 @@
           "municao": 0
         },
         {
+          "id": "inv-myeumk13-raqt9",
           "nome": "Granadas de mão",
           "dano": "PE 8",
           "bonus": "+1",
@@ -2032,18 +2048,21 @@
       ],
       "armaduras": [
         {
+          "id": "",
           "nome": "",
           "protecao": "",
           "penalidade": "",
           "espacos": ""
         },
         {
+          "id": "",
           "nome": "",
           "protecao": "",
           "penalidade": "",
           "espacos": ""
         }
       ],
+      "veiculos": [],
       "ultimasOfertasRespondidas": [
         {
           "id": "ofr-myc4q4je-06pf6",
@@ -2155,26 +2174,33 @@
       },
       "equipamentos": [
         {
+          "id": "",
           "origem": "",
           "nome": "",
           "bonus": "",
-          "espacos": ""
+          "espacos": "",
+          "quantidade": 1
         },
         {
+          "id": "",
           "origem": "",
           "nome": "",
           "bonus": "",
-          "espacos": ""
+          "espacos": "",
+          "quantidade": 1
         },
         {
+          "id": "",
           "origem": "",
           "nome": "",
           "bonus": "",
-          "espacos": ""
+          "espacos": "",
+          "quantidade": 1
         }
       ],
       "armas": [
         {
+          "id": "",
           "nome": "",
           "dano": "",
           "bonus": "",
@@ -2183,6 +2209,7 @@
           "municao": 0
         },
         {
+          "id": "",
           "nome": "",
           "dano": "",
           "bonus": "",
@@ -2191,6 +2218,7 @@
           "municao": 0
         },
         {
+          "id": "",
           "nome": "",
           "dano": "",
           "bonus": "",
@@ -2201,18 +2229,21 @@
       ],
       "armaduras": [
         {
+          "id": "",
           "nome": "",
           "protecao": "",
           "penalidade": "",
           "espacos": ""
         },
         {
+          "id": "",
           "nome": "",
           "protecao": "",
           "penalidade": "",
           "espacos": ""
         }
       ],
+      "veiculos": [],
       "ultimasOfertasRespondidas": [],
       "inventario": {
         "armazenados": [

@@ -205,6 +205,7 @@
         delete clone.filaAprovacoes;
         delete clone.refugiosExternos;
         delete clone.presetsCena;
+        delete clone.quadroTatico;
 
         const idsPersonagensOcultos = new Set(
             (Array.isArray(estado.personagens) ? estado.personagens : [])
@@ -1023,15 +1024,29 @@
         return entidade === "personagem" && Boolean(sessao.pjVinculadoId) && id === sessao.pjVinculadoId;
     }
 
-    function inserirItemNoInventarioPjObj(pj, item, ofertaId = "") {
+    function gerarIdItemInv() {
+        return "inv-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    }
+
+    function ehTipoVeiculo(item, tipo = "") {
+        if (tipo === "veiculo" || item?.tipo === "veiculo" || item?.subcategoria === "Veículos" || item?.categoria === "veiculo") {
+            return true;
+        }
+        return false;
+    }
+
+    function inserirItemNoInventarioPjObj(pj, item, ofertaId = "", quantidadeOverride = null) {
         if (!pj || !item || !String(item.nome || "").trim()) return false;
         if (!Array.isArray(pj.armas)) pj.armas = [];
         if (!Array.isArray(pj.armaduras)) pj.armaduras = [];
         if (!Array.isArray(pj.equipamentos)) pj.equipamentos = [];
+        if (!Array.isArray(pj.veiculos)) pj.veiculos = [];
 
         const oid = String(ofertaId || item._ofertaId || "");
         if (oid) {
-            const ja = [...pj.armas, ...pj.armaduras, ...pj.equipamentos].some(x => x && x._ofertaId === oid);
+            const ja = [...pj.armas, ...pj.armaduras, ...pj.equipamentos, ...pj.veiculos].some(x =>
+                x && (x._ofertaId === oid || String(x._ofertaId || "").startsWith(oid + "#"))
+            );
             if (ja) return true;
         }
 
@@ -1041,34 +1056,74 @@
             else lista.push(novo);
         };
 
+        const qtd = Math.max(1, parseInt(quantidadeOverride ?? item.quantidade, 10) || 1);
+        const nomeLimpo = String(item.nome).trim();
         const esp = item.espacos !== undefined && item.espacos !== "" ? String(item.espacos) : "1";
-        const tipo = item.tipo || "equipamento";
-        if (tipo === "arma") {
-            colocarNaPrimeiraVaga(pj.armas, {
-                nome: String(item.nome).trim(),
-                dano: item.dano || "",
-                bonus: item.bonus || "",
-                alcance: item.alcance || "",
-                espacos: esp,
-                municao: Math.max(0, parseInt(item.municao, 10) || 0),
-                ...(oid ? { _ofertaId: oid } : {})
-            });
+        const tipo = ehTipoVeiculo(item, item.tipo || "") ? "veiculo" : (item.tipo || "equipamento");
+        if (tipo === "veiculo") {
+            for (let i = 0; i < qtd; i++) {
+                const oidInst = oid ? (qtd > 1 ? `${oid}#${i}` : oid) : "";
+                pj.veiculos.push({
+                    id: gerarIdItemInv(),
+                    nome: nomeLimpo,
+                    bonus: item.bonus || "",
+                    espacos: esp,
+                    observacoes: item.observacoes || "",
+                    ...(oidInst ? { _ofertaId: oidInst } : {})
+                });
+            }
+        } else if (tipo === "arma") {
+            for (let i = 0; i < qtd; i++) {
+                const oidInst = oid ? (qtd > 1 ? `${oid}#${i}` : oid) : "";
+                colocarNaPrimeiraVaga(pj.armas, {
+                    id: gerarIdItemInv(),
+                    nome: nomeLimpo,
+                    dano: item.dano || "",
+                    bonus: item.bonus || "",
+                    alcance: item.alcance || "",
+                    espacos: esp,
+                    municao: Math.max(0, parseInt(item.municao, 10) || 0),
+                    ...(oidInst ? { _ofertaId: oidInst } : {})
+                });
+            }
         } else if (tipo === "armadura") {
-            colocarNaPrimeiraVaga(pj.armaduras, {
-                nome: String(item.nome).trim(),
-                protecao: item.protecao || "",
-                penalidade: item.penalidade !== undefined ? String(item.penalidade) : "0",
-                espacos: esp,
-                ...(oid ? { _ofertaId: oid } : {})
-            });
+            for (let i = 0; i < qtd; i++) {
+                const oidInst = oid ? (qtd > 1 ? `${oid}#${i}` : oid) : "";
+                colocarNaPrimeiraVaga(pj.armaduras, {
+                    id: gerarIdItemInv(),
+                    nome: nomeLimpo,
+                    protecao: item.protecao || "",
+                    penalidade: item.penalidade !== undefined ? String(item.penalidade) : "0",
+                    espacos: esp,
+                    ...(oidInst ? { _ofertaId: oidInst } : {})
+                });
+            }
         } else {
-            colocarNaPrimeiraVaga(pj.equipamentos, {
-                origem: item.origem || "",
-                nome: String(item.nome).trim(),
-                bonus: item.bonus || "",
-                espacos: esp,
-                ...(oid ? { _ofertaId: oid } : {})
+            const normNome = nomeLimpo.toLowerCase();
+            const bonusLimpo = String(item.bonus || "").trim();
+            const espNum = parseFloat(String(esp).replace(",", ".")) || 0;
+            const existente = pj.equipamentos.find(x => {
+                if (!x || !String(x.nome || "").trim()) return false;
+                const xNome = String(x.nome).trim().toLowerCase();
+                const xBonus = String(x.bonus || "").trim();
+                const xEsp = parseFloat(String(x.espacos ?? "0").replace(",", ".")) || 0;
+                return xNome === normNome && xBonus === bonusLimpo && Math.abs(xEsp - espNum) < 0.0001;
             });
+            if (existente) {
+                existente.id = existente.id || gerarIdItemInv();
+                existente.quantidade = Math.max(1, parseInt(existente.quantidade, 10) || 1) + qtd;
+                if (oid) existente._ofertaId = oid;
+            } else {
+                colocarNaPrimeiraVaga(pj.equipamentos, {
+                    id: gerarIdItemInv(),
+                    origem: item.origem || "",
+                    nome: nomeLimpo,
+                    bonus: item.bonus || "",
+                    espacos: esp,
+                    quantidade: qtd,
+                    ...(oid ? { _ofertaId: oid } : {})
+                });
+            }
         }
         pj.atualizadoEm = new Date().toISOString();
         return true;
@@ -1139,11 +1194,13 @@
             const tipo = itemObj.tipo || dados.tipo || "equipamento";
             const nomeItem = String(itemObj.nome || "").trim();
             if (!nomeItem) return { ok: false, sincronizar: false, notice: "" };
-            const arrKey = tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : "equipamentos");
+            const arrKey = tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : (tipo === "veiculo" ? "veiculos" : "equipamentos"));
             const arr = Array.isArray(pjAlvo[arrKey]) ? pjAlvo[arrKey] : [];
+            const itemIdInv = String(itemObj.id || dados.itemId || "");
             const oid = String(itemObj._ofertaId || dados._ofertaId || "");
             let idx = -1;
-            if (oid) idx = arr.findIndex(x => x && String(x._ofertaId || "") === oid);
+            if (itemIdInv) idx = arr.findIndex(x => x && String(x.id || "") === itemIdInv);
+            if (idx < 0 && oid) idx = arr.findIndex(x => x && String(x._ofertaId || "") === oid);
             if (idx < 0) idx = arr.findIndex(x => x && String(x.nome || "").trim() === nomeItem);
             if (idx < 0) {
                 return { ok: false, sincronizar: false, notice: "Item não encontrado na ficha para guardar." };
@@ -1151,20 +1208,26 @@
             const [removido] = arr.splice(idx, 1);
             pjAlvo[arrKey] = arr;
             pjAlvo.atualizadoEm = new Date().toISOString();
+            const qtdDep = tipo === "equipamento" ? Math.max(1, parseInt(removido?.quantidade ?? itemObj.quantidade, 10) || 1) : 1;
+            const dadosOrigemLimpo = { ...(removido || {}), ...itemObj, tipo };
+            delete dadosOrigemLimpo.id;
+            delete dadosOrigemLimpo._ofertaId;
+            delete dadosOrigemLimpo.quantidade;
             if (!campanha.refugio || typeof campanha.refugio !== "object") campanha.refugio = {};
             if (!Array.isArray(campanha.refugio.itensRefugio)) campanha.refugio.itensRefugio = [];
             campanha.refugio.itensRefugio.push({
                 id: "item-" + agora.toString(36) + "-" + Math.random().toString(36).slice(2, 5),
                 nome: nomeItem,
                 categoria: String(dados.categoria || "Geral"),
-                quantidade: 1,
+                quantidade: qtdDep,
                 local: String(dados.local || (tipo === "arma" ? "Arsenal" : "Depósito Geral")),
                 observacoes: String(dados.observacoes || ""),
                 visibilidade: "todos",
-                dadosOrigem: { ...(removido || {}), ...itemObj, tipo }
+                dadosOrigem: dadosOrigemLimpo
             });
-            pushLog("item", `${nomeJog} guardou "${nomeItem}" no estoque do Refúgio.`);
-            return { ok: true, sincronizar: true, notice: `"${nomeItem}" guardado no estoque do Refúgio!` };
+            const sufixoQtd = qtdDep > 1 ? ` (${qtdDep}x)` : "";
+            pushLog("item", `${nomeJog} guardou "${nomeItem}"${sufixoQtd} no estoque do Refúgio.`);
+            return { ok: true, sincronizar: true, notice: `"${nomeItem}"${sufixoQtd} guardado no estoque do Refúgio!` };
         }
 
         if (acao === "REFUGE_WITHDRAW_REQUEST") {
@@ -1186,171 +1249,33 @@
                     pjNome: nomeJog,
                     itemId,
                     quantidade: qtd,
-                    resumo: `Retirar "${itemNome}" do estoque do Refúgio`
+                    resumo: `Retirar "${itemNome}"${qtd > 1 ? ` (${qtd}x)` : ""} do estoque do Refúgio`
                 });
                 return { ok: true, sincronizar: true, notice: `Pedido de retirada de "${itemNome}" enviado ao Mestre.` };
             }
             const refItens = campanha.refugio?.itensRefugio || [];
             const itemObj = refItens.find(it => it && it.id === itemId);
             const pjAlvo = (campanha.personagens || []).find(p => p && p.id === pjId);
-            if (itemObj && pjAlvo) {
-                const origem = itemObj.dadosOrigem || { tipo: "equipamento", nome: itemObj.nome || itemNome, bonus: "", espacos: "1" };
-                inserirItemNoInventarioPjObj(pjAlvo, origem, "ret-" + agora.toString(36));
-                const atual = Math.max(0, parseInt(itemObj.quantidade, 10) || 1);
-                if (qtd >= atual) {
-                    campanha.refugio.itensRefugio = refItens.filter(it => it && it.id !== itemId);
-                } else {
-                    itemObj.quantidade = atual - qtd;
-                }
-                pushLog("item", `${nomeJog} retirou "${itemObj.nome || itemNome}" do estoque do Refúgio.`);
-                return { ok: true, sincronizar: true, notice: `"${itemObj.nome || itemNome}" transferido para sua ficha!` };
+            if (!pjAlvo) {
+                return { ok: false, sincronizar: false, notice: "Vincule um personagem válido antes de retirar itens do Refúgio." };
             }
-            if (acao === "SIGNAL_TOGGLE") {
-            if (!campanha.sinalizadoresMesa || typeof campanha.sinalizadoresMesa !== "object") {
-                campanha.sinalizadoresMesa = {};
+            const atual = Math.max(0, parseInt(itemObj?.quantidade, 10) || 0);
+            if (!itemObj || atual <= 0) {
+                return { ok: false, sincronizar: false, notice: `"${itemNome}" já foi retirado por outro jogador ou não está mais disponível no Refúgio.` };
             }
-            const tipo = dados.tipo === "duvida" ? "duvida" : "agir";
-            const chave = pidJog || pjVinc || nomeJog;
-            const atual = campanha.sinalizadoresMesa[chave];
-            if (atual && atual.tipo === tipo) {
-                delete campanha.sinalizadoresMesa[chave];
+            const qtdEfetiva = Math.min(qtd, atual);
+            const origem = { ...(itemObj.dadosOrigem || { tipo: "equipamento", nome: itemObj.nome || itemNome, bonus: "", espacos: "1" }) };
+            delete origem.id;
+            delete origem._ofertaId;
+            inserirItemNoInventarioPjObj(pjAlvo, origem, "ret-" + agora.toString(36) + "-" + Math.random().toString(36).slice(2, 6), qtdEfetiva);
+            if (qtdEfetiva >= atual) {
+                campanha.refugio.itensRefugio = refItens.filter(it => it && it.id !== itemId);
             } else {
-                const pjObj = (campanha.personagens || []).find(p => p && p.id === pjVinc);
-                campanha.sinalizadoresMesa[chave] = {
-                    playerId: pidJog,
-                    pjId: pjVinc,
-                    nome: nomeJog,
-                    pjNome: pjObj?.identificacao?.nome || nomeJog,
-                    tipo,
-                    ts: agora
-                };
+                itemObj.quantidade = atual - qtdEfetiva;
             }
-            return { ok: true, sincronizar: true, notice: "" };
-        }
-
-        if (acao === "ROLL_REQUEST_SUBMIT") {
-            const reqId = String(dados.requestId || "");
-            const lista = Array.isArray(campanha.solicitacoesTeste) ? campanha.solicitacoesTeste : [];
-            const req = lista.find(r => r && r.id === reqId);
-            if (!req) return { ok: false, sincronizar: false, notice: "" };
-            const alvoPj = pjVinc || String(dados.pjId || "");
-            if (!req.respostas || typeof req.respostas !== "object") req.respostas = {};
-            req.respostas[alvoPj] = {
-                pjId: alvoPj,
-                jogadorNome: nomeJog,
-                modo: dados.modo === "fisico" ? "fisico" : "digital",
-                sucessos: Math.max(0, parseInt(dados.sucessos, 10) || 0),
-                errantes: Math.max(0, parseInt(dados.errantes, 10) || 0),
-                forcada: Boolean(dados.forcada),
-                ajudantes: Array.isArray(dados.ajudantes) ? dados.ajudantes : [],
-                ts: agora
-            };
-            pushLog(
-                "rolagem",
-                `[Teste Solicitado] ${nomeJog} — ${req.titulo || "Teste"} (${dados.modo === "fisico" ? "Físico" : "Digital"}): ${req.respostas[alvoPj].sucessos} sucesso(s)` +
-                (req.respostas[alvoPj].errantes > 0 ? ` • ${req.respostas[alvoPj].errantes} Errante(s)!` : ""),
-                true
-            );
-            return { ok: true, sincronizar: true, notice: "Resultado do teste enviado ao Mestre!" };
-        }
-
-        if (acao === "ROLL_ASSIST_OPEN") {
-            if (!Array.isArray(campanha.rolagensAtivas)) campanha.rolagensAtivas = [];
-            const rid = String(dados.id || `rol-${agora.toString(36)}`);
-            const pjId = pjVinc || String(dados.pjId || "");
-            campanha.rolagensAtivas = campanha.rolagensAtivas.filter(r => r && r.id !== rid && r.pjId !== pjId);
-            campanha.rolagensAtivas.push({
-                id: rid,
-                pjId,
-                playerId: pidJog,
-                pjNome: String(dados.pjNome || nomeJog),
-                titulo: String(dados.titulo || "Teste"),
-                ajudantes: [],
-                criadoEm: agora
-            });
-            if (campanha.rolagensAtivas.length > 10) campanha.rolagensAtivas.splice(0, campanha.rolagensAtivas.length - 10);
-            return { ok: true, sincronizar: true, notice: "" };
-        }
-
-        if (acao === "ROLL_ASSIST_ADD") {
-            if (!Array.isArray(campanha.rolagensAtivas)) return { ok: false, sincronizar: false, notice: "" };
-            const rid = String(dados.rolagemId || "");
-            const rol = campanha.rolagensAtivas.find(r => r && r.id === rid);
-            if (!rol) return { ok: false, sincronizar: false, notice: "" };
-            if (!Array.isArray(rol.ajudantes)) rol.ajudantes = [];
-            const pjAjudante = pjVinc ? (campanha.personagens || []).find(p => p && p.id === pjVinc) : null;
-            const nomeAjudante = pjAjudante?.identificacao?.nome || nomeJog;
-            const jaAjudou = rol.ajudantes.some(a => (pidJog && a.playerId === pidJog) || (pjVinc && a.pjId === pjVinc));
-            const ehMesmoPj = pjVinc && rol.pjId === pjVinc;
-            if (!jaAjudou && !ehMesmoPj) {
-                rol.ajudantes.push({ playerId: pidJog, pjId: pjVinc, nome: nomeAjudante });
-                pushLog("ajuda", `${nomeAjudante} prestou Ação de Ajuda (+1 dado) para ${rol.pjNome} em "${rol.titulo}".`, true);
-                return { ok: true, sincronizar: true, notice: `Você está ajudando ${rol.pjNome} (+1 dado)!` };
-            }
-            return { ok: true, sincronizar: false, notice: "" };
-        }
-
-        if (acao === "ROLL_ASSIST_CLOSE") {
-            if (!Array.isArray(campanha.rolagensAtivas)) return { ok: false, sincronizar: false, notice: "" };
-            const rid = String(dados.rolagemId || "");
-            campanha.rolagensAtivas = campanha.rolagensAtivas.filter(r => r && r.id !== rid);
-            return { ok: true, sincronizar: true, notice: "" };
-        }
-
-        if (acao === "ANCHOR_SCENE_USE") {
-            const pjId = pjVinc || String(dados.pjId || "");
-            const pjAlvo = (campanha.personagens || []).find(p => p && p.id === pjId);
-            if (!pjAlvo || pjAlvo.visibilidade === "mestre") {
-                return { ok: false, sincronizar: false, notice: "Personagem indisponível." };
-            }
-            if (pjAlvo.ancoraUsadaSessao) {
-                return { ok: false, sincronizar: false, notice: "Cena de Âncora já foi usada nesta sessão." };
-            }
-            pjAlvo.ancoraUsadaSessao = true;
-            if (!pjAlvo.recursos) pjAlvo.recursos = { estresse: 0, experiencia: 0 };
-            pjAlvo.recursos.estresse = Math.max(0, (parseInt(pjAlvo.recursos.estresse, 10) || 0) - 1);
-            pjAlvo.atualizadoEm = new Date().toISOString();
-            const nomePj = pjAlvo.identificacao?.nome || nomeJog;
-            const nomeAncora = pjAlvo.relacionamentos?.pjAncora || pjAlvo.relacionamentos?.pnjAncora || "Âncora";
-            pushLog("ancora", `${nomePj} usou Cena de Âncora (${nomeAncora}) e aliviou 1 Estresse.`, true);
-            return { ok: true, sincronizar: true, notice: "Cena de Âncora usada! Estresse aliviado em 1." };
-        }
-
-        if (acao === "MURAL_UPDATE") {
-            const campo = dados.campo;
-            if (!["planosExpedicao", "prioridadesColeta", "notasFaccoes"].includes(campo)) {
-                return { ok: false, sincronizar: false, notice: "" };
-            }
-            if (!campanha.muralGrupo || typeof campanha.muralGrupo !== "object") {
-                campanha.muralGrupo = { planosExpedicao: "", prioridadesColeta: "", notasFaccoes: "", atualizadoPor: "", atualizadoEm: 0 };
-            }
-            campanha.muralGrupo[campo] = String(dados.valor || "").slice(0, 6000);
-            campanha.muralGrupo.atualizadoPor = nomeJog;
-            campanha.muralGrupo.atualizadoEm = agora;
-            return { ok: true, sincronizar: true, notice: "" };
-        }
-
-        if (acao === "PNJ_NOTE_SAVE") {
-            const pnjId = String(dados.pnjId || "").trim();
-            if (!pnjId) return { ok: false, sincronizar: false, notice: "" };
-            if (!campanha.anotacoesPnjs || typeof campanha.anotacoesPnjs !== "object") {
-                campanha.anotacoesPnjs = {};
-            }
-            if (!campanha.anotacoesPnjs[pnjId] || typeof campanha.anotacoesPnjs[pnjId] !== "object") {
-                campanha.anotacoesPnjs[pnjId] = {};
-            }
-            const chaveAutor = pidJog || pjVinc || nomeJog;
-            campanha.anotacoesPnjs[pnjId][chaveAutor] = {
-                playerId: pidJog,
-                pjId: pjVinc,
-                nome: nomeJog,
-                texto: String(dados.texto || "").slice(0, 2000),
-                atualizadoEm: agora
-            };
-            return { ok: true, sincronizar: true, notice: "" };
-        }
-
-        return { ok: false, sincronizar: false, notice: "" };
+            const sufixoQtd = qtdEfetiva > 1 ? ` (${qtdEfetiva}x)` : "";
+            pushLog("item", `${nomeJog} retirou "${itemObj.nome || itemNome}"${sufixoQtd} do estoque do Refúgio.`);
+            return { ok: true, sincronizar: true, notice: `"${itemObj.nome || itemNome}"${sufixoQtd} transferido para sua ficha!` };
         }
 
         if (acao === "TRADE_OFFER_CREATE") {
@@ -1381,12 +1306,27 @@
                 return { ok: true, sincronizar: true, notice: "Proposta de troca enviada para aprovação do Mestre." };
             }
             const remPj = (campanha.personagens || []).find(p => p && p.id === remId);
+            const itemPayload = { tipo: itemTipo, ...itemObj };
             if (remPj) {
-                const arrKey = itemTipo === "arma" ? "armas" : (itemTipo === "armadura" ? "armaduras" : "equipamentos");
+                const arrKey = itemTipo === "arma" ? "armas" : (itemTipo === "armadura" ? "armaduras" : (itemTipo === "veiculo" ? "veiculos" : "equipamentos"));
                 const arr = remPj[arrKey] || [];
-                const idx = arr.findIndex(x => x && String(x.nome || "").trim() === String(itemObj.nome || "").trim());
-                if (idx >= 0) arr.splice(idx, 1);
+                const itemIdInv = String(itemObj.id || "");
+                const oid = String(itemObj._ofertaId || "");
+                let idx = -1;
+                if (itemIdInv) idx = arr.findIndex(x => x && String(x.id || "") === itemIdInv);
+                if (idx < 0 && oid) idx = arr.findIndex(x => x && String(x._ofertaId || "") === oid);
+                if (idx < 0) idx = arr.findIndex(x => x && String(x.nome || "").trim() === String(itemObj.nome || "").trim());
+                if (idx < 0) {
+                    return { ok: false, sincronizar: false, notice: "Item não encontrado na ficha para troca." };
+                }
+                const [removido] = arr.splice(idx, 1);
+                if (itemTipo === "equipamento") {
+                    itemPayload.quantidade = Math.max(1, parseInt(removido?.quantidade ?? itemObj.quantidade, 10) || 1);
+                }
+                remPj.atualizadoEm = new Date().toISOString();
             }
+            delete itemPayload.id;
+            delete itemPayload._ofertaId;
             if (!Array.isArray(campanha.ofertasItensPendentes)) campanha.ofertasItensPendentes = [];
             campanha.ofertasItensPendentes.push({
                 id: "ofr-" + agora.toString(36) + "-" + Math.random().toString(36).slice(2, 5),
@@ -1398,7 +1338,7 @@
                 destinatarioPjId: destId,
                 destinatarioPlayerId: "",
                 destinatarioNome: destNome,
-                item: { tipo: itemTipo, ...itemObj },
+                item: itemPayload,
                 mensagemNarrativa: msgNar
             });
             pushLog("item", `Enviou oferta de "${itemObj.nome || "Item"}" para ${destNome}.`);
@@ -1597,8 +1537,8 @@
                 return { ok: false, sincronizar: false, notice: "Selecione outro personagem válido para mostrar o mapa." };
             }
             const temMapa = mapa === "todos"
-                ? (pjPossuiItemMapa(dePj, "virginia") || pjPossuiItemMapa(dePj, "georgia"))
-                : pjPossuiItemMapa(dePj, mapa);
+                ? (pjPossuiItemMapa(dePj, "virginia", campanha) || pjPossuiItemMapa(dePj, "georgia", campanha))
+                : pjPossuiItemMapa(dePj, mapa, campanha);
             if (!temMapa) {
                 return { ok: false, sincronizar: false, notice: "Seu personagem precisa carregar um Mapa no inventário para compartilhar." };
             }

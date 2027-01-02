@@ -954,33 +954,55 @@ window.TWDCampanha = window.TWDCampanha || {};
         const pj = camp?.personagens?.find(p => p.id === pjId);
         if (!banner || !pj) return;
 
+        const mensagens = [];
+        const normNome = (s) => String(s || "").trim().toLowerCase();
+
+        // 1. Alerta de PJ Âncora (M1)
+        const nomePjAnc = (pj.relacionamentos?.pjAncora || "").trim();
+        if (nomePjAnc) {
+            const pjAnc = (camp.personagens || []).find(p =>
+                p && p.id !== pj.id && p.tipoPersonagem !== "pnj" && normNome(p.identificacao?.nome) === normNome(nomePjAnc)
+            );
+            if (pjAnc) {
+                const alertsPj = [];
+                const vidaPj = Number.isFinite(Number(pjAnc.vida?.atual)) ? Number(pjAnc.vida.atual) : 3;
+                const lesAtivas = Array.isArray(pjAnc.vida?.lesoesAtivas) ? pjAnc.vida.lesoesAtivas : [];
+                if (pjAnc.vida?.morto) alertsPj.push("MORTO");
+                else if (vidaPj === 0) alertsPj.push("Vida 0 (Incapacitado)");
+                if (lesAtivas.length > 0) alertsPj.push(`${lesAtivas.length} Lesão(ões) Crítica(s)`);
+                else if (String(pjAnc.vida?.lesoes || "").trim()) alertsPj.push("Sofreu Lesão Crítica");
+                if (alertsPj.length > 0) {
+                    mensagens.push(`PJ Âncora (${pjAnc.identificacao?.nome || nomePjAnc}): ${alertsPj.join(" • ")}`);
+                }
+            }
+        }
+
+        // 2. Alerta de PNJ Âncora
         const nomeAnc = (pj.relacionamentos?.pnjAncora || "").trim();
-        if (!nomeAnc) {
-            banner.hidden = true;
-            return;
-        }
-        const pnj = localizarPnjPorNome(camp, nomeAnc);
-        if (!pnj) {
-            banner.hidden = true;
-            return;
-        }
-
-        const alertas = [];
-        if (pnj.statusSituacao && pnj.statusSituacao !== "normal") {
-            alertas.push(`Situação: ${obterInfoSituacao(pnj.statusSituacao).rotulo}`);
-        }
-        if (pnj.vidaAtual < 3) {
-            alertas.push(`Condição física: ${ESTADOS_VIDA[pnj.vidaAtual] || "Ferido"}`);
-        }
-        if (pnj.emExpedicao) {
-            alertas.push("Atualmente fora em Expedição");
+        if (nomeAnc) {
+            const pnj = localizarPnjPorNome(camp, nomeAnc);
+            if (pnj) {
+                const alertsPnj = [];
+                if (pnj.statusSituacao && pnj.statusSituacao !== "normal") {
+                    alertsPnj.push(`Situação: ${obterInfoSituacao(pnj.statusSituacao).rotulo}`);
+                }
+                if (pnj.vidaAtual < 3) {
+                    alertsPnj.push(`Condição física: ${ESTADOS_VIDA[pnj.vidaAtual] || "Ferido"}`);
+                }
+                if (pnj.emExpedicao) {
+                    alertsPnj.push("Atualmente fora em Expedição");
+                }
+                if (alertsPnj.length > 0) {
+                    mensagens.push(`PNJ Âncora (${pnj.nome}): ${alertsPnj.join(" • ")}`);
+                }
+            }
         }
 
-        const assinatura = alertas.join("|");
+        const assinatura = mensagens.join("|");
         const anterior = ultimoStatusAncoraAlerta.get(pj.id) || "";
         ultimoStatusAncoraAlerta.set(pj.id, assinatura);
 
-        if (alertas.length === 0) {
+        if (mensagens.length === 0) {
             banner.hidden = true;
             return;
         }
@@ -988,11 +1010,11 @@ window.TWDCampanha = window.TWDCampanha || {};
         banner.innerHTML = "";
         if (ns.icons) banner.appendChild(ns.icons.criar("alerta-ancora", { tamanho: 17 }));
         const txt = document.createElement("span");
-        txt.textContent = `Alerta de PNJ Âncora (${pnj.nome}): ${alertas.join(" • ")}.`;
+        txt.textContent = `Alerta de Âncora — ${mensagens.join(" | ")}.`;
         banner.appendChild(txt);
 
         if (anterior !== assinatura && ns.permissions.ehJogador() && ns.permissions.obterSessao().pjVinculadoId === pj.id) {
-            ns.app.definirStatus(`Alerta de PNJ Âncora: ${pnj.nome} — ${alertas.join(", ")}`);
+            ns.app.definirStatus(`Alerta de Âncora: ${mensagens.join(" | ")}`);
         }
     }
 

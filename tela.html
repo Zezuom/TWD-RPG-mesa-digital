@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#71382f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <title>Segunda Tela — TWD Universe RPG</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            width: 100%; height: 100%; overflow: hidden;
+            background: #14110f; color: #f4ece0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        #tela-bg-img {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; filter: brightness(0.45) contrast(1.05);
+            transition: opacity 0.6s ease;
+            z-index: 0;
+        }
+        #tela-clima-canvas {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+        }
+        .tela-shell {
+            position: relative; z-index: 2;
+            display: grid; grid-template-rows: auto 1fr auto;
+            height: 100%; padding: 18px 24px; gap: 14px;
+            background: radial-gradient(circle at center, rgba(20,17,15,0.12), rgba(10,8,6,0.72));
+        }
+        .tela-topo {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            border-bottom: 1px solid rgba(230,194,143,0.3); padding-bottom: 10px;
+        }
+        .tela-marca { display: flex; align-items: center; gap: 12px; }
+        .tela-marca img { height: 42px; width: auto; }
+        .tela-campanha-nome { font-size: 24px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #f7e9d3; }
+        .tela-hud-dir { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .tela-chip {
+            padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 14px;
+            background: rgba(20,17,15,0.78); border: 1px solid rgba(230,194,143,0.4);
+        }
+        .tela-chip.ameaca { border-color: #c1581c; color: #ffd4b8; }
+        .tela-chip.enxame { border-color: #b71c1c; background: rgba(127,29,29,0.75); color: #fff; }
+        #btn-tela-ativar-audio {
+            padding: 6px 12px; border-radius: 6px; border: 1px solid #e6c28f;
+            background: #71382f; color: #fff; font-weight: 600; cursor: pointer; font-size: 13px;
+        }
+        #btn-tela-ativar-audio.ativo { background: #2e6b3e; border-color: #8ce09e; }
+        .tela-centro {
+            display: grid; grid-template-columns: 1fr 310px; gap: 18px; min-height: 0;
+        }
+        @media (max-width: 900px) { .tela-centro { grid-template-columns: 1fr; overflow-y: auto; } }
+        .tela-palco {
+            display: flex; flex-direction: column; justify-content: flex-end;
+            border: 1px solid rgba(230,194,143,0.28); border-radius: 10px;
+            overflow: hidden; position: relative; background: rgba(10,8,6,0.35);
+            padding: 20px;
+        }
+        .tela-cena-titulo { font-size: 36px; font-weight: 800; text-shadow: 0 2px 14px rgba(0,0,0,0.9); }
+        .tela-cena-sub { font-size: 18px; color: #e6c28f; text-shadow: 0 2px 10px rgba(0,0,0,0.9); margin-top: 4px; }
+        .tela-lateral {
+            display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto;
+        }
+        .tela-card {
+            background: rgba(18,15,13,0.82); border: 1px solid rgba(230,194,143,0.32);
+            border-radius: 8px; padding: 12px;
+        }
+        .tela-card h3 {
+            font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+            color: #e6c28f; margin-bottom: 8px;
+        }
+        .tela-pnjs { display: flex; flex-direction: column; gap: 8px; }
+        .tela-pnj-item { display: flex; align-items: center; gap: 10px; }
+        .tela-pnj-item img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; border: 1px solid #e6c28f; background: #2c241b; }
+        .tela-mapa-wrap { position: relative; width: 100%; border-radius: 6px; overflow: hidden; border: 1px solid rgba(230,194,143,0.35); }
+        .tela-mapa-wrap img { width: 100%; display: block; opacity: 0.9; }
+        .tela-mapa-info { font-size: 12px; color: #d8c49b; margin-top: 6px; }
+        .tela-timer-bar {
+            background: rgba(18,15,13,0.88); border: 1px solid #c1581c;
+            border-radius: 8px; padding: 10px 14px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .tela-timer-row { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; }
+        .tela-timer-track { height: 8px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
+        .tela-timer-fill { height: 100%; background: linear-gradient(90deg, #b87a14, #d9462f); transition: width 0.4s linear; }
+        .tela-radio-box {
+            position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+            z-index: 8; width: min(680px, 92vw);
+            background: rgba(12, 16, 12, 0.94); border: 2px solid #7bd88f;
+            box-shadow: 0 0 28px rgba(74, 222, 128, 0.25);
+            border-radius: 8px; padding: 14px 18px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .tela-radio-freq { color: #7bd88f; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+        .tela-radio-texto { color: #eaffec; font-size: 17px; line-height: 1.45; white-space: pre-wrap; }
+        .tela-overlay-estado {
+            position: fixed; inset: 0; z-index: 10;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 32px;
+            background: rgba(8, 7, 6, 0.9); backdrop-filter: blur(8px);
+        }
+        .tela-overlay-estado.pausa { background: rgba(4, 4, 4, 0.97); }
+        .tela-overlay-titulo { font-size: clamp(32px, 5vw, 64px); font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #f7e9d3; margin-bottom: 10px; }
+        .tela-overlay-sub { font-size: clamp(18px, 2.2vw, 28px); color: #e6c28f; max-width: 720px; }
+        .tela-overlay-dia { margin-top: 22px; font-size: 18px; letter-spacing: 0.16em; text-transform: uppercase; color: #cbb694; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+
+<body>
+    <img id="tela-bg-img" src="assets/imagens/zumbis.png" alt="">
+    <canvas id="tela-clima-canvas"></canvas>
+
+    <div class="tela-shell">
+        <header class="tela-topo">
+            <div class="tela-marca">
+                <img src="assets/imagens/logo.png" alt="TWD RPG">
+                <div id="tela-campanha-nome" class="tela-campanha-nome">The Walking Dead RPG</div>
+            </div>
+            <div class="tela-hud-dir">
+                <div id="tela-relogio" class="tela-chip">Dia 1 — 08:00</div>
+                <div id="tela-ameaca" class="tela-chip ameaca">Ameaça: 1</div>
+                <div id="tela-enxame" class="tela-chip enxame" hidden>Enxame</div>
+                <button type="button" id="btn-tela-ativar-audio">Ativar Áudio na TV</button>
+            </div>
+        </header>
+
+        <main class="tela-centro">
+            <section class="tela-palco">
+                <div id="tela-cena-titulo" class="tela-cena-titulo">Aguardando cena...</div>
+                <div id="tela-cena-sub" class="tela-cena-sub"></div>
+            </section>
+
+            <aside class="tela-lateral">
+                <div class="tela-card">
+                    <h3>PNJs em Cena</h3>
+                    <div id="tela-pnjs" class="tela-pnjs"><small style="color:#b8a68e;">Nenhum PNJ em cena.</small></div>
+                </div>
+                <div class="tela-card" id="tela-handout-card" hidden>
+                    <h3>Última Pista Pública</h3>
+                    <strong id="tela-handout-titulo" style="display:block;margin-bottom:4px;"></strong>
+                    <div id="tela-handout-texto" style="font-size:13px;color:#e6dccb;white-space:pre-wrap;"></div>
+                </div>
+                <div class="tela-card" id="tela-mapa-card">
+                    <h3>Visão Atual do Mapa</h3>
+                    <div class="tela-mapa-wrap">
+                        <img id="tela-mapa-img" src="assets/imagens/mapa-virginia.jpg" alt="Mapa da região">
+                    </div>
+                    <div id="tela-mapa-info" class="tela-mapa-info">Refúgio: — • Posição: —</div>
+                </div>
+            </aside>
+        </main>
+
+        <footer id="tela-timer-bar" class="tela-timer-bar" hidden>
+            <div class="tela-timer-row">
+                <span id="tela-timer-titulo">Evento</span>
+                <span id="tela-timer-tempo">00:00</span>
+            </div>
+            <div class="tela-timer-track"><div id="tela-timer-fill" class="tela-timer-fill" style="width:0%"></div></div>
+        </footer>
+    </div>
+
+    <div id="tela-radio-box" class="tela-radio-box" hidden>
+        <div id="tela-radio-freq" class="tela-radio-freq"></div>
+        <div id="tela-radio-texto" class="tela-radio-texto"></div>
+    </div>
+
+    <div id="tela-overlay-estado" class="tela-overlay-estado" hidden>
+        <div id="tela-overlay-titulo" class="tela-overlay-titulo"></div>
+        <div id="tela-overlay-sub" class="tela-overlay-sub"></div>
+        <div id="tela-overlay-dia" class="tela-overlay-dia"></div>
+    </div>
+
+    <script src="data/tabelasEscudo.js"></script>
+    <script src="js/core/db.js"></script>
+    <script src="js/core/permissions.js"></script>
+    <script src="js/tela.js"></script>
+</body>
+
+</html>

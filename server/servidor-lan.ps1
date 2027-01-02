@@ -986,6 +986,7 @@ Add-Type -TypeDefinition $csharp -ReferencedAssemblies "System.Web.Extensions"
 Write-Host "==========================================================" -ForegroundColor DarkYellow
 Write-Host "  THE WALKING DEAD UNIVERSE RPG — SERVIDOR LOCAL LAN" -ForegroundColor Yellow
 Write-Host "  Motor WebSocket: PowerShell / .NET (RFC 6455)" -ForegroundColor DarkGray
+Write-Host "  [AVISO] Fallback basico de contingencia: uploads, Timer Proporcional e Nevoa de Guerra por setor requerem Node.js (server.js) ou Python 3 (server_lan.py)." -ForegroundColor Yellow
 Write-Host "==========================================================" -ForegroundColor DarkYellow
 Write-Host "  Mestre (este PC):     http://localhost:$Port/" -ForegroundColor Green
 if ($ipsLocais.Count -gt 0) {

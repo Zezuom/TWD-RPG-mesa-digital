@@ -117,5 +117,136 @@ window.TWDCampanha.tabelasEscudo = {
             "Sofre de crises de pânico severas quando ouve tiros à noite.",
             "Guarda uma mordida cicatrizada suspeita ou ferimento que não quer mostrar."
         ]
+    },
+
+    TAMANHOS_ENXAME: {
+        1: { nivel: 1, rotulo: "1 — Bando Pequeno", qtd: "3–10 errantes", dica: "Contível em gargalos estreitos ou por combate próximo organizado." },
+        2: { nivel: 2, rotulo: "2 — Grupo em Crescimento", qtd: "11–25 errantes", dica: "Evite se cercar; barulho atrai reforços rapidamente." },
+        3: { nivel: 3, rotulo: "3 — Enxame Moderado", qtd: "26–50 errantes", dica: "Dificulta recuo seguro e exige distração ou fogo." },
+        4: { nivel: 4, rotulo: "4 — Enxame Grande", qtd: "51–100 errantes", dica: "Pode derrubar portas simples e pressionar cercas." },
+        5: { nivel: 5, rotulo: "5 — Horda Densa", qtd: "100–300 errantes", dica: "Fuga ou bloqueio estrutural é prioridade imediata." },
+        6: { nivel: 6, rotulo: "6 — Mega-Horda", qtd: "300+ errantes", dica: "Ameaça de nível de destruição de Refúgio." }
+    },
+
+    COLA_REGRAS_RAPIDAS: [
+        {
+            id: "alcances",
+            titulo: "Faixas de Alcance",
+            tags: "alcance distancia curto perto longe extremo tiro combate",
+            itens: [
+                "Curto: alcance de braço / corpo a corpo.",
+                "Perto: mesma sala ou até ~15 m (pistolas e escopetas).",
+                "Longe: quarteirão / até ~100 m (fuzis e arcos).",
+                "Extremo: além de 100 m (rifles de precisão e luneta)."
+            ]
+        },
+        {
+            id: "cobertura",
+            titulo: "Cobertura",
+            tags: "cobertura tiro protecao leve pesada escudo muro carro",
+            itens: [
+                "Sem cobertura: alvo totalmente exposto.",
+                "Cobertura leve (móvel, carroceria): +1 a +2 de dificuldade contra disparos.",
+                "Cobertura pesada (concreto, muro): reduz dano em 1 ou exige flanqueamento."
+            ]
+        },
+        {
+            id: "fogo-explosoes",
+            titulo: "Fogo & Explosões",
+            tags: "fogo explosao molotov granada dano area queimadura",
+            itens: [
+                "Explosões atingem todos na zona (Curto/Perto) e elevam o Nível de Ameaça.",
+                "Fogo causa dano contínuo até ser apagado e atrai errantes pelo clarão.",
+                "Combustível em contato com faísca pode incendiar estruturas rapidamente."
+            ]
+        },
+        {
+            id: "horda-enxame",
+            titulo: "Horda / Enxame",
+            tags: "horda enxame errantes ameaca zumbi cerco",
+            itens: [
+                "No Nível de Ameaça 6, o enxame ataca em massa — fuga exige teste de Mobilidade/Liderança.",
+                "1 em Dado de Estresse escala o Nível de Ameaça ou provoca erro crítico (Fazer Besteira).",
+                "Barulho de tiros sem silenciador costuma somar +1 na Ameaça."
+            ]
+        },
+        {
+            id: "recuperacao",
+            titulo: "Recuperação & Descanso",
+            tags: "recuperacao descanso sono vida estresse cura comida agua",
+            itens: [
+                "Descanso seguro em Refúgio ajuda a aliviar Estresse e recuperar Vida.",
+                "Falta de Rações ou Água impede recuperação e pode gerar penalidades.",
+                "Lesões Críticas exigem cumprir o tempo de recuperação antes da cura definitiva."
+            ]
+        },
+        {
+            id: "medicina",
+            titulo: "Testes de Medicina",
+            tags: "medicina estabilizar lesao critica letal kit medico equip",
+            itens: [
+                "Lesões letais possuem Limite (Minutos / Horas / Dias) para estabilização.",
+                "Equipamento A (kit cirúrgico/hospitalar) ou B (primeiros socorros) define o necessário.",
+                "Sucesso em Medicina estabiliza a lesão e pausa a contagem regressiva fatal."
+            ]
+        },
+        {
+            id: "dificuldades-ajuda",
+            titulo: "Dificuldades & Ajuda",
+            tags: "dificuldade ajuda modificador dado bonus teste sucesso",
+            itens: [
+                "1 sucesso (6) já resolve testes simples; tarefas árduas exigem 2 ou 3 sucessos.",
+                "Ação de Ajuda: um aliado compatível concede +1 dado (máximo prático conforme a cena).",
+                "Motivação pode render +2 dados (+3 com o talento Teimoso) em momentos dramáticos."
+            ]
+        },
+        {
+            id: "estresse-forcar",
+            titulo: "Estresse & Forçar Rolagem",
+            tags: "estresse forcar push roll panico errante dado",
+            itens: [
+                "Forçar (Push Roll): role novamente os dados que não deram 6 e ganhe +1 Estresse.",
+                "Não é possível forçar se já saiu 1 (Errante) em um Dado de Estresse.",
+                "Cena de Âncora: 1× por sessão alivia 1 Estresse ao interagir com PJ ou PNJ Âncora."
+            ]
+        }
+    ],
+
+    GERADOR_LOCAL_IMPROVISO: {
+        estadosAmbiente: [
+            "Saqueado às pressas, com gavetas reviradas e estantes tombadas.",
+            "Silencioso demais, coberto por poeira grossa e janelas vedadas.",
+            "Inundado parcialmente por goteiras ou cano estourado.",
+            "Marcas recentes de fogueira apagada e cobertores improvisados.",
+            "Portas reforçadas por tábuas e cadeados arrombados por dentro.",
+            "Vidros estilhaçados por toda a entrada e cheiro metálico no ar.",
+            "Energia de emergência piscando em intervalos irregulares."
+        ],
+        detalhesSensoriais: [
+            "Cheiro forte de mofo, água parada e óleo queimado.",
+            "Arranhados fracos vindos de uma sala trancada nos fundos.",
+            "Rádio chiando em frequência vazia sobre um balcão empoeirado.",
+            "Fotografias de família espalhadas no chão com pegadas secas por cima.",
+            "Vento assobiando por uma veneziana solta e batendo metal com metal.",
+            "Manchas escuras secas seguindo até uma escadaria sem luz.",
+            "Goteira constante marcando o silêncio como um relógio."
+        ],
+        complicacoes: [
+            "Um errante preso atrás de móveis cai com barulho se a porta abrir.",
+            "O piso está frágil e pode ceder ou ranger alto durante a travessia.",
+            "Há sinais frescos de outro grupo observando a região.",
+            "Armadilha improvisada com latas e arame cruzando o corredor.",
+            "Um enxame pequeno vagueia próximo à saída principal.",
+            "A única rota alternativa está bloqueada por escombros pesados."
+        ],
+        achadosPlausiveis: [
+            "Duas latas esquecidas no fundo de um armário alto.",
+            "Ferramentas manuais enferrujadas, mas ainda utilizáveis.",
+            "Caixa de primeiros socorros parcialmente aberta.",
+            "Garrafas de água lacradas sob o balcão.",
+            "Algumas munições soltas dentro de uma jaqueta velha.",
+            "Um mapa rabiscado indicando um atalho ou depósito próximo.",
+            "Combustível restante em um galão meio cheio."
+        ]
     }
 };

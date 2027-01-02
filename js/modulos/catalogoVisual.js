@@ -295,7 +295,18 @@ window.TWDCampanha = window.TWDCampanha || {};
             }
         }
         const esp = (detalhes._instancia?.espacos !== undefined && detalhes._instancia?.espacos !== "") ? detalhes._instancia.espacos : src.espacos;
-        if (esp !== undefined && esp !== "") addChip(`${esp} esp.`);
+        if (esp !== undefined && esp !== "") {
+            const qtdInst = detalhes.tipo === "equipamento"
+                ? Math.max(1, parseInt(detalhes._instancia?.quantidade, 10) || 1)
+                : 1;
+            const espNum = parseFloat(String(esp).replace(",", ".")) || 0;
+            if (qtdInst > 1) {
+                const total = Math.round(espNum * qtdInst * 100) / 100;
+                addChip(`${total} esp. (${qtdInst}×${espNum})`);
+            } else {
+                addChip(`${esp} esp.`);
+            }
+        }
         return cont;
     }
 
@@ -536,8 +547,105 @@ window.TWDCampanha = window.TWDCampanha || {};
         document.getElementById("btn-editor-item-restaurar").hidden = !foiAlterado;
         document.getElementById("btn-editor-item-remover").hidden = !ehEdicao;
 
+        estadoEditor.nomeOriginal = dados.nome || "";
+        const wrapProp = document.getElementById("editor-propagar-fichas-wrap");
+        const chkProp = document.getElementById("editor-item-propagar-fichas");
+        if (wrapProp) wrapProp.hidden = !ehEdicao;
+        if (chkProp) chkProp.checked = false;
+
         atualizarVisibilidadeCamposEditor();
         if (!modal.open) modal.showModal();
+    }
+
+    function propagarEdicaoItemParaFichas(camp, itemAtualizado, nomeOriginal = "") {
+        let fichasAtualizadas = 0;
+        let itensAtualizados = 0;
+        const chaves = new Set(
+            [nomeOriginal, itemAtualizado.nome]
+                .map(n => TWD.normalizarTextoItem ? TWD.normalizarTextoItem(n) : String(n || "").trim().toLowerCase())
+                .filter(Boolean)
+        );
+        if (chaves.size === 0) return { fichasAtualizadas, itensAtualizados };
+        const bate = (nome) => {
+            const n = TWD.normalizarTextoItem ? TWD.normalizarTextoItem(nome) : String(nome || "").trim().toLowerCase();
+            return Boolean(n) && chaves.has(n);
+        };
+        const bonusEq = (itemAtualizado.periciaNome && itemAtualizado.bonus && String(itemAtualizado.bonus) !== "0")
+            ? `${itemAtualizado.bonus} (${itemAtualizado.periciaNome})`
+            : (itemAtualizado.bonus || "0");
+        const espStr = String(itemAtualizado.espacos ?? 0.5);
+
+        (camp.personagens || []).forEach(pj => {
+            if (!pj || typeof pj !== "object") return;
+            let mudouPj = false;
+            if (itemAtualizado.tipo === "arma") {
+                (pj.armas || []).forEach(it => {
+                    if (!it || !bate(it.nome)) return;
+                    it.nome = itemAtualizado.nome;
+                    it.dano = itemAtualizado.dano || "";
+                    it.bonus = itemAtualizado.bonus || "";
+                    it.alcance = itemAtualizado.alcance || "";
+                    it.espacos = espStr;
+                    mudouPj = true;
+                    itensAtualizados++;
+                });
+            } else if (itemAtualizado.tipo === "armadura") {
+                (pj.armaduras || []).forEach(it => {
+                    if (!it || !bate(it.nome)) return;
+                    it.nome = itemAtualizado.nome;
+                    it.protecao = itemAtualizado.protecao || "";
+                    it.penalidade = itemAtualizado.penalidade ?? "0";
+                    it.espacos = espStr;
+                    mudouPj = true;
+                    itensAtualizados++;
+                });
+            } else {
+                (pj.equipamentos || []).forEach(it => {
+                    if (!it || !bate(it.nome)) return;
+                    it.nome = itemAtualizado.nome;
+                    it.bonus = bonusEq;
+                    it.espacos = espStr;
+                    mudouPj = true;
+                    itensAtualizados++;
+                });
+                (pj.veiculos || []).forEach(it => {
+                    if (!it || !bate(it.nome)) return;
+                    it.nome = itemAtualizado.nome;
+                    it.bonus = bonusEq;
+                    it.espacos = espStr;
+                    mudouPj = true;
+                    itensAtualizados++;
+                });
+            }
+            if (mudouPj) {
+                pj.atualizadoEm = new Date().toISOString();
+                fichasAtualizadas++;
+            }
+        });
+
+        let mudouRef = false;
+        (camp.refugio?.itensRefugio || []).forEach(it => {
+            if (!it || !bate(it.nome)) return;
+            it.nome = itemAtualizado.nome;
+            if (!it.dadosOrigem || typeof it.dadosOrigem !== "object") it.dadosOrigem = {};
+            it.dadosOrigem.nome = itemAtualizado.nome;
+            it.dadosOrigem.espacos = espStr;
+            if (itemAtualizado.tipo === "arma") {
+                it.dadosOrigem.dano = itemAtualizado.dano || "";
+                it.dadosOrigem.bonus = itemAtualizado.bonus || "";
+                it.dadosOrigem.alcance = itemAtualizado.alcance || "";
+            } else if (itemAtualizado.tipo === "armadura") {
+                it.dadosOrigem.protecao = itemAtualizado.protecao || "";
+                it.dadosOrigem.penalidade = itemAtualizado.penalidade ?? "0";
+            } else {
+                it.dadosOrigem.bonus = bonusEq;
+            }
+            mudouRef = true;
+        });
+        if (mudouRef) {
+            ns.app?.emitirPatch?.("refugio", "", "itensRefugio", camp.refugio.itensRefugio);
+        }
+        return { fichasAtualizadas, itensAtualizados };
     }
 
     function salvarFormularioEditor(e) {
@@ -614,21 +722,36 @@ window.TWDCampanha = window.TWDCampanha || {};
         }
 
         const cp = garantirCatalogoPersonalizado(camp);
+        const devePropagar = (estadoEditor.modo !== "novo") && Boolean(document.getElementById("editor-item-propagar-fichas")?.checked);
+        let msgProp = "";
         if (estadoEditor.modo === "novo") {
             obj.id = `custom-${slug}-${Date.now().toString(36).slice(-4)}`;
             cp.itensAdicionados.push(obj);
             persistirCatalogoPersonalizado(camp, `Item "${nome}" adicionado ao catálogo!`);
-        } else if (estadoEditor.modo === "editar-base") {
-            obj.id = estadoEditor.idAlvo;
-            cp.itensAlterados[estadoEditor.idAlvo] = obj;
-            cp.itensRemovidos = cp.itensRemovidos.filter(x => x !== estadoEditor.idAlvo);
-            persistirCatalogoPersonalizado(camp, `Alterações em "${nome}" salvas no catálogo!`);
         } else {
             obj.id = estadoEditor.idAlvo;
-            const idx = cp.itensAdicionados.findIndex(x => x.id === estadoEditor.idAlvo);
-            if (idx >= 0) cp.itensAdicionados[idx] = obj;
-            else cp.itensAdicionados.push(obj);
-            persistirCatalogoPersonalizado(camp, `Item personalizado "${nome}" atualizado!`);
+            if (estadoEditor.modo === "editar-base") {
+                cp.itensAlterados[estadoEditor.idAlvo] = obj;
+                cp.itensRemovidos = cp.itensRemovidos.filter(x => x !== estadoEditor.idAlvo);
+            } else {
+                const idx = cp.itensAdicionados.findIndex(x => x.id === estadoEditor.idAlvo);
+                if (idx >= 0) cp.itensAdicionados[idx] = obj;
+                else cp.itensAdicionados.push(obj);
+            }
+            if (devePropagar) {
+                const resP = propagarEdicaoItemParaFichas(camp, obj, estadoEditor.nomeOriginal);
+                if (resP.itensAtualizados > 0) {
+                    msgProp = ` • Propagado para ${resP.itensAtualizados} item(ns) em ${resP.fichasAtualizadas} ficha(s).`;
+                }
+            }
+            const msgBase = estadoEditor.modo === "editar-base"
+                ? `Alterações em "${nome}" salvas no catálogo!`
+                : `Item personalizado "${nome}" atualizado!`;
+            persistirCatalogoPersonalizado(camp, msgBase + msgProp);
+            if (devePropagar) {
+                ns.personagens?.renderizar?.();
+                ns.refugio?.renderizar?.();
+            }
         }
 
         document.getElementById("modal-editor-item-catalogo")?.close();
@@ -676,7 +799,8 @@ window.TWDCampanha = window.TWDCampanha || {};
                         espacos: String(itemCat.espacos ?? 1)
                     }
                     : {
-                        tipo: "equipamento",
+                        tipo: itemCat.subcategoria === "Veículos" ? "veiculo" : "equipamento",
+                        subcategoria: itemCat.subcategoria || "Equipamentos",
                         origem: "",
                         nome: itemCat.nome,
                         bonus: (itemCat.periciaNome && itemCat.bonus && String(itemCat.bonus) !== "0")

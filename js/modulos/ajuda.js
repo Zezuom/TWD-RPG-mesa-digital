@@ -114,11 +114,58 @@ window.TWDCampanha = window.TWDCampanha || {};
             atualizarDiagnostico();
         });
 
-        document.getElementById("btn-ajuda-exportar-json")?.addEventListener("click", () => {
+        document.getElementById("btn-ajuda-exportar-json")?.addEventListener("click", async () => {
             const camp = ns.app.obterCampanhaCompletoParaExportar ? ns.app.obterCampanhaCompletoParaExportar() : ns.app.obterCampanha();
             if (camp) {
-                ns.db.exportarCampanhaJSON(camp);
-                ns.app.definirStatus("Backup .json exportado!");
+                const res = await ns.db.exportarCampanhaJSON(camp);
+                const extra = res?.totalMidias > 0 ? ` (${res.totalMidias} mídia(s) embutida(s))` : "";
+                ns.app.definirStatus(`Backup .json exportado${extra}!`);
+            }
+        });
+
+        document.getElementById("btn-ajuda-limpar-orfaos")?.addEventListener("click", async () => {
+            if (!ns.permissions.ehMestre()) return;
+            const st = document.getElementById("status-uploads-orfaos");
+            if (!window.location.protocol.startsWith("http")) {
+                if (st) st.textContent = "Disponível apenas quando conectado ao Servidor Local LAN.";
+                return;
+            }
+            const token = ns.lanWs?.obterUploadToken?.() || "";
+            const headers = token ? { "x-twd-gm-token": token } : {};
+            const formatBytes = (b) => b >= 1024 * 1024 ? `${(b / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+            try {
+                if (st) st.textContent = "Verificando arquivos em server/uploads/...";
+                const resp = await fetch("/api/uploads/orfaos", { headers, cache: "no-store" });
+                const data = await resp.json();
+                if (!resp.ok || !data?.ok) {
+                    if (st) st.textContent = data?.erro || "Não foi possível verificar uploads órfãos.";
+                    return;
+                }
+                if (!data.total) {
+                    if (st) st.textContent = "Nenhum arquivo órfão encontrado em server/uploads/.";
+                    ns.app.definirStatus("Nenhum upload órfão encontrado.");
+                    return;
+                }
+                const amostra = (data.arquivos || []).slice(0, 6).map(a => `- ${a.url}`).join("\n");
+                const extra = data.total > 6 ? `\n... e mais ${data.total - 6} arquivo(s).` : "";
+                const ok = confirm(
+                    `Foram encontrados ${data.total} arquivo(s) não referenciado(s) (${formatBytes(data.bytesTotal)}):\n\n${amostra}${extra}\n\nDeseja remover esses arquivos do disco?`
+                );
+                if (!ok) {
+                    if (st) st.textContent = `Limpeza cancelada (${data.total} arquivo(s) órfão(s) mantido(s)).`;
+                    return;
+                }
+                const respDel = await fetch("/api/uploads/limpar-orfaos", { method: "POST", headers });
+                const dataDel = await respDel.json();
+                if (!respDel.ok || !dataDel?.ok) {
+                    if (st) st.textContent = dataDel?.erro || "Falha ao limpar uploads órfãos.";
+                    return;
+                }
+                const msg = `${dataDel.totalRemovidos} arquivo(s) removido(s) (${formatBytes(dataDel.bytesLiberados)} liberados).`;
+                if (st) st.textContent = msg;
+                ns.app.definirStatus(msg);
+            } catch (_err) {
+                if (st) st.textContent = "Erro ao comunicar com o Servidor Local LAN.";
             }
         });
 

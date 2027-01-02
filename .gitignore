@@ -1,0 +1,19 @@
+# Saves locais e backups automáticos do servidor LAN
+server/storage/*.json
+server/storage/backups/
+
+# Mídias enviadas pelos usuários (preserva estrutura de pastas com .gitkeep)
+server/uploads/*/*
+!server/uploads/*/.gitkeep
+
+# Dependências e caches
+node_modules/
+server/node_modules/
+server/__pycache__/
+__pycache__/
+*.pyc
+
+# Arquivos temporários de editor / SO
+.~lock.*
+.DS_Store
+Thumbs.db

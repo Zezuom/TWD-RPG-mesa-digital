@@ -1,63 +1,41 @@
-# The Walking Dead Universe RPG — Gerenciador de Campanha
+# The Walking Dead Universe RPG — Mesa Digital
 
-Aplicação web offline-first e LAN para gerenciar personagens, refúgio, viagens/mapas, cenários com clima animado, soundboard personalizado e Escudo do Mestre em mesas de **The Walking Dead Universe RPG**.
+Aplicação web **offline-first**, **PWA instalável** e **LAN/WebRTC** para auxiliar mesas presenciais e remotas de **The Walking Dead Universe RPG**.
+
+> **Aviso:** Este é um projeto **não-oficial, sem fins lucrativos, feito por fã** para uso em mesa. *The Walking Dead* e *The Walking Dead Universe RPG* pertencem aos seus respectivos detentores de direitos (Skybound Entertainment / AMC / Free League Publishing). Os usuários são responsáveis pelos arquivos de mídia (imagens, mapas e áudios) que adicionarem localmente em `server/uploads/` ou no navegador.
+
+## Principais Recursos
+
+- **Fichas de Personagens & PNJs**: atributos, perícias, talentos, rolagens híbridas (digital e dados físicos, com opção *Sempre abrir em Dados Físicos*), suprimentos pessoais, condições/tags temporárias, diário pessoal, seção dedicada de **Veículos**, **Lesões Críticas d66** com contagem regressiva fatal (`limite`) e recuperação no relógio/timer.
+- **Inventário Visual & Catálogo Dinâmico**: cards ilustrados e tabela compacta lado a lado, empilhamento (`quantidade` com `xN` e sobrecarga automática `qtd × espaços`), recarga de armas usando caixas de munição da mochila, botão **Consumir / Usar** para alimentos e remédios, editor dinâmico do catálogo (365+ itens) com propagação opcional às fichas existentes. Consulte também [GUIA_IMAGENS_ITENS.md](GUIA_IMAGENS_ITENS.md).
+- **Refúgio, Garagem & Memorial**: projetos com avanço à meia-noite, recursos/estoque com transferência e IDs únicos por linha, **Garagem & Frota** (combustível, integridade, 40 peças do catálogo, ocupantes e carga), **Refúgios Externos** (secretos do Mestre) e **Memorial dos Caídos** (retrato em P&B, causa e epitáfio).
+- **Mapas & Névoa de Guerra**: mapas oficiais (*South West Virginia* e *North East Georgia*), **Mapas Customizados** com grade configurável (`4–26 × 4–20`), **Névoa de Guerra por setor** (com compartilhamento por proximidade ou aprovação do Mestre) e galeria de cenários com pinos e clima animado.
+- **Escudo do Mestre & Tático**: Relógio Global em horas, **Timer Proporcional** com alerta sonoro configurável (Soundboard ou bipe), **Mixer Multicamadas** (até 4 loops + SFX) & Presets de Cena, **Quadro Tático de Cena, Encontro & Enxame**, **Paleta de Comando Rápido (`Ctrl+K`)**, **Crônica Pós-Sessão** (exportação `.md`), **Cola Rápida de Regras**, **Gerador de Local (Improviso)**, **Teia Visual de Âncoras (SVG)** e **Alertas de Âncora** (PJs e PNJs).
+- **Segunda Tela / TV da Mesa (`/tela` ou `?tela=mesa`)**: rota limpa somente leitura para TV ou tablet central, com cenário/spotlight + clima animado em canvas, PNJs em cena, timer, mini-mapa, **Tela de Abertura e Pausa**, **Transmissão de Rádio ao vivo** (com chiado opcional) e opção de tocar o áudio centralizado diretamente na TV.
+- **Portabilidade, PWA & i18n**: exportação/importação de **Pacote Portátil** (`.json` com mídias de `/uploads/...` embutidas), **Limpeza de Uploads Órfãos**, **Múltiplas Campanhas + Campanha de Demonstração**, **Modo Bolso** para celular, **PWA instalável** (`manifest.json` + `sw.js`) e base de tradução **PT-BR / EN** (`js/utils/i18n.js`).
 
 ## Como iniciar
 
 ### Modo Mesa LAN (Wi-Fi Local — Recomendado)
 - **Windows:** execute `iniciar-mesa-lan.bat`
-- **Linux / macOS:** execute `./iniciar-mesa-lan.sh`
-- **Manual (qualquer SO com Node.js):**
+- **Linux / macOS:** execute `./iniciar-mesa-lan.sh` (tenta `node`, faz fallback automático para `python3`)
+- **Manual (Node.js):**
   ```bash
   node server/server.js
   ```
-Abra `http://localhost:3000` no PC do Mestre e use o QR Code em **Conexão (LAN / P2P)** para os jogadores entrarem pelo mesmo Wi-Fi.
+Abra `http://localhost:3000` no PC do Mestre e use o QR Code em **Conexão (LAN / P2P)** para os jogadores entrarem pelo mesmo Wi-Fi. Para a TV da mesa, abra `http://<IP-DO-MESTRE>:3000/tela`.
+
+### Comparativo dos Motores de Servidor LAN
+
+| Motor | Arquivo | Status | Recursos |
+| --- | --- | --- | --- |
+| **Node.js** | `server/server.js` | **Recomendado** | Completo: WebSocket, Segunda Tela (`/tela`), uploads, `/api/autosave`, `/api/reset`, `/api/uploads/orfaos`, Timer Proporcional com lesões, Névoa de Guerra por setor e todos os `CLIENT_EVENT`. |
+| **Python 3** | `server/server_lan.py` | **Fallback completo** | Mesma paridade funcional do `server.js` usando apenas a stdlib do Python 3 (zero dependências). |
+| **PowerShell** | `server/servidor-lan.ps1` | Fallback básico | Contingência Windows para sync essencial (sem uploads, Timer Proporcional ou Névoa de Guerra por setor). |
 
 ### Modo Solo / Offline
-Abra `index.html` diretamente no navegador (ou pelo servidor LAN). Os dados são salvos automaticamente no `IndexedDB` do navegador, com opção de exportação/importação `.json` e auto-save em arquivo local (Chrome/Edge).
+Abra `index.html` diretamente no navegador (ou pelo servidor LAN). Os dados ficam salvos no `IndexedDB`, com suporte a **Múltiplas Campanhas**, **Campanha de Demonstração** e exportação/importação `.json` portátil.
 
-## Estrutura de pastas
+## Licença
 
-```text
-.
-├── index.html                  # Página principal da campanha
-├── iniciar-mesa-lan.bat        # Inicializador LAN para Windows (Node / Python / PowerShell)
-├── iniciar-mesa-lan.sh         # Inicializador LAN para Linux / macOS
-├── README.md                   # Este guia rápido
-├── assets/
-│   ├── css/
-│   │   └── style.css           # Estilos (tema claro, escuro e impressão A4)
-│   └── imagens/
-│       ├── logo.png
-│       ├── zumbis.png
-│       ├── mapa-virginia.jpg
-│       ├── mapa-georgia.jpg
-│       └── icones/             # 23 ícones SVG temáticos padrão
-├── data/                       # Catálogos e tabelas de regras do sistema
-├── js/
-│   ├── app.js                  # Orquestrador global e navegação
-│   ├── core/
-│   │   ├── db.js               # Persistência (IndexedDB, JSON e reset de cache)
-│   │   └── permissions.js      # Permissões e sanitização real (Mestre vs. Jogador)
-│   ├── sync/
-│   │   ├── lan-ws.js           # Cliente WebSocket LAN
-│   │   ├── sync-manager.js     # Gerenciador unificado de sincronização
-│   │   ├── sync-webrtc.js      # WebRTC manual 100% offline
-│   │   └── webrtc-curto.js     # WebRTC com código curto
-│   ├── modulos/                # Regras, relógio, cenários, mesa, fichas, refúgio, viagem, escudo, imersão, ajuda
-│   └── utils/                  # Diagnóstico, ícones SVG, imagens, QR signaling e tooltips
-└── server/
-    ├── server.js               # Servidor LAN principal (Node.js)
-    ├── server_lan.py           # Fallback LAN em Python 3
-    ├── servidor-lan.ps1        # Fallback LAN em PowerShell / .NET
-    ├── package.json
-    ├── storage/                # Criado em tempo de uso (campanha.json e backups/)
-    └── uploads/                # Mídias enviadas pelo Mestre (cenarios/, pnjs/, audio/)
-```
-
-## Resetar saves e cache
-
-Para apagar completamente saves de campanha, personagens, backups, mídias enviadas e cache do navegador e começar do zero:
-
-1. Acesse **Escudo -> Mesa & Preparo -> Administração da Campanha**.
-2. Clique em **Resetar Tudo (Limpar Saves e Cache)** e confirme.
+Distribuído sob a licença **MIT** — veja [LICENSE](LICENSE).

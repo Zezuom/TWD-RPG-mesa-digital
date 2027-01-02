@@ -497,12 +497,35 @@ window.TWDCampanha = window.TWDCampanha || {};
         return true;
     }
 
+    let filaEnvioMidiasCurto = Promise.resolve();
+
+    function enviarJsonDcComMidias(dc, obj) {
+        if (!dc || dc.readyState !== "open") return false;
+        const precisaResolver = papel === "host" &&
+            (obj?.tipo === "FULL_SYNC" || obj?.tipo === "PATCH") &&
+            ns.db?.resolverMidiasUploadParaWebRTC &&
+            JSON.stringify(obj).includes("/uploads/");
+        if (!precisaResolver) {
+            return enviarJsonDc(dc, obj);
+        }
+        filaEnvioMidiasCurto = filaEnvioMidiasCurto.then(async () => {
+            if (!dc || dc.readyState !== "open") return;
+            try {
+                const resolvido = await ns.db.resolverMidiasUploadParaWebRTC(obj);
+                enviarJsonDc(dc, resolvido);
+            } catch (_e) {
+                enviarJsonDc(dc, obj);
+            }
+        });
+        return true;
+    }
+
     function definirPjJogador(playerId, pjVinculadoId) {
         const p = peersHost.get(playerId);
         if (!p || !p.dc) return false;
         p.pjVinculadoId = pjVinculadoId || "";
         const camp = callbacks.obterCampanha();
-        enviarJsonDc(p.dc, {
+        enviarJsonDcComMidias(p.dc, {
             tipo: "FULL_SYNC",
             pjVinculadoId: p.pjVinculadoId,
             campanha: camp ? ns.permissions.sanitizarEstadoParaJogador(camp, p.pjVinculadoId, playerId) : null,
@@ -526,7 +549,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             peersHost.forEach((p, oid) => {
                 if (p.aprovado && p.dc?.readyState === "open") {
                     const limpo = ns.permissions.sanitizarPatchParaJogador(patch, camp, p.pjVinculadoId, oid);
-                    if (limpo) enviarJsonDc(p.dc, limpo);
+                    if (limpo) enviarJsonDcComMidias(p.dc, limpo);
                 }
             });
         } else if (papel === "player" && aprovadoPlayer && dcPlayer?.readyState === "open") {
@@ -538,7 +561,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         if (papel !== "host" || !campanha) return;
         peersHost.forEach((p, oid) => {
             if (p.aprovado && p.dc?.readyState === "open") {
-                enviarJsonDc(p.dc, {
+                enviarJsonDcComMidias(p.dc, {
                     tipo: "FULL_SYNC",
                     pjVinculadoId: p.pjVinculadoId || "",
                     campanha: ns.permissions.sanitizarEstadoParaJogador(campanha, p.pjVinculadoId, oid),
