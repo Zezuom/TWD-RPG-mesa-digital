@@ -1667,6 +1667,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         inicializarSubabas();
         vincularEventosGlobais();
         inicializarRedeEConexoes();
+        ns.catalogoVisual?.inicializar();
         ns.personagens.inicializar();
         ns.refugio.inicializar();
         ns.viagem.inicializar();

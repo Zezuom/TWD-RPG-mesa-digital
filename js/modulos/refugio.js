@@ -449,18 +449,31 @@ window.TWDCampanha = window.TWDCampanha || {};
             if (ehMestre && confidencial) tr.classList.add("item-confidencial");
 
             const tdNome = document.createElement("td");
+            const wrapNome = document.createElement("div");
+            wrapNome.className = "ref-item-nome-wrap";
             if (ehMestre && confidencial) {
                 const tag = document.createElement("span");
                 tag.className = "etiqueta-confidencial ocultar-impressao";
                 tag.textContent = "CONFIDENCIAL";
                 tdNome.appendChild(tag);
             }
+            const detRef = window.TWD?.obterDetalhesItem ? window.TWD.obterDetalhesItem(item.dadosOrigem || item, item.dadosOrigem?.tipo || "") : null;
+            if (detRef && ns.catalogoVisual?.criarElementoMidiaItem) {
+                const mini = ns.catalogoVisual.criarElementoMidiaItem(detRef, {
+                    tamanho: "mini",
+                    clickable: true,
+                    onClick: () => ns.catalogoVisual.abrirDetalhesItem(item, item.dadosOrigem?.tipo || "")
+                });
+                mini.classList.add("ocultar-impressao");
+                wrapNome.appendChild(mini);
+            }
             const inpNome = document.createElement("input");
             inpNome.type = "text";
             inpNome.value = item.nome || "";
             inpNome.disabled = !editavel;
             inpNome.addEventListener("input", () => { item.nome = inpNome.value; emitirRefugio("itensRefugio"); });
-            tdNome.appendChild(inpNome);
+            wrapNome.appendChild(inpNome);
+            tdNome.appendChild(wrapNome);
 
             const tdCat = document.createElement("td");
             const selCat = document.createElement("select");
@@ -502,6 +515,17 @@ window.TWDCampanha = window.TWDCampanha || {};
 
             const tdAcao = document.createElement("td");
             tdAcao.className = "coluna-acao-dupla ocultar-impressao";
+            const btnDetRef = document.createElement("button");
+            btnDetRef.type = "button";
+            btnDetRef.className = "btn-mini-icone";
+            btnDetRef.title = "Expandir detalhes do item";
+            const icDetRef = ns.icons?.criar("zoom-in", { tamanho: 14 });
+            if (icDetRef) btnDetRef.replaceChildren(icDetRef); else btnDetRef.textContent = "Ver";
+            btnDetRef.addEventListener("click", () => {
+                if (!String(item.nome || "").trim()) return;
+                ns.catalogoVisual?.abrirDetalhesItem(item, item.dadosOrigem?.tipo || "");
+            });
+            tdAcao.appendChild(btnDetRef);
             if (ehMestre) {
                 const btnSig = document.createElement("button");
                 btnSig.type = "button";
@@ -1432,6 +1456,10 @@ window.TWDCampanha = window.TWDCampanha || {};
             emitirRefugio("projetosConcluidos");
             renderizar();
             ns.app.notificarAlteracaoGlobal("refugio");
+        });
+
+        document.getElementById("btn-ref-abrir-catalogo-visual")?.addEventListener("click", () => {
+            ns.catalogoVisual?.abrirCatalogo({ destinoContexto: "refugio", categoriaInicial: "Todos" });
         });
 
         document.getElementById("btn-ref-add-item")?.addEventListener("click", () => {

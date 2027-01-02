@@ -436,6 +436,21 @@ window.TWDCampanha = window.TWDCampanha || {};
         if (it.alcance) detalhes.push(`Alcance: ${it.alcance}`);
         detalhes.push(`Espaços: ${it.espacos ?? 1}`);
         document.getElementById("receber-item-stats").textContent = detalhes.join(" • ");
+        const detCatOfr = window.TWD?.obterDetalhesItem ? window.TWD.obterDetalhesItem(it, it.tipo || "") : null;
+        const wrapMidiaOfr = document.getElementById("receber-item-midia-wrap");
+        if (wrapMidiaOfr && detCatOfr && ns.catalogoVisual?.criarElementoMidiaItem) {
+            wrapMidiaOfr.replaceChildren(ns.catalogoVisual.criarElementoMidiaItem(detCatOfr, {
+                tamanho: "thumb",
+                clickable: true,
+                onClick: () => ns.catalogoVisual.abrirDetalhesItem(it, it.tipo || "")
+            }));
+        }
+        const descOfrEl = document.getElementById("receber-item-descricao");
+        if (descOfrEl) descOfrEl.textContent = detCatOfr?.descricao || "";
+        const btnVerOfr = document.getElementById("btn-receber-ver-detalhes");
+        if (btnVerOfr) {
+            btnVerOfr.onclick = () => ns.catalogoVisual?.abrirDetalhesItem(it, it.tipo || "");
+        }
         document.getElementById("receber-item-mensagem").textContent = oferta.mensagemNarrativa ? `"${oferta.mensagemNarrativa}"` : "";
 
         const prevBox = document.getElementById("receber-item-sobrecarga");
@@ -1079,6 +1094,9 @@ window.TWDCampanha = window.TWDCampanha || {};
         document.getElementById("btn-ameaca-mais")?.addEventListener("click", () => alterarNivelAmeaca(1));
 
         // Envio de Loot
+        document.getElementById("btn-loot-abrir-catalogo-visual")?.addEventListener("click", () => {
+            ns.catalogoVisual?.abrirCatalogo({ destinoContexto: "loot", categoriaInicial: "Todos" });
+        });
         document.getElementById("loot-catalogo-select")?.addEventListener("change", function () {
             if (!this.value) return;
             try {

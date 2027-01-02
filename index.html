@@ -485,7 +485,7 @@
                 </div>
 
                 <!-- SUB-ABA PJ 2: INVENTÁRIO & COMBATE -->
-                <div class="subaba-painel pj-subpainel" data-subaba-grupo="pj" data-subaba-painel="pj-inventario" data-imprimir-sempre="true" hidden>
+                <div class="subaba-painel pj-subpainel" data-subaba-grupo="pj" data-subaba-painel="pj-inventario" data-imprimir-sempre="true" data-modo-inventario="cards" id="pj-painel-inventario" hidden>
                 <div class="secao">
                     <h2 data-tooltip="sobrecarga">SOBRECARGA</h2>
                     <div class="caixa-sobrecarga" id="pj-caixa-sobrecarga">
@@ -498,13 +498,28 @@
                     </div>
                 </div>
 
-                <section class="secao secao-ficha-completa">
+                <div class="inventario-visual-topo ocultar-impressao">
+                    <button type="button" id="btn-pj-abrir-catalogo-visual" class="btn-destaque-medio btn-catalogo-destaque">
+                        <span data-svg-icon="catalogo-itens" data-svg-size="16"></span> Catálogo Visual do Manual
+                    </button>
+                    <div id="grupo-modo-inventario" class="alternador-visao-inv" role="group" aria-label="Modo de exibição do inventário">
+                        <button type="button" id="btn-inv-modo-cards" class="btn-modo-inv ativo" aria-pressed="true">
+                            <span data-svg-icon="cards-visuais" data-svg-size="14"></span> Cards Ilustrados
+                        </button>
+                        <button type="button" id="btn-inv-modo-tabela" class="btn-modo-inv" aria-pressed="false">
+                            <span data-svg-icon="tabela-lista" data-svg-size="14"></span> Tabela Compacta
+                        </button>
+                    </div>
+                </div>
+
+                <section class="secao secao-ficha-completa secao-inv-visual">
                     <h2>ARMAS</h2>
                     <div class="barra-secao ocultar-impressao">
                         <select id="catalogo-arma-rapida"></select>
                         <button type="button" id="btn-pj-add-arma" class="btn-mini btn-editar-pj">+ Linha</button>
                     </div>
-                    <div class="tabela-responsiva">
+                    <div id="pj-cards-armas" class="grade-inventario-cards ocultar-impressao"></div>
+                    <div class="tabela-responsiva tabela-inv-toggle">
                     <table class="tabela-armas">
                         <thead><tr><th>Arma</th><th>Dano</th><th>Bônus</th><th>Alcance</th><th class="col-municao">Munição</th><th class="col-esp">Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
                         <tbody id="pj-tabela-armas"></tbody>
@@ -512,13 +527,14 @@
                     </div>
                 </section>
 
-                <section class="secao secao-ficha-completa">
+                <section class="secao secao-ficha-completa secao-inv-visual">
                     <h2>ARMADURA</h2>
                     <div class="barra-secao ocultar-impressao">
                         <select id="catalogo-armadura-rapida"></select>
                         <button type="button" id="btn-pj-add-armadura" class="btn-mini btn-editar-pj">+ Linha</button>
                     </div>
-                    <div class="tabela-responsiva">
+                    <div id="pj-cards-armaduras" class="grade-inventario-cards ocultar-impressao"></div>
+                    <div class="tabela-responsiva tabela-inv-toggle">
                     <table>
                         <thead><tr><th>Armadura</th><th>Proteção</th><th>Penalidade</th><th class="col-esp">Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
                         <tbody id="pj-tabela-armaduras"></tbody>
@@ -526,13 +542,14 @@
                     </div>
                 </section>
 
-                <section class="secao secao-ficha-completa">
+                <section class="secao secao-ficha-completa secao-inv-visual">
                     <h2>EQUIPAMENTOS</h2>
                     <div class="barra-secao ocultar-impressao">
                         <span class="texto-suave">Use <strong><span data-icone="acao-guardar-refugio"><img class="icone-img" src="assets/imagens/icones/acao-guardar-refugio.svg" alt="Guardar no Refúgio"></span></strong> para guardar no Refúgio ou <strong><span data-icone="acao-trocar"><img class="icone-img" src="assets/imagens/icones/acao-trocar.svg" alt="Trocar com outro PJ"></span></strong> para trocar com outro PJ.</span>
                         <button type="button" id="btn-pj-add-equip" class="btn-mini btn-editar-pj">+ Linha</button>
                     </div>
-                    <div class="tabela-responsiva">
+                    <div id="pj-cards-equipamentos" class="grade-inventario-cards ocultar-impressao"></div>
+                    <div class="tabela-responsiva tabela-inv-toggle">
                     <table>
                         <thead><tr><th class="ocultar-impressao">Origem</th><th>Equipamento</th><th>Bônus</th><th class="col-esp">Esp.</th><th class="ocultar-impressao col-dupla"></th></tr></thead>
                         <tbody id="pj-tabela-equipamentos"></tbody>
@@ -710,7 +727,12 @@
 
                 <div class="barra-secao ocultar-impressao" style="margin-top:12px;">
                     <span class="texto-suave">Use <strong><span data-icone="acao-transferir-pj"><img class="icone-img" src="assets/imagens/icones/acao-transferir-pj.svg" alt="Transferir para PJ"></span></strong> para transferir um item diretamente para o inventário de um PJ.</span>
-                    <button type="button" id="btn-ref-add-item" class="btn-mini controle-ref">+ Adicionar Item</button>
+                    <div class="linha-inline">
+                        <button type="button" id="btn-ref-abrir-catalogo-visual" class="btn-mini btn-refugio controle-ref">
+                            <span data-svg-icon="catalogo-itens" data-svg-size="14"></span> Catálogo Visual
+                        </button>
+                        <button type="button" id="btn-ref-add-item" class="btn-mini controle-ref">+ Adicionar Item</button>
+                    </div>
                 </div>
                 <div class="tabela-responsiva">
                 <table>
@@ -1765,7 +1787,14 @@
                 <h2>Enviar Item / Loot para Jogador</h2>
                 <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-enviar-loot">&times;</button>
             </header>
-            <label>Item do catálogo:<select id="loot-catalogo-select"></select></label>
+            <label>Item do catálogo:
+                <div class="linha-inline">
+                    <select id="loot-catalogo-select" style="flex:1;"></select>
+                    <button type="button" id="btn-loot-abrir-catalogo-visual" class="btn-mini btn-secundario">
+                        <span data-svg-icon="catalogo-itens" data-svg-size="14"></span> Catálogo Visual
+                    </button>
+                </div>
+            </label>
             <div class="form-grid-loot">
                 <label>Nome do Item<input type="text" id="loot-nome" placeholder="Ex: Revólver .38"></label>
                 <label>Tipo<select id="loot-tipo"><option value="equipamento">Equipamento</option><option value="arma">Arma</option><option value="armadura">Armadura</option></select></label>
@@ -1800,8 +1829,17 @@
             <header class="modal-cabecalho">
                 <h2>Item Recebido de <span id="receber-item-remetente">Mestre</span></h2>
             </header>
-            <h3 id="receber-item-nome" style="margin:6px 0;font-family:'Oswald',sans-serif;color:#71382f;"></h3>
-            <p id="receber-item-stats" class="texto-suave"></p>
+            <div class="receber-item-cabecalho">
+                <div id="receber-item-midia-wrap"></div>
+                <div class="receber-item-info">
+                    <h3 id="receber-item-nome" style="margin:6px 0;font-family:'Oswald',sans-serif;color:#71382f;"></h3>
+                    <p id="receber-item-stats" class="texto-suave"></p>
+                    <p id="receber-item-descricao" class="receber-item-descricao"></p>
+                    <button type="button" id="btn-receber-ver-detalhes" class="btn-mini btn-secundario">
+                        <span data-svg-icon="zoom-in" data-svg-size="14"></span> Expandir Detalhes
+                    </button>
+                </div>
+            </div>
             <p id="receber-item-mensagem" style="font-style:italic;"></p>
             <div id="receber-item-sobrecarga" class="previsao-sobrecarga"></div>
             <div class="modal-dados-acoes" style="margin-top:12px;">
@@ -2019,6 +2057,64 @@
         </div>
     </dialog>
 
+    <!-- MODAL CATÁLOGO VISUAL DE ITENS -->
+    <dialog id="modal-catalogo-visual" class="modal-dialog modal-catalogo-visual ocultar-impressao" closedby="any" aria-labelledby="cat-visual-titulo">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <div>
+                    <h1 id="cat-visual-titulo" class="modal-titulo-h1">Catálogo Visual de Itens</h1>
+                    <p id="cat-visual-subtitulo" class="texto-suave" style="margin:2px 0 0;">Clique em + Adicionar para incluir no inventário do personagem ativo.</p>
+                </div>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-catalogo-visual" aria-label="Fechar catálogo visual">&times;</button>
+            </header>
+
+            <div class="catalogo-busca-barra">
+                <input type="search" id="cat-visual-busca" placeholder="Buscar por nome, categoria, arma, calibre ou efeito..." autofocus style="flex:1;">
+                <label class="checkbox-inline"><input type="checkbox" id="cat-visual-apenas-img"> Apenas com imagem</label>
+                <button type="button" id="btn-cat-recarregar-imagens" class="btn-mini btn-secundario" title="Reescanear a pasta assets/imagens/itens/">
+                    <span data-svg-icon="recarregar" data-svg-size="14"></span> Atualizar Pasta
+                </button>
+                <span id="cat-visual-contador" class="badge-contador-cat">0 itens</span>
+            </div>
+
+            <div id="cat-visual-filtros" class="catalogo-filtros-barra" role="group" aria-label="Filtrar por categoria"></div>
+            <div id="cat-visual-grid" class="grade-catalogo-visual"></div>
+        </div>
+    </dialog>
+
+    <!-- MODAL DETALHES EXPANDIDOS DO ITEM -->
+    <dialog id="modal-detalhe-item" class="modal-dialog modal-detalhe-item ocultar-impressao" closedby="any" aria-labelledby="detalhe-item-titulo">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <div>
+                    <span id="detalhe-item-categoria" class="badge-cat-item">Categoria</span>
+                    <h1 id="detalhe-item-titulo" class="modal-titulo-h1">Item</h1>
+                </div>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-detalhe-item" aria-label="Fechar detalhes do item">&times;</button>
+            </header>
+
+            <div class="detalhe-item-layout">
+                <div id="detalhe-item-media-wrap" class="detalhe-item-media-wrap"></div>
+                <div class="detalhe-item-conteudo">
+                    <p id="detalhe-item-descricao" class="detalhe-item-descricao"></p>
+                    <h2 class="detalhe-item-subtitulo">Atributos e Características</h2>
+                    <div id="detalhe-item-atributos" class="detalhe-item-atributos-grid"></div>
+                </div>
+            </div>
+
+            <div class="detalhe-item-ref-box">
+                <div class="detalhe-item-ref-info">
+                    <span class="label-titulo" style="margin:0;">Arquivo de Imagem Referência</span>
+                    <code id="detalhe-item-ref-path" class="detalhe-item-ref-path">assets/imagens/itens/...</code>
+                    <span id="detalhe-item-ref-status" class="badge-ref-status pendente">Aguardando imagem manual na pasta</span>
+                </div>
+                <button type="button" id="btn-detalhe-copiar-ref" class="btn-mini btn-secundario">
+                    <span data-svg-icon="copiar" data-svg-size="14"></span> Copiar nome
+                </button>
+            </div>
+        </div>
+    </dialog>
+
     <!-- NOTIFICAÇÕES POP-UP (SUSSURROS E PISTAS / HANDOUTS) -->
     <div id="container-notificacoes-popup" class="container-notificacoes-popup ocultar-impressao" aria-live="polite" aria-atomic="false"></div>
 
@@ -2066,6 +2162,7 @@
     <script src="js/modulos/relogio.js"></script>
     <script src="js/modulos/cenarios.js"></script>
     <script src="js/modulos/mesa.js"></script>
+    <script src="js/modulos/catalogoVisual.js"></script>
     <script src="js/modulos/personagens.js"></script>
     <script src="js/modulos/refugio.js"></script>
     <script src="js/modulos/viagem.js"></script>

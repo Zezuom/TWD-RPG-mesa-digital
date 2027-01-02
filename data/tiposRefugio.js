@@ -123,8 +123,13 @@ window.TWDRefugio.ESTADOS_VIDA = {
 window.TWDRefugio.CATEGORIAS_ITENS = [
     "Arma",
     "Armadura",
+    "Munição",
     "Médico",
+    "Alimento",
+    "Equipamento",
     "Ferramenta",
+    "Combustível",
+    "Peça de Veículo",
     "Veículo",
     "Geral"
 ];

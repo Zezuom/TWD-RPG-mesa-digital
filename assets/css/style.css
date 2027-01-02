@@ -1617,9 +1617,322 @@ body[data-tema="escuro-contraste"] .btn-disparar-preset { color: #f2f2f2; }
 body[data-tema="escuro-contraste"] .btn-disparar-preset:hover { background: #2f3339; }
 
 /* =====================================
+   INVENTÁRIO VISUAL, CATÁLOGO DE ITENS & MODAL DE DETALHES
+===================================== */
+.inventario-visual-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 0 4px;
+    padding: 10px 12px;
+    border: 1.5px solid #916a53;
+    background: rgba(241, 228, 206, 0.55);
+}
+.btn-catalogo-destaque { background: #355e3b; border-color: #213c25; }
+.alternador-visao-inv { display: inline-flex; gap: 4px; }
+.btn-modo-inv {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    background: #ead9b8;
+    color: #30271f;
+    border: 1.5px solid #916a53;
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.btn-modo-inv.ativo { background: #71382f; color: #f1e4ce; border-color: #30271f; }
+
+/* Toggle entre Cards Ilustrados e Tabela Compacta (mantém tabela sempre na impressão) */
+#pj-painel-inventario[data-modo-inventario="cards"] .secao-inv-visual .tabela-inv-toggle { display: none; }
+#pj-painel-inventario[data-modo-inventario="tabela"] .grade-inventario-cards { display: none; }
+
+.grade-inventario-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+.card-item-inv {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px 11px;
+    padding: 9px;
+    border: 1.5px solid #916a53;
+    background: #f8eed8;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.card-item-inv.card-item-arma { border-left: 4px solid #71382f; }
+.card-item-inv.card-item-armadura { border-left: 4px solid #1f4e79; }
+.card-item-corpo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.card-item-nome { font-family: 'Oswald', sans-serif; font-size: 15px; color: #30271f; line-height: 1.2; word-break: break-word; }
+.card-item-acoes {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(145, 106, 83, 0.55);
+}
+.btn-card-det { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }
+.card-item-municao {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: #30271f;
+}
+.card-item-mun-valor { font-family: 'Oswald', sans-serif; font-size: 13.5px; min-width: 22px; text-align: center; }
+.inv-vazio-card {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px;
+    border: 1px dashed #916a53;
+    background: rgba(255, 255, 255, 0.25);
+    color: #5b4938;
+    font-size: 13px;
+}
+
+.item-midia-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #fff8eb 0%, #e7d4b3 100%);
+    border: 1.5px solid #916a53;
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+    padding: 3px;
+}
+.item-midia-box.clicavel { cursor: pointer; }
+.item-midia-box.clicavel:hover { border-color: #71382f; box-shadow: 0 0 0 2px rgba(113, 56, 47, 0.25); }
+.item-midia-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.item-midia-thumb { width: 76px; height: 76px; }
+.item-midia-mini { width: 38px; height: 38px; padding: 2px; }
+.item-midia-showcase { width: 100%; max-width: 340px; height: 300px; padding: 10px; border-width: 2px; }
+
+.item-placeholder-svg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    color: #71382f;
+    opacity: 0.72;
+    text-align: center;
+}
+.item-placeholder-legenda { font-family: 'Oswald', sans-serif; font-size: 12px; color: #5b4938; padding: 0 12px; }
+
+.badge-cat-item {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 1px 6px;
+    background: rgba(113, 56, 47, 0.14);
+    color: #71382f;
+    font-family: 'Oswald', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-radius: 2px;
+}
+.item-chips-stats { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip-item-stat {
+    display: inline-block;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-family: 'Oswald', sans-serif;
+    background: #ead9b8;
+    border: 1px solid #916a53;
+    color: #30271f;
+    border-radius: 2px;
+}
+.chip-item-stat.chip-dano { background: rgba(139, 48, 40, 0.14); border-color: #8b3028; color: #71211b; }
+.chip-item-stat.chip-bonus { background: rgba(53, 94, 59, 0.14); border-color: #355e3b; color: #244329; }
+.chip-item-stat.chip-prot { background: rgba(31, 78, 121, 0.14); border-color: #1f4e79; color: #163754; }
+.chip-item-stat.chip-pen { background: rgba(181, 69, 29, 0.14); border-color: #b5451d; color: #7e2d10; }
+.chip-item-stat.chip-mapa { background: rgba(224, 166, 59, 0.25); border-color: #b87a14; color: #5c3b06; }
+
+.ref-item-nome-wrap { display: flex; align-items: center; gap: 6px; }
+.ref-item-nome-wrap input { flex: 1; min-width: 110px; }
+.receber-item-cabecalho { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0; }
+.receber-item-info { flex: 1; min-width: 0; }
+.receber-item-descricao { font-size: 12.5px; color: #4a3d30; margin: 4px 0 8px; line-height: 1.4; }
+
+/* Modal Catálogo Visual */
+.modal-catalogo-visual { width: min(1060px, 96vw); max-width: 96vw; }
+.catalogo-busca-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.badge-contador-cat {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    padding: 4px 8px;
+    background: #30271f;
+    color: #f1e4ce;
+    white-space: nowrap;
+}
+.catalogo-filtros-barra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #916a53;
+}
+.btn-filtro-cat {
+    padding: 5px 10px;
+    background: #ead9b8;
+    color: #30271f;
+    border: 1.5px solid #916a53;
+    font-family: 'Oswald', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.btn-filtro-cat:hover { background: #fff0d5; }
+.btn-filtro-cat.ativo { background: #71382f; color: #f1e4ce; border-color: #30271f; }
+.grade-catalogo-visual {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+    max-height: 58vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.card-catalogo-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 9px;
+    border: 1.5px solid #916a53;
+    background: #f8eed8;
+}
+.card-catalogo-item .item-midia-thumb { width: 100%; height: 118px; }
+.card-catalogo-corpo { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.card-catalogo-nome { font-family: 'Oswald', sans-serif; font-size: 14.5px; color: #30271f; line-height: 1.25; }
+.card-catalogo-acoes { display: flex; justify-content: space-between; gap: 6px; margin-top: auto; }
+.card-catalogo-acoes button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+
+/* Modal Detalhes Expandidos */
+.modal-detalhe-item { width: min(760px, 95vw); max-width: 95vw; }
+.detalhe-item-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin-top: 8px;
+}
+.detalhe-item-media-wrap { display: flex; justify-content: center; }
+.detalhe-item-conteudo { display: flex; flex-direction: column; gap: 10px; }
+.detalhe-item-descricao { margin: 0; font-size: 14.5px; line-height: 1.5; color: #30271f; }
+.detalhe-item-subtitulo { margin: 4px 0 0; font-family: 'Oswald', sans-serif; font-size: 13px; text-transform: uppercase; color: #71382f; letter-spacing: 0.4px; }
+.detalhe-item-atributos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 7px;
+}
+.detalhe-atributo-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 9px;
+    border: 1px solid #916a53;
+    background: #f8eed8;
+}
+.detalhe-atributo-chave { font-family: 'Oswald', sans-serif; font-size: 10.5px; text-transform: uppercase; color: #6e5947; }
+.detalhe-atributo-valor { font-size: 13.5px; color: #30271f; }
+.detalhe-item-ref-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 9px 11px;
+    border: 1px dashed #916a53;
+    background: rgba(48, 39, 31, 0.06);
+}
+.detalhe-item-ref-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.detalhe-item-ref-path { font-size: 12px; word-break: break-all; color: #30271f; }
+.badge-ref-status {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 1px 6px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    border-radius: 2px;
+}
+.badge-ref-status.ok { background: rgba(53, 94, 59, 0.2); color: #244329; }
+.badge-ref-status.pendente { background: rgba(184, 122, 20, 0.22); color: #6b4300; }
+
+/* Tema Escuro — Inventário Visual, Catálogo e Detalhes */
+body[data-tema="escuro-contraste"] .inventario-visual-topo,
+body[data-tema="escuro-contraste"] .card-item-inv,
+body[data-tema="escuro-contraste"] .card-catalogo-item,
+body[data-tema="escuro-contraste"] .detalhe-atributo-card,
+body[data-tema="escuro-contraste"] .inv-vazio-card {
+    background: #202327;
+    color: #f2f2f2;
+    border-color: #7c6750;
+}
+body[data-tema="escuro-contraste"] .card-item-nome,
+body[data-tema="escuro-contraste"] .card-catalogo-nome,
+body[data-tema="escuro-contraste"] .detalhe-item-descricao,
+body[data-tema="escuro-contraste"] .detalhe-atributo-valor,
+body[data-tema="escuro-contraste"] .detalhe-item-ref-path,
+body[data-tema="escuro-contraste"] .card-item-municao,
+body[data-tema="escuro-contraste"] .receber-item-descricao { color: #f2f2f2; }
+body[data-tema="escuro-contraste"] .item-midia-box { background: #2c2f35; border-color: #7c6750; }
+body[data-tema="escuro-contraste"] .item-placeholder-svg { color: #e6c28f; }
+body[data-tema="escuro-contraste"] .item-placeholder-legenda,
+body[data-tema="escuro-contraste"] .detalhe-atributo-chave { color: #d8c49b; }
+body[data-tema="escuro-contraste"] .badge-cat-item { background: rgba(230, 194, 143, 0.16); color: #e6c28f; }
+body[data-tema="escuro-contraste"] .detalhe-item-subtitulo { color: #e6c28f; }
+body[data-tema="escuro-contraste"] .btn-modo-inv,
+body[data-tema="escuro-contraste"] .btn-filtro-cat,
+body[data-tema="escuro-contraste"] .chip-item-stat { background: #2a2e33; color: #f2f2f2; border-color: #7c6750; }
+body[data-tema="escuro-contraste"] .btn-modo-inv.ativo,
+body[data-tema="escuro-contraste"] .btn-filtro-cat.ativo { background: #71382f; color: #fff; border-color: #e6c28f; }
+body[data-tema="escuro-contraste"] .detalhe-item-ref-box { background: #1a1d20; border-color: #7c6750; }
+body[data-tema="escuro-contraste"] .badge-ref-status.ok { background: rgba(114, 189, 126, 0.2); color: #b8f2bf; }
+body[data-tema="escuro-contraste"] .badge-ref-status.pendente { background: rgba(224, 166, 59, 0.22); color: #ffe3a3; }
+
+@media (max-width: 720px) {
+    .detalhe-item-layout { grid-template-columns: 1fr; }
+    .item-midia-showcase { max-width: 100%; height: 240px; }
+}
+@media (max-width: 600px) {
+    .grade-inventario-cards { grid-template-columns: 1fr; }
+    .grade-catalogo-visual { grid-template-columns: 1fr 1fr; }
+    .modal-catalogo-visual, .modal-detalhe-item { width: calc(100vw - 10px); max-width: calc(100vw - 10px); }
+    .receber-item-cabecalho { flex-direction: column; }
+}
+
+/* =====================================
    IMPRESSÃO SELETIVA A4 (SEMPRE CLARA)
 ===================================== */
 @media print {
+    #pj-painel-inventario[data-modo-inventario="cards"] .secao-inv-visual .tabela-inv-toggle { display: block !important; }
     @page { size: A4 portrait; margin: 8mm; }
     body, body[data-tema="escuro-contraste"] { padding: 0; background: #fff !important; color: #30271f !important; }
     body[data-tema="escuro-contraste"] .ficha { background: #fff !important; color: #30271f !important; }

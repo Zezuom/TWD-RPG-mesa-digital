@@ -1345,6 +1345,52 @@ def atender_conexao(conn, addr, estado, allow_stop, stop_event):
             responder_http(conn, 200, "OK", "application/json; charset=utf-8", body)
             return
 
+        if pathname == "/api/itens-imagens":
+            itens_dir = ROOT_DIR / "assets" / "imagens" / "itens"
+            exts_ok = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg"}
+
+            def normalizar_chave_img(s):
+                import unicodedata
+                txt = unicodedata.normalize("NFD", str(s or ""))
+                txt = "".join(ch for ch in txt if unicodedata.category(ch) != "Mn").lower()
+                txt = txt.replace("+", "-pos")
+                txt = re.sub(r"(\w)-(\s|$)", r"\1-neg\2", txt)
+                txt = re.sub(r"[^a-z0-9/]+", "-", txt)
+                txt = re.sub(r"-+", "-", txt).replace("/-", "/").replace("-/", "/").strip("-")
+                return txt
+
+            arquivos = {}
+            total_arquivos = 0
+            if itens_dir.exists():
+                for fp in sorted(itens_dir.rglob("*")):
+                    if not fp.is_file() or fp.suffix.lower() not in exts_ok:
+                        continue
+                    total_arquivos += 1
+                    rel_parts = fp.relative_to(itens_dir).parts
+                    url_rel = "assets/imagens/itens/" + "/".join(rel_parts)
+                    base = fp.stem
+                    rel_sub = "/".join(rel_parts[:-1])
+                    chave_slug = normalizar_chave_img(base)
+                    import unicodedata
+                    chave_limpa = re.sub(
+                        r"\s+", " ",
+                        "".join(ch for ch in unicodedata.normalize("NFD", base) if unicodedata.category(ch) != "Mn").lower()
+                    ).strip()
+                    if rel_sub:
+                        sub_norm = normalizar_chave_img(rel_sub)
+                        if chave_slug:
+                            arquivos[f"{sub_norm}/{chave_slug}"] = url_rel
+                        if chave_limpa:
+                            arquivos[f"{sub_norm}/{chave_limpa}"] = url_rel
+                    if chave_slug and chave_slug not in arquivos:
+                        arquivos[chave_slug] = url_rel
+                    if chave_limpa and chave_limpa not in arquivos:
+                        arquivos[chave_limpa] = url_rel
+
+            body = json.dumps({"ok": True, "total": total_arquivos, "arquivos": arquivos}, ensure_ascii=False).encode("utf-8")
+            responder_http(conn, 200, "OK", "application/json; charset=utf-8", body)
+            return
+
         if allow_stop and pathname == "/__stop" and addr[0] in ("127.0.0.1", "::1"):
             responder_http(conn, 200, "OK", "text/plain; charset=utf-8", b"stopping")
             stop_event.set()

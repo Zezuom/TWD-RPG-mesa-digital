@@ -21,9 +21,13 @@ window.TWDCampanha = window.TWDCampanha || {};
     const ATRIBUTOS_IDS = ["vigor", "agilidade", "perspicacia", "empatia"];
     const PERICIAS_IDS = Object.keys(regras.MAPA_PERICIAS);
 
+    const CHAVE_MODO_INV = "twd-modo-inventario-ui";
     let pjAtivoId = null;
     let bloqueadoEdicao = false;
     let carregandoDOM = false;
+    let modoInventario = (() => {
+        try { return localStorage.getItem(CHAVE_MODO_INV) === "tabela" ? "tabela" : "cards"; } catch (_e) { return "cards"; }
+    })();
 
     const getCamp = () => ns.app.obterCampanha();
     const getPjAtivo = () => {
@@ -213,7 +217,10 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         const categoriaMap = { arma: "Arma", armadura: "Armadura", equipamento: "Geral" };
         let cat = categoriaMap[tipo] || "Geral";
-        if (tipo === "equipamento" && /m[eé]dic|analg[eé]sico|erva|droga/i.test(itemObj.nome)) cat = "Médico";
+        const detCat = TWD.obterDetalhesItem ? TWD.obterDetalhesItem(itemObj, tipo) : null;
+        if (detCat && ns.catalogoVisual?.mapearCategoriaRefugio) {
+            cat = ns.catalogoVisual.mapearCategoriaRefugio(detCat.subcategoria, detCat.tipo);
+        } else if (tipo === "equipamento" && /m[eé]dic|analg[eé]sico|erva|droga/i.test(itemObj.nome)) cat = "Médico";
         else if (tipo === "equipamento" && /ferramenta|gazua|cabra|corda/i.test(itemObj.nome)) cat = "Ferramenta";
         else if (tipo === "equipamento" && /carro|jipe|moto|mobilete|limusine|bicicleta/i.test(itemObj.nome)) cat = "Veículo";
 
@@ -304,6 +311,17 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         const tdAcao = document.createElement("td");
         tdAcao.className = "coluna-acao-dupla ocultar-impressao";
+        const btnDet = document.createElement("button");
+        btnDet.type = "button";
+        btnDet.className = "btn-mini-icone";
+        btnDet.title = "Expandir detalhes do item";
+        const icDetEq = ns.icons?.criar("zoom-in", { tamanho: 14 });
+        if (icDetEq) btnDet.replaceChildren(icDetEq); else btnDet.textContent = "Ver";
+        btnDet.addEventListener("click", () => {
+            const obj = { origem: sel.value, nome: inpNome.value.trim(), bonus: inpBonus.value.trim(), espacos: inpEsp.value };
+            if (!obj.nome) return;
+            ns.catalogoVisual?.abrirDetalhesItem(obj, "equipamento");
+        });
         const btnRef = document.createElement("button");
         btnRef.type = "button";
         btnRef.className = "btn-mini-icone btn-editar-pj";
@@ -350,7 +368,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                 }
             });
         });
-        tdAcao.append(btnRef, btnTroca, btnRem);
+        tdAcao.append(btnDet, btnRef, btnTroca, btnRem);
 
         tr.append(tdOrig, tdNome, tdBonus, tdEsp, tdAcao);
         tbody.appendChild(tr);
@@ -428,6 +446,17 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         const tdAcao = document.createElement("td");
         tdAcao.className = "coluna-acao-dupla ocultar-impressao";
+        const btnDetArma = document.createElement("button");
+        btnDetArma.type = "button";
+        btnDetArma.className = "btn-mini-icone";
+        btnDetArma.title = "Expandir detalhes da arma";
+        const icDetArma = ns.icons?.criar("zoom-in", { tamanho: 14 });
+        if (icDetArma) btnDetArma.replaceChildren(icDetArma); else btnDetArma.textContent = "Ver";
+        btnDetArma.addEventListener("click", () => {
+            const obj = { nome: inpNome.value.trim(), dano: inpDano.value.trim(), bonus: inpBonus.value.trim(), alcance: inpAlc.value.trim(), espacos: inpEsp.value, municao: parseInt(inpMun.value, 10) || 0 };
+            if (!obj.nome) return;
+            ns.catalogoVisual?.abrirDetalhesItem(obj, "arma");
+        });
         const btnRef = document.createElement("button");
         btnRef.type = "button";
         btnRef.className = "btn-mini-icone btn-editar-pj";
@@ -474,7 +503,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             atualizarRegrasECalculos();
             salvarPjDoDOM("armas");
         });
-        tdAcao.append(btnRef, btnTroca, btnRem);
+        tdAcao.append(btnDetArma, btnRef, btnTroca, btnRem);
 
         tr.append(tdNome, tdDano, tdBonus, tdAlc, tdMun, tdEsp, tdAcao);
         tbody.appendChild(tr);
@@ -522,6 +551,17 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         const tdAcao = document.createElement("td");
         tdAcao.className = "coluna-acao-dupla ocultar-impressao";
+        const btnDetAmd = document.createElement("button");
+        btnDetAmd.type = "button";
+        btnDetAmd.className = "btn-mini-icone";
+        btnDetAmd.title = "Expandir detalhes da armadura";
+        const icDetAmd = ns.icons?.criar("zoom-in", { tamanho: 14 });
+        if (icDetAmd) btnDetAmd.replaceChildren(icDetAmd); else btnDetAmd.textContent = "Ver";
+        btnDetAmd.addEventListener("click", () => {
+            const obj = { nome: inpNome.value.trim(), protecao: inpProt.value.trim(), penalidade: inpPen.value.trim(), espacos: inpEsp.value };
+            if (!obj.nome) return;
+            ns.catalogoVisual?.abrirDetalhesItem(obj, "armadura");
+        });
         const btnRef = document.createElement("button");
         btnRef.type = "button";
         btnRef.className = "btn-mini-icone btn-editar-pj";
@@ -568,7 +608,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             atualizarRegrasECalculos();
             salvarPjDoDOM("armaduras");
         });
-        tdAcao.append(btnRef, btnTroca, btnRem);
+        tdAcao.append(btnDetAmd, btnRef, btnTroca, btnRem);
 
         tr.append(tdNome, tdProt, tdPen, tdEsp, tdAcao);
         tbody.appendChild(tr);
@@ -1322,6 +1362,8 @@ window.TWDCampanha = window.TWDCampanha || {};
             destacarArquetipo(arqCfg);
             atualizarRegrasECalculos();
             aplicarBloqueioPermissao(pj);
+            aplicarModoInventarioUI();
+            renderizarCardsInventarioVisual();
             ns.imersao?.atualizarVinhetaCritica();
             ns.mesa?.atualizarAlertaPnjAncora?.();
         } finally {
@@ -1448,8 +1490,253 @@ window.TWDCampanha = window.TWDCampanha || {};
         return true;
     }
 
+    function aplicarModoInventarioUI() {
+        const painel = document.getElementById("pj-painel-inventario");
+        if (painel) painel.dataset.modoInventario = modoInventario;
+        const bCards = document.getElementById("btn-inv-modo-cards");
+        const bTab = document.getElementById("btn-inv-modo-tabela");
+        if (bCards) {
+            bCards.classList.toggle("ativo", modoInventario === "cards");
+            bCards.setAttribute("aria-pressed", String(modoInventario === "cards"));
+        }
+        if (bTab) {
+            bTab.classList.toggle("ativo", modoInventario === "tabela");
+            bTab.setAttribute("aria-pressed", String(modoInventario === "tabela"));
+        }
+    }
+
+    function criarCardItemVisual(tipo, tr, obj) {
+        const det = TWD.obterDetalhesItem ? TWD.obterDetalhesItem(obj, tipo) : { nome: obj.nome, subcategoria: tipo, imagemRef: "" };
+        det._instancia = obj;
+
+        const card = document.createElement("article");
+        card.className = `card-item-inv card-item-${tipo}`;
+
+        const abrirDet = () => ns.catalogoVisual?.abrirDetalhesItem(obj, tipo);
+        const midia = ns.catalogoVisual?.criarElementoMidiaItem
+            ? ns.catalogoVisual.criarElementoMidiaItem(det, { tamanho: "thumb", clickable: true, onClick: abrirDet })
+            : document.createElement("div");
+
+        const corpo = document.createElement("div");
+        corpo.className = "card-item-corpo";
+
+        const badge = document.createElement("span");
+        badge.className = "badge-cat-item";
+        badge.textContent = det.subtipo ? `${det.subcategoria} • ${det.subtipo}` : (det.subcategoria || tipo);
+
+        const nomeEl = document.createElement("strong");
+        nomeEl.className = "card-item-nome";
+        nomeEl.textContent = obj.nome;
+
+        const chips = ns.catalogoVisual?.criarChipsAtributosResumo
+            ? ns.catalogoVisual.criarChipsAtributosResumo(det)
+            : document.createElement("div");
+
+        corpo.append(badge, nomeEl, chips);
+
+        // Stepper rápido de munição em armas de distância ou com munição > 0
+        if (tipo === "arma" && (det.subtipo === "Distância" || (parseInt(obj.municao, 10) || 0) > 0)) {
+            const munBox = document.createElement("div");
+            munBox.className = "card-item-municao";
+            const lbl = document.createElement("span");
+            lbl.textContent = "Munição:";
+            const btnM = document.createElement("button");
+            btnM.type = "button"; btnM.className = "btn-step-mini"; btnM.textContent = "−"; btnM.disabled = bloqueadoEdicao;
+            const valMun = document.createElement("strong");
+            valMun.className = "card-item-mun-valor";
+            valMun.textContent = String(Math.max(0, parseInt(obj.municao, 10) || 0));
+            const btnP = document.createElement("button");
+            btnP.type = "button"; btnP.className = "btn-step-mini"; btnP.textContent = "+"; btnP.disabled = bloqueadoEdicao;
+
+            const inpOrig = tr.querySelector(".arma-municao");
+            btnM.addEventListener("click", () => {
+                if (bloqueadoEdicao || !inpOrig) return;
+                const nv = Math.max(0, (parseInt(inpOrig.value, 10) || 0) - 1);
+                inpOrig.value = String(nv);
+                valMun.textContent = String(nv);
+                salvarPjDoDOM("armas");
+            });
+            btnP.addEventListener("click", () => {
+                if (bloqueadoEdicao || !inpOrig) return;
+                const nv = (parseInt(inpOrig.value, 10) || 0) + 1;
+                inpOrig.value = String(nv);
+                valMun.textContent = String(nv);
+                salvarPjDoDOM("armas");
+            });
+            munBox.append(lbl, btnM, valMun, btnP);
+            corpo.appendChild(munBox);
+        }
+
+        const acoes = document.createElement("div");
+        acoes.className = "card-item-acoes";
+
+        const btnDet = document.createElement("button");
+        btnDet.type = "button";
+        btnDet.className = "btn-mini btn-secundario btn-card-det";
+        const icZ = ns.icons?.criar("zoom-in", { tamanho: 13 });
+        if (icZ) btnDet.append(icZ, document.createTextNode(" Detalhes"));
+        else btnDet.textContent = "Detalhes";
+        btnDet.addEventListener("click", abrirDet);
+
+        const btnRef = document.createElement("button");
+        btnRef.type = "button";
+        btnRef.className = "btn-mini-icone btn-editar-pj";
+        btnRef.title = "Guardar no Refúgio";
+        btnRef.disabled = bloqueadoEdicao;
+        btnRef.replaceChildren(ns.icones.criar("acao-guardar-refugio"));
+        btnRef.addEventListener("click", () => {
+            if (bloqueadoEdicao) return;
+            transferirItemParaRefugio(tipo, obj, () => {
+                if (tipo === "arma") {
+                    tr.querySelector(".arma-nome").value = "";
+                    tr.querySelector(".arma-dano").value = "";
+                    tr.querySelector(".arma-bonus").value = "";
+                    tr.querySelector(".arma-alcance").value = "";
+                    tr.querySelector(".arma-espacos").value = "";
+                    tr.querySelector(".arma-municao").value = "0";
+                } else if (tipo === "armadura") {
+                    tr.querySelector(".armadura-nome").value = "";
+                    tr.querySelector(".armadura-protecao").value = "";
+                    tr.querySelector(".armadura-penalidade").value = "";
+                    tr.querySelector(".armadura-espacos").value = "";
+                } else {
+                    tr.querySelector(".equipamento-arquetipo").value = "";
+                    tr.querySelector(".equipamento-personagem").value = "";
+                    tr.querySelector(".equipamento-bonus").value = "";
+                    tr.querySelector(".equipamento-espacos").value = "";
+                }
+                delete tr.dataset.ofertaId;
+                renderizarCardsInventarioVisual();
+            });
+        });
+
+        const btnTroca = document.createElement("button");
+        btnTroca.type = "button";
+        btnTroca.className = "btn-mini-icone btn-editar-pj";
+        btnTroca.title = "Trocar com outro PJ";
+        btnTroca.disabled = bloqueadoEdicao;
+        btnTroca.replaceChildren(ns.icones.criar("acao-trocar"));
+        btnTroca.addEventListener("click", () => {
+            if (bloqueadoEdicao) return;
+            const pj = getPjAtivo();
+            if (!pj || !obj.nome) return;
+            ns.imersao?.abrirModalTrocaJogador({
+                remetentePjId: pj.id,
+                tipoItem: tipo,
+                itemObj: obj,
+                removerOrigemCallback: () => {
+                    tr.querySelectorAll("input, select").forEach(el => {
+                        el.value = el.classList.contains("arma-municao") ? "0" : "";
+                    });
+                    delete tr.dataset.ofertaId;
+                    atualizarRegrasECalculos();
+                    salvarPjDoDOM(tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : "equipamentos"));
+                    renderizarCardsInventarioVisual();
+                }
+            });
+        });
+
+        const btnRem = document.createElement("button");
+        btnRem.type = "button";
+        btnRem.className = "btn-remover-linha btn-editar-pj";
+        btnRem.title = "Remover item";
+        btnRem.textContent = "×";
+        btnRem.disabled = bloqueadoEdicao;
+        btnRem.addEventListener("click", () => {
+            if (bloqueadoEdicao) return;
+            const tbody = tr.parentElement;
+            const minRows = tipo === "armadura" ? 2 : 3;
+            if (tbody && tbody.rows.length > minRows) tr.remove();
+            else {
+                tr.querySelectorAll("input, select").forEach(el => {
+                    el.value = el.classList.contains("arma-municao") ? "0" : "";
+                });
+                delete tr.dataset.ofertaId;
+            }
+            atualizarRegrasECalculos();
+            salvarPjDoDOM(tipo === "arma" ? "armas" : (tipo === "armadura" ? "armaduras" : "equipamentos"));
+            renderizarCardsInventarioVisual();
+        });
+
+        acoes.append(btnDet, btnRef, btnTroca, btnRem);
+        card.append(midia, corpo, acoes);
+        return card;
+    }
+
+    function renderizarCardsInventarioVisual() {
+        const preencher = (contId, tbodyId, tipo, catInicial, lerLinha, vazioTxt) => {
+            const cont = document.getElementById(contId);
+            const tbody = document.getElementById(tbodyId);
+            if (!cont || !tbody) return;
+            cont.innerHTML = "";
+            const rows = Array.from(tbody.rows);
+            let qtd = 0;
+            rows.forEach(tr => {
+                const obj = lerLinha(tr);
+                if (!obj.nome) return;
+                qtd++;
+                cont.appendChild(criarCardItemVisual(tipo, tr, obj));
+            });
+            if (qtd === 0) {
+                const vazio = document.createElement("div");
+                vazio.className = "inv-vazio-card";
+                const p = document.createElement("span");
+                p.textContent = vazioTxt;
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "btn-mini btn-refugio";
+                b.textContent = "+ Abrir Catálogo";
+                b.addEventListener("click", () => ns.catalogoVisual?.abrirCatalogo({ destinoContexto: "personagem", categoriaInicial: catInicial }));
+                vazio.append(p, b);
+                cont.appendChild(vazio);
+            }
+        };
+
+        preencher("pj-cards-armas", "pj-tabela-armas", "arma", "Armas", tr => ({
+            nome: (tr.querySelector(".arma-nome")?.value || "").trim(),
+            dano: (tr.querySelector(".arma-dano")?.value || "").trim(),
+            bonus: (tr.querySelector(".arma-bonus")?.value || "").trim(),
+            alcance: (tr.querySelector(".arma-alcance")?.value || "").trim(),
+            espacos: tr.querySelector(".arma-espacos")?.value || "",
+            municao: parseInt(tr.querySelector(".arma-municao")?.value, 10) || 0,
+            ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+        }), "Nenhuma arma equipada.");
+
+        preencher("pj-cards-armaduras", "pj-tabela-armaduras", "armadura", "Armaduras", tr => ({
+            nome: (tr.querySelector(".armadura-nome")?.value || "").trim(),
+            protecao: (tr.querySelector(".armadura-protecao")?.value || "").trim(),
+            penalidade: (tr.querySelector(".armadura-penalidade")?.value || "").trim(),
+            espacos: tr.querySelector(".armadura-espacos")?.value || "",
+            ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+        }), "Nenhuma armadura equipada.");
+
+        preencher("pj-cards-equipamentos", "pj-tabela-equipamentos", "equipamento", "Todos", tr => ({
+            origem: tr.querySelector(".equipamento-arquetipo")?.value || "",
+            nome: (tr.querySelector(".equipamento-personagem")?.value || "").trim(),
+            bonus: (tr.querySelector(".equipamento-bonus")?.value || "").trim(),
+            espacos: tr.querySelector(".equipamento-espacos")?.value || "",
+            ...(tr.dataset.ofertaId ? { _ofertaId: tr.dataset.ofertaId } : {})
+        }), "Nenhum equipamento carregado.");
+    }
+
     function inicializar() {
         popularCatalogos();
+        aplicarModoInventarioUI();
+
+        document.getElementById("btn-pj-abrir-catalogo-visual")?.addEventListener("click", () => {
+            ns.catalogoVisual?.abrirCatalogo({ destinoContexto: "personagem", categoriaInicial: "Todos" });
+        });
+        document.getElementById("btn-inv-modo-cards")?.addEventListener("click", () => {
+            modoInventario = "cards";
+            try { localStorage.setItem(CHAVE_MODO_INV, "cards"); } catch (_e) { /* ignore */ }
+            aplicarModoInventarioUI();
+            renderizarCardsInventarioVisual();
+        });
+        document.getElementById("btn-inv-modo-tabela")?.addEventListener("click", () => {
+            modoInventario = "tabela";
+            try { localStorage.setItem(CHAVE_MODO_INV, "tabela"); } catch (_e) { /* ignore */ }
+            aplicarModoInventarioUI();
+        });
 
         document.getElementById("seletor-pj-ativo")?.addEventListener("change", (e) => selecionarPj(e.target.value));
         document.getElementById("filtro-lista-pjs")?.addEventListener("change", () => renderizar());
@@ -1713,21 +2000,21 @@ window.TWDCampanha = window.TWDCampanha || {};
             if (pj) ns.app.abrirRolagemLesaoD66(pj.id);
         });
 
-        document.getElementById("btn-pj-add-equip")?.addEventListener("click", () => { adicionarLinhaEquipamento(); salvarPjDoDOM("equipamentos"); });
-        document.getElementById("btn-pj-add-arma")?.addEventListener("click", () => { adicionarLinhaArma(); salvarPjDoDOM("armas"); });
-        document.getElementById("btn-pj-add-armadura")?.addEventListener("click", () => { adicionarLinhaArmadura(); salvarPjDoDOM("armaduras"); });
+        document.getElementById("btn-pj-add-equip")?.addEventListener("click", () => { adicionarLinhaEquipamento(); salvarPjDoDOM("equipamentos"); renderizarCardsInventarioVisual(); });
+        document.getElementById("btn-pj-add-arma")?.addEventListener("click", () => { adicionarLinhaArma(); salvarPjDoDOM("armas"); renderizarCardsInventarioVisual(); });
+        document.getElementById("btn-pj-add-armadura")?.addEventListener("click", () => { adicionarLinhaArmadura(); salvarPjDoDOM("armaduras"); renderizarCardsInventarioVisual(); });
         document.getElementById("btn-pj-add-armazenado")?.addEventListener("click", () => { adicionarLinhaArmazenado(); salvarPjDoDOM("inventario"); });
 
         document.getElementById("catalogo-arma-rapida")?.addEventListener("change", function () {
             if (!this.value || bloqueadoEdicao) return;
             const arma = catalogoArmas.find(a => a.nome === this.value);
-            if (arma) { inserirArma(arma, { evitarDuplicata: false }); atualizarRegrasECalculos(); salvarPjDoDOM("armas"); }
+            if (arma) { inserirArma(arma, { evitarDuplicata: false }); atualizarRegrasECalculos(); salvarPjDoDOM("armas"); renderizarCardsInventarioVisual(); }
             this.value = "";
         });
         document.getElementById("catalogo-armadura-rapida")?.addEventListener("change", function () {
             if (!this.value || bloqueadoEdicao) return;
             const amd = catalogoArmaduras.find(a => a.nome === this.value);
-            if (amd) { inserirArmadura(amd, { evitarDuplicata: false }); atualizarRegrasECalculos(); salvarPjDoDOM("armaduras"); }
+            if (amd) { inserirArmadura(amd, { evitarDuplicata: false }); atualizarRegrasECalculos(); salvarPjDoDOM("armaduras"); renderizarCardsInventarioVisual(); }
             this.value = "";
         });
 
@@ -1948,7 +2235,8 @@ window.TWDCampanha = window.TWDCampanha || {};
         selecionarPj,
         obterPjAtivoId: () => pjAtivoId,
         popularSelectVinculoRefugio,
-        adicionarItemAoPj
+        adicionarItemAoPj,
+        recarregarCardsInventarioVisual: renderizarCardsInventarioVisual
     };
 
 })(window.TWDCampanha);

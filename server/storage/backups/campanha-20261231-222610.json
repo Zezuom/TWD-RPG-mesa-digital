@@ -3,7 +3,7 @@
   "campanhaId": "camp-my9q2atc-pr3hd",
   "nomeCampanha": "Sobreviventes da Virgínia",
   "diaAtual": 1,
-  "horaMinutos": 480,
+  "horaMinutos": 0,
   "timerProporcional": {
     "ativo": false,
     "pausado": false,
@@ -20,7 +20,28 @@
     "concluidoEm": 0
   },
   "cenariosSetores": {
-    "virginia:F6": []
+    "virginia:F6": [
+      {
+        "id": "cen-mybvzutu-zxio9",
+        "titulo": "EqxSVLQ",
+        "url": "/uploads/cenarios/virginia-f6-eqxsvlq-mybvzuts.webp",
+        "visibilidade": "mestre",
+        "clima": "escuridao",
+        "criadoEm": 1798741078482,
+        "pinos": []
+      }
+    ],
+    "virginia:I4": [
+      {
+        "id": "cen-mybw3ctp-w1o9q",
+        "titulo": "EqxSVLQ",
+        "url": "/uploads/cenarios/virginia-i4-eqxsvlq-mybw3ctn.webp",
+        "visibilidade": "mestre",
+        "clima": "chuvisco",
+        "criadoEm": 1798741241773,
+        "pinos": []
+      }
+    ]
   },
   "spotlight": {
     "ativo": false,
@@ -32,9 +53,11 @@
     "clima": "limpo",
     "pinos": [],
     "destinatarios": "todos",
-    "atualizadoEm": 1798737219415
+    "atualizadoEm": 1798741778111
   },
   "ambienciaSonora": {
+    "modoAudioMesa": "centralizado",
+    "loopsAtivos": [],
     "loopAtivo": "nenhum",
     "loopAtivoUrl": "",
     "loopAtivoNome": "",
@@ -42,6 +65,7 @@
     "ultimoEfeito": null,
     "faixasCustom": []
   },
+  "presetsCena": [],
   "solicitacoesTeste": [],
   "sinalizadoresMesa": {},
   "rolagensAtivas": [],
@@ -57,7 +81,7 @@
   "edicaoColetiva": false,
   "trancarSelecaoPnjs": true,
   "iconesPersonalizados": {},
-  "atualizadoEm": "2026-12-31T18:17:07.710Z",
+  "atualizadoEm": "2027-01-01T01:15:00.905Z",
   "governanca": {
     "liberacaoLivre": false,
     "exigirAprovacao": {
@@ -1027,6 +1051,402 @@
       "texto": "Nível de Ameaça Global alterado para 0 — Seguro.",
       "destaque": false,
       "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybw3q8q-9ioif",
+      "timestamp": 1798741259162,
+      "hora": "15:20",
+      "dia": 1,
+      "categoria": "cena",
+      "autor": "Mestre",
+      "texto": "Projeção de cena iniciada: \"EqxSVLQ\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-mybwbn1z-gt0zl",
+      "timestamp": 1798741628279,
+      "hora": "15:27",
+      "dia": 1,
+      "categoria": "cena",
+      "autor": "Mestre",
+      "texto": "Projeção de cena iniciada: \"EqxSVLQ\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4nkb2-i82qw",
+      "timestamp": 1798755621518,
+      "hora": "19:20",
+      "dia": 1,
+      "categoria": "viagem",
+      "autor": "Mestre",
+      "texto": "Grupo (1 sobrevivente(s)) movido para o Setor E6.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4q4je-7vc3q",
+      "timestamp": 1798755741050,
+      "hora": "19:22",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Mestre",
+      "texto": "Mestre enviou \"Mapa Rodoviário (Virgínia)\" para Joseph \"Zezão\" Grimes.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4q7cq-kdm9l",
+      "timestamp": 1798755744698,
+      "hora": "19:22",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Mestre",
+      "texto": "Joseph \"Zezão\" Grimes aceitou \"Mapa Rodoviário (Virgínia)\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4szh9-0hw2a",
+      "timestamp": 1798755874461,
+      "hora": "19:24",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Mestre",
+      "texto": "Mestre enviou \"Mapa Rodoviário (Virgínia)\" para Joseph \"Zezão\" Grimes.",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4t1cb-bfj0a",
+      "timestamp": 1798755876875,
+      "hora": "19:24",
+      "dia": 1,
+      "categoria": "item",
+      "autor": "Mestre",
+      "texto": "Joseph \"Zezão\" Grimes aceitou \"Mapa Rodoviário (Virgínia)\".",
+      "destaque": true,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vcdo-6otgk",
+      "timestamp": 1798755984492,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+4h): Dia 1 — 12:00 (Tarde).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vcww-vonfb",
+      "timestamp": 1798755985184,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+4h): Dia 1 — 16:00 (Tarde).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vdhr-8aopj",
+      "timestamp": 1798755985935,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+4h): Dia 1 — 20:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vgne-ch6nc",
+      "timestamp": 1798755990026,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (-1440min): Dia 1 — 00:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vinc-wvsve",
+      "timestamp": 1798755992616,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 01:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vjk4-qdvlh",
+      "timestamp": 1798755993796,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 02:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vkog-ugf4w",
+      "timestamp": 1798755995248,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 03:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vl4c-kih4b",
+      "timestamp": 1798755995820,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 04:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vlr7-z778s",
+      "timestamp": 1798755996643,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 05:00 (Manhã).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vme1-9t2lu",
+      "timestamp": 1798755997465,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 06:00 (Manhã).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vmok-5h68q",
+      "timestamp": 1798755997844,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 07:00 (Manhã).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vn03-seb4n",
+      "timestamp": 1798755998259,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 08:00 (Manhã).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vn88-s7a87",
+      "timestamp": 1798755998552,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 09:00 (Manhã).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vnky-g98h7",
+      "timestamp": 1798755999010,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 10:00 (Manhã).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vnwo-449i8",
+      "timestamp": 1798755999432,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 11:00 (Manhã).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vobs-erzw8",
+      "timestamp": 1798755999976,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 12:00 (Tarde).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vorg-tqswz",
+      "timestamp": 1798756000540,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 13:00 (Tarde).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vp3z-q7o2k",
+      "timestamp": 1798756000991,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 14:00 (Tarde).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vpdb-ksfb9",
+      "timestamp": 1798756001327,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 15:00 (Tarde).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vpi9-mtgse",
+      "timestamp": 1798756001505,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 16:00 (Tarde).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vpn9-zl9dk",
+      "timestamp": 1798756001685,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 17:00 (Tarde).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vq3z-v7fpp",
+      "timestamp": 1798756002287,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 18:00 (Anoitecer).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vqqm-8xwm0",
+      "timestamp": 1798756003102,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 19:00 (Anoitecer).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vr6y-x5466",
+      "timestamp": 1798756003690,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 20:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vs33-z79bu",
+      "timestamp": 1798756004847,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 21:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vsky-k11xe",
+      "timestamp": 1798756005490,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 22:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vt19-1ux44",
+      "timestamp": 1798756006077,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 1 — 23:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vtv2-3rfn6",
+      "timestamp": 1798756007150,
+      "hora": "19:26",
+      "dia": 2,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (+1h): Dia 2 — 00:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
+    },
+    {
+      "id": "log-myc4vv7j-s8puh",
+      "timestamp": 1798756008895,
+      "hora": "19:26",
+      "dia": 1,
+      "categoria": "dia",
+      "autor": "Mestre",
+      "texto": "Relógio (-1440min): Dia 1 — 00:00 (Noite).",
+      "destaque": false,
+      "visibilidade": "todos"
     }
   ],
   "pistasHandouts": [
@@ -1168,6 +1588,13 @@
       "tipo": "sobrevivente",
       "texto": "Patrícia Rocha registrado como PNJ.",
       "visibilidade": "todos"
+    },
+    {
+      "id": "evt-mybwqiea-o281h",
+      "dia": 1,
+      "tipo": "sobrevivente",
+      "texto": "Camila Araújo registrado como PNJ.",
+      "visibilidade": "mestre"
     }
   ],
   "notasMestre": {
@@ -1180,13 +1607,12 @@
     {
       "versao": 2,
       "id": "ficha-my9claa9-t2txb",
-      "atualizadoEm": "2026-12-31T17:58:21.688Z",
+      "atualizadoEm": "2026-12-31T22:30:14.638Z",
       "tipoPersonagem": "pj",
       "modoSimplificadoPnj": false,
       "visibilidade": "todos",
       "selecaoBloqueada": false,
-      "vinculoRefugio": "nenhum",
-      "_vinculoLegadoIndefinido": false,
+      "vinculoRefugio": "principal",
       "segredoPnj": "",
       "segredoPnjVisibilidade": "mestre",
       "fotoWebP": "data:image/webp;base64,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",
@@ -1321,7 +1747,18 @@
           "espacos": ""
         }
       ],
-      "ultimasOfertasRespondidas": [],
+      "ultimasOfertasRespondidas": [
+        {
+          "id": "ofr-myc4q4je-06pf6",
+          "aceito": true,
+          "ts": 1798755744695
+        },
+        {
+          "id": "ofr-myc4szh9-e0ri1",
+          "aceito": true,
+          "ts": 1798755876871
+        }
+      ],
       "inventario": {
         "armazenados": [
           {
@@ -1344,6 +1781,164 @@
           }
         ],
         "itensMinusculos": "Sinalizador"
+      }
+    },
+    {
+      "versao": 2,
+      "id": "ficha-mybwqiea-9xy13",
+      "atualizadoEm": "2026-12-31T22:21:09.455Z",
+      "tipoPersonagem": "pj",
+      "modoSimplificadoPnj": false,
+      "visibilidade": "todos",
+      "selecaoBloqueada": false,
+      "vinculoRefugio": "principal",
+      "segredoPnj": "Sofre de crises de pânico severas quando ouve tiros à noite.",
+      "segredoPnjVisibilidade": "mestre",
+      "fotoWebP": "",
+      "statusExpedicao": false,
+      "ancoraUsadaSessao": false,
+      "emCena": false,
+      "postura": "neutro",
+      "posturaVisibilidade": "mestre",
+      "statusSituacao": "normal",
+      "suprimentosPessoais": {
+        "racoes": 0,
+        "agua": 0
+      },
+      "identificacao": {
+        "nome": "Camila Araújo",
+        "arquetipo": "",
+        "descricao": "Eletricista (49 anos). Calado e observador, sempre vigia as saídas."
+      },
+      "relacionamentos": {
+        "pjAncora": "",
+        "pnjAncora": "",
+        "relacionamentoArquetipo": "",
+        "anotacoes": ""
+      },
+      "motivacaoPeculiaridades": {
+        "escolhaMotivacao": "",
+        "motivacao": "Provar que ainda merece confiança depois de erros passados.",
+        "escolhaProblema": "",
+        "peculiaridades": ""
+      },
+      "atributos": {
+        "vigor": 0,
+        "agilidade": 0,
+        "perspicacia": 0,
+        "empatia": 0
+      },
+      "pericias": {
+        "forca": 0,
+        "combate-proximo": 0,
+        "tolerancia": 0,
+        "mobilidade": 0,
+        "combate-distancia": 0,
+        "furtividade": 0,
+        "reconhecimento": 0,
+        "sobrevivencia": 0,
+        "tecnologia": 0,
+        "lideranca": 0,
+        "manipulacao": 0,
+        "medicina": 0
+      },
+      "talentos": {
+        "selecionados": [],
+        "texto": ""
+      },
+      "vida": {
+        "atual": 3,
+        "lesoes": "",
+        "lesoesAtivas": [],
+        "morto": false
+      },
+      "recursos": {
+        "estresse": 0,
+        "experiencia": 0
+      },
+      "equipamentos": [
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        },
+        {
+          "origem": "",
+          "nome": "",
+          "bonus": "",
+          "espacos": ""
+        }
+      ],
+      "armas": [
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        },
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        },
+        {
+          "nome": "",
+          "dano": "",
+          "bonus": "",
+          "alcance": "",
+          "espacos": "",
+          "municao": 0
+        }
+      ],
+      "armaduras": [
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        },
+        {
+          "nome": "",
+          "protecao": "",
+          "penalidade": "",
+          "espacos": ""
+        }
+      ],
+      "ultimasOfertasRespondidas": [],
+      "inventario": {
+        "armazenados": [
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          },
+          {
+            "nome": "",
+            "local": "",
+            "localidade": "",
+            "coordenadaMapa": ""
+          }
+        ],
+        "itensMinusculos": ""
       }
     }
   ],
@@ -1388,13 +1983,13 @@
     "mapaAtivo": "virginia",
     "mostrarRota": true,
     "anotacoesGerais": "",
-    "posicaoAtual": "F6",
+    "posicaoAtual": "E6",
     "notasPorMapa": {
       "virginia": "",
       "georgia": ""
     },
     "posicaoPorMapa": {
-      "virginia": "F6",
+      "virginia": "E6",
       "georgia": "C12"
     },
     "expedicaoAtual": [],
@@ -1418,6 +2013,20 @@
         "visibilidade": "mestre"
       }
     ],
-    "registros": []
+    "registros": [],
+    "nevoaGuerra": {
+      "ativa": true,
+      "modoCompartilhamento": "aprovacao",
+      "mapaNaBase": false,
+      "setoresRevelados": {
+        "virginia": [
+          "F6",
+          "E6"
+        ],
+        "georgia": []
+      },
+      "compartilhamentosAtivos": [],
+      "pedidosCompartilhamento": []
+    }
   }
 }

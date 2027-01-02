@@ -1114,6 +1114,58 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    if (pathname === "/api/itens-imagens" && req.method === "GET") {
+        const itensDir = path.join(ROOT_DIR, "assets", "imagens", "itens");
+        const extsOk = new Set([".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg"]);
+        const normalizarChaveImg = (s) => String(s || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/\+/g, "-pos")
+            .replace(/(\w)-(\s|$)/g, "$1-neg$2")
+            .replace(/[^a-z0-9/]+/g, "-")
+            .replace(/-+/g, "-")
+            .replace(/\/-/g, "/")
+            .replace(/-\//g, "/")
+            .replace(/^-|-$/g, "");
+        const arquivos = {};
+        let totalArquivos = 0;
+
+        const varrer = (dirAtual, relSub = "") => {
+            if (!fs.existsSync(dirAtual)) return;
+            let entries = [];
+            try { entries = fs.readdirSync(dirAtual, { withFileTypes: true }); } catch (_e) { return; }
+            for (const ent of entries) {
+                const full = path.join(dirAtual, ent.name);
+                if (ent.isDirectory()) {
+                    varrer(full, relSub ? `${relSub}/${ent.name}` : ent.name);
+                } else if (ent.isFile()) {
+                    const ext = path.extname(ent.name).toLowerCase();
+                    if (!extsOk.has(ext)) continue;
+                    totalArquivos++;
+                    const base = path.basename(ent.name, ext);
+                    const urlRel = relSub
+                        ? `assets/imagens/itens/${relSub}/${ent.name}`
+                        : `assets/imagens/itens/${ent.name}`;
+                    const chaveBaseSlug = normalizarChaveImg(base);
+                    const chaveBaseLimpa = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+                    if (relSub) {
+                        const subNorm = normalizarChaveImg(relSub);
+                        if (chaveBaseSlug) arquivos[`${subNorm}/${chaveBaseSlug}`] = urlRel;
+                        if (chaveBaseLimpa) arquivos[`${subNorm}/${chaveBaseLimpa}`] = urlRel;
+                    }
+                    if (chaveBaseSlug && !arquivos[chaveBaseSlug]) arquivos[chaveBaseSlug] = urlRel;
+                    if (chaveBaseLimpa && !arquivos[chaveBaseLimpa]) arquivos[chaveBaseLimpa] = urlRel;
+                }
+            }
+        };
+
+        varrer(itensDir, "");
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        res.end(JSON.stringify({ ok: true, total: totalArquivos, arquivos }));
+        return;
+    }
+
     if (pathname.startsWith("/uploads/")) {
         const m = pathname.match(/^\/uploads\/(cenarios|pnjs|audio)\/([a-zA-Z0-9._-]+)$/);
         if (!m) {
