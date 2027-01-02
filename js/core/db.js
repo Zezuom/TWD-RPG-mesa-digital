@@ -325,6 +325,11 @@ window.TWDCampanha = window.TWDCampanha || {};
             edicaoColetiva: false,
             trancarSelecaoPnjs: true,
             iconesPersonalizados: {},
+            catalogoPersonalizado: {
+                itensAdicionados: [],
+                itensAlterados: {},
+                itensRemovidos: []
+            },
             atualizadoEm: new Date().toISOString(),
             governanca: {
                 liberacaoLivre: false,
@@ -479,6 +484,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             edicaoColetiva: Boolean(obj.edicaoColetiva),
             trancarSelecaoPnjs: obj.trancarSelecaoPnjs !== undefined ? Boolean(obj.trancarSelecaoPnjs) : true,
             iconesPersonalizados: normalizarIconesPersonalizados(obj.iconesPersonalizados),
+            catalogoPersonalizado: normalizarCatalogoPersonalizado(obj.catalogoPersonalizado),
             atualizadoEm: obj.atualizadoEm || new Date().toISOString(),
             governanca: {
                 liberacaoLivre: Boolean(obj.governanca?.liberacaoLivre),
@@ -594,6 +600,76 @@ window.TWDCampanha = window.TWDCampanha || {};
         };
 
         return campanha;
+    }
+
+    function normalizarItemCatalogoCustom(it, fallbackId = "") {
+        if (!it || typeof it !== "object") return null;
+        const nome = String(it.nome || "").trim();
+        if (!nome) return null;
+        const tipo = ["arma", "armadura", "equipamento"].includes(it.tipo) ? it.tipo : "equipamento";
+        const espRaw = it.espacos;
+        const espNum = (espRaw !== undefined && espRaw !== "" && Number.isFinite(Number(espRaw)))
+            ? Math.max(0, Number(espRaw))
+            : (tipo === "arma" || tipo === "armadura" ? 1 : 0.5);
+        const revela = ["todos", "virginia", "georgia"].includes(it.revelaMapa) ? it.revelaMapa : null;
+        return {
+            id: String(it.id || fallbackId || gerarId("itemcat")),
+            tipo,
+            nome,
+            subcategoria: String(it.subcategoria || (tipo === "arma" ? "Armas" : (tipo === "armadura" ? "Armaduras" : "Equipamentos"))),
+            subtipo: String(it.subtipo || ""),
+            dano: String(it.dano ?? ""),
+            bonus: String(it.bonus ?? "0"),
+            alcance: String(it.alcance ?? ""),
+            periciaId: it.periciaId ? String(it.periciaId) : null,
+            periciaNome: it.periciaNome ? String(it.periciaNome) : null,
+            calibre: String(it.calibre ?? ""),
+            protecao: String(it.protecao ?? ""),
+            penalidade: String(it.penalidade ?? "0"),
+            espacos: espNum,
+            categoria: String(it.categoria || (it.subcategoria === "Veículos" ? "veiculo" : (it.subcategoria === "Companheiros" ? "companheiro" : "geral"))),
+            revelaMapa: revela,
+            armaVinculada: it.armaVinculada ? String(it.armaVinculada) : null,
+            observacao: String(it.observacao ?? ""),
+            descricao: String(it.descricao ?? ""),
+            imagemRef: String(it.imagemRef || ""),
+            imagemCustomUrl: String(it.imagemCustomUrl || "")
+        };
+    }
+
+    function normalizarCatalogoPersonalizado(raw) {
+        if (!raw || typeof raw !== "object") {
+            return { itensAdicionados: [], itensAlterados: {}, itensRemovidos: [] };
+        }
+        const itensAdicionados = Array.isArray(raw.itensAdicionados)
+            ? raw.itensAdicionados.map(it => normalizarItemCatalogoCustom(it)).filter(Boolean)
+            : [];
+        const itensAlterados = {};
+        if (raw.itensAlterados && typeof raw.itensAlterados === "object" && !Array.isArray(raw.itensAlterados)) {
+            Object.entries(raw.itensAlterados).forEach(([idBase, patch]) => {
+                if (!idBase || !patch || typeof patch !== "object") return;
+                const limpo = { ...patch };
+                if (limpo.nome !== undefined) limpo.nome = String(limpo.nome).trim();
+                if (limpo.tipo !== undefined && !["arma", "armadura", "equipamento"].includes(limpo.tipo)) {
+                    delete limpo.tipo;
+                }
+                if (limpo.espacos !== undefined) {
+                    const n = Number(limpo.espacos);
+                    limpo.espacos = Number.isFinite(n) ? Math.max(0, n) : 0.5;
+                }
+                if (limpo.revelaMapa !== undefined && !["todos", "virginia", "georgia"].includes(limpo.revelaMapa)) {
+                    limpo.revelaMapa = null;
+                }
+                if (limpo.imagemCustomUrl !== undefined) {
+                    limpo.imagemCustomUrl = String(limpo.imagemCustomUrl || "");
+                }
+                itensAlterados[idBase] = limpo;
+            });
+        }
+        const itensRemovidos = Array.isArray(raw.itensRemovidos)
+            ? Array.from(new Set(raw.itensRemovidos.map(x => String(x || "").trim()).filter(Boolean)))
+            : [];
+        return { itensAdicionados, itensAlterados, itensRemovidos };
     }
 
     function inicializar() {

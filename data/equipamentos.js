@@ -826,6 +826,45 @@ window.TWD.catalogoEquipamentos = [
     mkEq("garrafas-artesanal", "Garrafas de bebida artesanal", "Alimentos", "+2", "manipulacao", "Manipulação", 0.5, "Bebida forte destilada em acampamento. Alta procura para negociações tensas.", { imagemRef: "alimentos/garrafas-de-bebida-artesanal.png" }),
     mkEq("vinho-pao-altar", "Vinho e pão de altar", "Alimentos", "+1", "lideranca", "Liderança", 0.5, "Itens litúrgicos que fortalecem a esperança e a união de sobreviventes religiosos.", { imagemRef: "alimentos/vinho-e-pao-de-altar.png" }),
 
+    // ----- NOVOS ALIMENTOS E BEBIDAS (37 itens solicitados) -----
+    mkEq("feijao-enlatado", "Feijão enlatado", "Alimentos", "0", null, null, 0.5, "Lata nutritiva rica em proteínas e fibras, de longa validade e pronta para consumo ou aquecimento.", { imagemRef: "alimentos/feijao-enlatado.png", observacao: "Longa validade" }),
+    mkEq("milho-enlatado", "Milho enlatado", "Alimentos", "0", null, null, 0.5, "Conserva prática e calórica para complementar refeições em expedições ou no refúgio.", { imagemRef: "alimentos/milho-enlatado.png", observacao: "Longa validade" }),
+    mkEq("ervilha-enlatada", "Ervilha enlatada", "Alimentos", "0", null, null, 0.5, "Conserva vegetal de longa duração que ajuda a diversificar a dieta do grupo.", { imagemRef: "alimentos/ervilha-enlatada.png", observacao: "Longa validade" }),
+    mkEq("atum-enlatado", "Atum enlatado", "Alimentos", "0", null, null, 0.25, "Fonte leve e concentrada de proteína pronta para comer sem necessidade de preparo.", { imagemRef: "alimentos/atum-enlatado.png", observacao: "Longa validade" }),
+    mkEq("sardinha-enlatada", "Sardinha enlatada", "Alimentos", "0", null, null, 0.25, "Peixe em conserva rico em calorias e ômega-3. Ocupa pouco espaço na mochila.", { imagemRef: "alimentos/sardinha-enlatada.png", observacao: "Longa validade" }),
+    mkEq("pessego-em-calda", "Pêssego em calda", "Alimentos", "0", null, null, 0.5, "Fruta enlatada doce que fornece energia rápida e melhora o moral dos sobreviventes.", { imagemRef: "alimentos/pessego-em-calda.png", observacao: "Longa validade" }),
+    mkEq("abacaxi-em-conserva", "Abacaxi em conserva", "Alimentos", "0", null, null, 0.5, "Conserva doce e suculenta que ajuda a variar o sabor das rações diárias.", { imagemRef: "alimentos/abacaxi-em-conserva.png", observacao: "Longa validade" }),
+    mkEq("sopa-enlatada", "Sopa enlatada", "Alimentos", "0", null, null, 0.5, "Refeição pronta reconfortante ideal para noites frias e recuperação de feridos.", { imagemRef: "alimentos/sopa-enlatada.png", observacao: "Longa validade" }),
+    mkEq("frango-enlatado", "Frango enlatado", "Alimentos", "0", null, null, 0.5, "Carne branca já cozida e selada a vácuo, excelente para viagens longas.", { imagemRef: "alimentos/frango-enlatado.png", observacao: "Longa validade" }),
+    mkEq("ravioli-enlatado", "Ravioli enlatado", "Alimentos", "0", null, null, 0.5, "Massa recheada em molho pronta para consumo direto ou aquecida no fogareiro.", { imagemRef: "alimentos/ravioli-enlatado.png", observacao: "Longa validade" }),
+    mkEq("macarrao-instantaneo", "Macarrão instantâneo", "Alimentos", "0", null, null, 0.25, "Refeição ultraleve de preparo rápido com água quente. Ótima para expedições curtas.", { imagemRef: "alimentos/macarrao-instantaneo.png" }),
+    mkEq("macarrao-seco", "Macarrão seco", "Alimentos", "0", null, null, 0.5, "Massa seca econômica que rende várias porções quando cozida no refúgio.", { imagemRef: "alimentos/macarrao-seco.png", observacao: "Rende múltiplas refeições" }),
+    mkEq("arroz", "Arroz", "Alimentos", "0", null, null, 1, "Pacote de grãos secos essenciais para alimentar grupos maiores por vários dias.", { imagemRef: "alimentos/arroz.png", observacao: "Longa validade se seco" }),
+    mkEq("aveia", "Aveia", "Alimentos", "0", null, null, 0.5, "Cereal nutritivo de digestão lenta, ideal para sustentar o esforço físico prolongado.", { imagemRef: "alimentos/aveia.png" }),
+    mkEq("bolacha-salgada", "Bolacha salgada", "Alimentos", "0", null, null, 0.25, "Pacote leve e seco prático para consumir em marcha sem parar ou fazer barulho.", { imagemRef: "alimentos/bolacha-salgada.png" }),
+    mkEq("chocolate", "Chocolate", "Alimentos", "0", null, null, 0.25, "Barra calórica altamente disputada como conforto moral ou moeda de troca rápida.", { imagemRef: "alimentos/chocolate.png", observacao: "Bom para troca / moral" }),
+    mkEq("pasta-de-amendoim", "Pasta de amendoim", "Alimentos", "0", null, null, 0.5, "Pote extremamente calórico e nutritivo que se conserva bem mesmo após aberto.", { imagemRef: "alimentos/pasta-de-amendoim.png", observacao: "Alta densidade calórica" }),
+    mkEq("granola", "Granola", "Alimentos", "0", null, null, 0.5, "Mistura energética de aveia, castanhas e açúcar pronta para consumo direto.", { imagemRef: "alimentos/granola.png" }),
+    mkEq("batata-chips", "Batata chips", "Alimentos", "0", null, null, 0.25, "Salgadinho leve e calórico. Cuidado: a embalagem barulhenta pode atrair atenção.", { imagemRef: "alimentos/batata-chips.png" }),
+    mkEq("carne-seca", "Carne seca", "Alimentos", "0", null, null, 0.5, "Carne curada e desidratada de altíssima durabilidade, perfeita para mochilas de saque.", { imagemRef: "alimentos/carne-seca.png", observacao: "Longa validade" }),
+    mkEq("maca", "Maçã", "Alimentos", "0", null, null, 0.25, "Fruta fresca nutritiva que dura alguns dias fora da geladeira.", { imagemRef: "alimentos/maca.png", observacao: "Perecível" }),
+    mkEq("banana", "Banana", "Alimentos", "0", null, null, 0.25, "Fruta doce rica em potássio e energia rápida, porém estraga rapidamente.", { imagemRef: "alimentos/banana.png", observacao: "Perecível" }),
+    mkEq("laranja", "Laranja", "Alimentos", "0", null, null, 0.25, "Fruta cítrica hidratante rica em vitamina C, útil para prevenir doenças.", { imagemRef: "alimentos/laranja.png", observacao: "Perecível" }),
+    mkEq("batata", "Batata", "Alimentos", "0", null, null, 0.5, "Tubérculo versátil e calórico que pode ser armazenado em local fresco ou replantado.", { imagemRef: "alimentos/batata.png", observacao: "Pode ser cultivada" }),
+    mkEq("cenoura", "Cenoura", "Alimentos", "0", null, null, 0.5, "Raiz fresca nutritiva, boa para sopas ou cultivo em hortas do refúgio.", { imagemRef: "alimentos/cenoura.png", observacao: "Perecível" }),
+    mkEq("pao", "Pão", "Alimentos", "0", null, null, 0.5, "Alimento básico de consumo imediato, muito comum em saques residenciais e padarias.", { imagemRef: "alimentos/pao.png", observacao: "Perecível" }),
+    mkEq("queijo", "Queijo", "Alimentos", "0", null, null, 0.5, "Laticínio calórico e proteico. Variedades curadas duram mais sem refrigeração.", { imagemRef: "alimentos/queijo.png", observacao: "Perecível" }),
+    mkEq("ovos", "Ovos", "Alimentos", "0", null, null, 0.5, "Excelente fonte de proteína para o refúgio, mas frágeis para transportar em combate.", { imagemRef: "alimentos/ovos.png", observacao: "Frágil / Perecível" }),
+    mkEq("carne-de-frango", "Carne de Frango", "Alimentos", "0", null, null, 0.5, "Carne fresca que deve ser preparada ou salgada rapidamente para não estragar.", { imagemRef: "alimentos/carne-de-frango.png", observacao: "Altamente perecível" }),
+    mkEq("carne-bovina", "Carne Bovina", "Alimentos", "0", null, null, 1, "Corte nutritivo de alto valor calórico. Requer cozimento ou salga para conservação.", { imagemRef: "alimentos/carne-bovina.png", observacao: "Altamente perecível" }),
+    mkEq("carne-de-porco", "Carne de Porco", "Alimentos", "0", null, null, 1, "Carne fresca gordurosa e energética que deve ser consumida ou curada logo.", { imagemRef: "alimentos/carne-de-porco.png", observacao: "Altamente perecível" }),
+    mkEq("agua-mineral", "Água mineral", "Alimentos", "0", null, null, 0.5, "Garrafa individual de água potável lacrada, vital em qualquer expedição.", { imagemRef: "alimentos/agua-mineral.png", observacao: "Potável" }),
+    mkEq("galao-de-agua", "Galão de água", "Alimentos", "0", null, null, 2, "Recipiente grande de água potável ideal para veículos e reserva do refúgio.", { imagemRef: "alimentos/galao-de-agua.png", observacao: "Alta capacidade / Pesado" }),
+    mkEq("suco-de-laranja", "Suco de Laranja", "Alimentos", "0", null, null, 0.5, "Bebida doce rica em vitamina C que hidrata e repõe energia rapidamente.", { imagemRef: "alimentos/suco-de-laranja.png", observacao: "Perecível após aberto" }),
+    mkEq("suco-de-maca", "Suco de Maçã", "Alimentos", "0", null, null, 0.5, "Suco nutritivo e refrescante muito apreciado por crianças e sobreviventes cansados.", { imagemRef: "alimentos/suco-de-maca.png", observacao: "Perecível após aberto" }),
+    mkEq("leite", "Leite", "Alimentos", "0", null, null, 0.5, "Bebida altamente nutritiva que estraga rápido sem refrigeração depois de aberta.", { imagemRef: "alimentos/leite.png", observacao: "Perecível" }),
+    mkEq("leite-em-po", "Leite em Pó", "Alimentos", "0", null, null, 0.5, "Laticínio desidratado de longa validade — item essencial caso haja crianças no grupo.", { imagemRef: "alimentos/leite-em-po.png", observacao: "Longa validade" }),
+
     // ----- MUNIÇÕES (11 com imagens otimizadas instaladas!) -----
     mkEq("municao-22-lr", "Munição .22 LR", "Munições", "0", null, null, 0.5, "Cartuchos pequenos e abundantes para revólveres leves e carabinas de caça. Menos barulho que calibres maiores.", { imagemRef: "municoes/municao-22-lr.png", imagemInstalada: true, observacao: "Revólver pequeno / Carabinas .22" }),
     mkEq("municao-357-magnum", "Munição .357 Magnum", "Munições", "0", null, null, 0.5, "Munição potente de alta velocidade usada em revólveres grandes. Alto poder de parada e muito estrondo.", { imagemRef: "municoes/municao-357-magnum.png", imagemInstalada: true, observacao: "Revólver Grande" }),
@@ -1107,23 +1146,141 @@ window.TWD.catalogoEquipamentos = [
     mkEq("limusine-blindada", "Limusine blindada", "Veículos", "+1", "mobilidade", "Mobilidade", 0, "Veículo longo de luxo reforçado contra disparos e impactos, porém difícil de manobrar.", { imagemRef: "veiculos/limusine-blindada.png", observacao: "Gasolina • Blindagem pesada" })
 ];
 
-// Índices rápidos O(1) para busca por nome normalizado
+// =====================================
+// BASE IMUTÁVEL CONGELADA + OVERLAY DINÂMICO POR CAMPANHA
+// =====================================
+const BASE_ARMAS = Object.freeze(window.TWD.catalogoArmas.map(it => Object.freeze({ ...it, tipo: "arma", subcategoria: "Armas" })));
+const BASE_ARMADURAS = Object.freeze(window.TWD.catalogoArmaduras.map(it => Object.freeze({ ...it, tipo: "armadura", subcategoria: "Armaduras" })));
+const BASE_EQUIPAMENTOS = Object.freeze(window.TWD.catalogoEquipamentos.map(it => Object.freeze({ ...it, tipo: "equipamento" })));
+
+const _basePorId = new Map();
+BASE_ARMAS.forEach(it => _basePorId.set(it.id, it));
+BASE_ARMADURAS.forEach(it => _basePorId.set(it.id, it));
+BASE_EQUIPAMENTOS.forEach(it => _basePorId.set(it.id, it));
+
+// Índices rápidos O(1) reconstruídos sempre que o catálogo dinâmico é sincronizado
 const _mapaArmas = new Map();
 const _mapaArmaduras = new Map();
 const _mapaEquipamentos = new Map();
+const _idsRemovidosAtuais = new Set();
 
-window.TWD.catalogoArmas.forEach(item => {
-    _mapaArmas.set(normalizarTextoItem(item.nome), item);
-    _mapaArmas.set(normalizarTextoItem(item.id), item);
-});
-window.TWD.catalogoArmaduras.forEach(item => {
-    _mapaArmaduras.set(normalizarTextoItem(item.nome), item);
-    _mapaArmaduras.set(normalizarTextoItem(item.id), item);
-});
-window.TWD.catalogoEquipamentos.forEach(item => {
-    _mapaEquipamentos.set(normalizarTextoItem(item.nome), item);
-    _mapaEquipamentos.set(normalizarTextoItem(item.id), item);
-});
+function reconstruirIndicesCatalogo() {
+    _mapaArmas.clear();
+    _mapaArmaduras.clear();
+    _mapaEquipamentos.clear();
+
+    window.TWD.catalogoArmas.forEach(item => {
+        _mapaArmas.set(normalizarTextoItem(item.nome), item);
+        _mapaArmas.set(normalizarTextoItem(item.id), item);
+    });
+    window.TWD.catalogoArmaduras.forEach(item => {
+        _mapaArmaduras.set(normalizarTextoItem(item.nome), item);
+        _mapaArmaduras.set(normalizarTextoItem(item.id), item);
+    });
+    window.TWD.catalogoEquipamentos.forEach(item => {
+        _mapaEquipamentos.set(normalizarTextoItem(item.nome), item);
+        _mapaEquipamentos.set(normalizarTextoItem(item.id), item);
+    });
+}
+
+function sincronizarCatalogoDinamico(catalogoPersonalizado = null) {
+    const cfg = (catalogoPersonalizado && typeof catalogoPersonalizado === "object") ? catalogoPersonalizado : {};
+    const removidos = new Set(Array.isArray(cfg.itensRemovidos) ? cfg.itensRemovidos.map(String) : []);
+    const alterados = (cfg.itensAlterados && typeof cfg.itensAlterados === "object" && !Array.isArray(cfg.itensAlterados))
+        ? cfg.itensAlterados
+        : {};
+    const adicionados = Array.isArray(cfg.itensAdicionados) ? cfg.itensAdicionados : [];
+
+    _idsRemovidosAtuais.clear();
+    removidos.forEach(id => _idsRemovidosAtuais.add(id));
+
+    const novasArmas = [];
+    const novasArmaduras = [];
+    const novosEquipamentos = [];
+
+    const empurrarPorTipo = (obj) => {
+        if (!obj || !obj.nome) return;
+        const tipo = obj.tipo === "arma" ? "arma" : (obj.tipo === "armadura" ? "armadura" : "equipamento");
+        if (tipo === "arma") novasArmas.push(obj);
+        else if (tipo === "armadura") novasArmaduras.push(obj);
+        else novosEquipamentos.push(obj);
+    };
+
+    const processarBase = (arrBase) => {
+        arrBase.forEach(base => {
+            if (removidos.has(base.id)) return;
+            const patch = alterados[base.id];
+            if (patch && typeof patch === "object") {
+                const mesclado = {
+                    ...base,
+                    ...patch,
+                    id: base.id,
+                    _ehBase: true,
+                    _foiAlterado: true,
+                    _ehCustom: false
+                };
+                if (!mesclado.imagemRef) mesclado.imagemRef = base.imagemRef;
+                empurrarPorTipo(mesclado);
+            } else {
+                empurrarPorTipo({
+                    ...base,
+                    _ehBase: true,
+                    _foiAlterado: false,
+                    _ehCustom: false
+                });
+            }
+        });
+    };
+
+    processarBase(BASE_ARMAS);
+    processarBase(BASE_ARMADURAS);
+    processarBase(BASE_EQUIPAMENTOS);
+
+    adicionados.forEach(raw => {
+        if (!raw || typeof raw !== "object" || !String(raw.nome || "").trim()) return;
+        const tipo = raw.tipo === "arma" ? "arma" : (raw.tipo === "armadura" ? "armadura" : "equipamento");
+        const subcat = raw.subcategoria || (tipo === "arma" ? "Armas" : (tipo === "armadura" ? "Armaduras" : "Equipamentos"));
+        const slug = gerarSlugImagemItem(raw.nome) || "item-custom";
+        const imagemRef = raw.imagemRef || `${pastaDaSubcategoria(subcat, tipo)}/${slug}.png`;
+        empurrarPorTipo({
+            ...raw,
+            id: String(raw.id || `custom-${slug}`),
+            tipo,
+            subcategoria: subcat,
+            imagemRef,
+            imagemInstalada: false,
+            _ehBase: false,
+            _foiAlterado: false,
+            _ehCustom: true
+        });
+    });
+
+    // Atualiza in-place para preservar referências já guardadas em outros módulos
+    window.TWD.catalogoArmas.splice(0, window.TWD.catalogoArmas.length, ...novasArmas);
+    window.TWD.catalogoArmaduras.splice(0, window.TWD.catalogoArmaduras.length, ...novasArmaduras);
+    window.TWD.catalogoEquipamentos.splice(0, window.TWD.catalogoEquipamentos.length, ...novosEquipamentos);
+
+    reconstruirIndicesCatalogo();
+}
+
+function obterItensBaseRemovidos(catalogoPersonalizado = null) {
+    const removidos = Array.isArray(catalogoPersonalizado?.itensRemovidos)
+        ? catalogoPersonalizado.itensRemovidos
+        : [];
+    const lista = [];
+    removidos.forEach(id => {
+        const base = _basePorId.get(String(id));
+        if (base) {
+            lista.push({
+                ...base,
+                caminhoImagemPadrao: `assets/imagens/itens/${base.imagemRef}`,
+                _ehBase: true,
+                _removido: true
+            });
+        }
+    });
+    return lista;
+}
 
 // Aliases explícitos para compatibilidade total com fichas antigas, arquétipos e variações de grafia
 const _aliases = {
@@ -1209,7 +1366,9 @@ function resolverPorPreferencia(nomeBruto, tipoPreferido = "") {
 
     if (_aliases[chave]) {
         const ref = _aliases[chave];
-        if (ref.destino === "arma") {
+        if (_idsRemovidosAtuais.has(ref.id)) {
+            // Item base foi removido pelo Mestre; não ressuscitar via alias
+        } else if (ref.destino === "arma") {
             const found = window.TWD.catalogoArmas.find(i => i.id === ref.id);
             if (found) return { destino: "arma", dados: { ...found } };
         } else if (ref.destino === "armadura") {
@@ -1293,8 +1452,24 @@ window.TWD.SUBCATEGORIAS_CATALOGO = [
     "Ferramentas",
     "Combustíveis",
     "Peças de Veículos",
-    "Veículos"
+    "Veículos",
+    "Companheiros"
 ];
+
+window.TWD.catalogoBase = Object.freeze({
+    armas: BASE_ARMAS,
+    armaduras: BASE_ARMADURAS,
+    equipamentos: BASE_EQUIPAMENTOS
+});
+
+window.TWD.obterItemBasePorId = (id) => {
+    const it = _basePorId.get(String(id || ""));
+    return it ? { ...it } : null;
+};
+
+window.TWD.obterItensBaseRemovidos = obterItensBaseRemovidos;
+window.TWD.sincronizarCatalogoDinamico = sincronizarCatalogoDinamico;
+window.TWD.pastaDaSubcategoria = pastaDaSubcategoria;
 
 window.TWD.resolverItemCatalogo = function resolverItemCatalogo(nomeBruto, tipoPreferido = "") {
     return resolverPorPreferencia(nomeBruto, tipoPreferido);
@@ -1306,7 +1481,7 @@ window.TWD.obterTodosItensCatalogo = function obterTodosItensCatalogo() {
         lista.push({
             ...a,
             tipo: "arma",
-            subcategoria: "Armas",
+            subcategoria: a.subcategoria || "Armas",
             caminhoImagemPadrao: `assets/imagens/itens/${a.imagemRef}`
         });
     });
@@ -1314,7 +1489,7 @@ window.TWD.obterTodosItensCatalogo = function obterTodosItensCatalogo() {
         lista.push({
             ...a,
             tipo: "armadura",
-            subcategoria: "Armaduras",
+            subcategoria: a.subcategoria || "Armaduras",
             caminhoImagemPadrao: `assets/imagens/itens/${a.imagemRef}`
         });
     });
@@ -1340,6 +1515,7 @@ window.TWD.obterDetalhesItem = function obterDetalhesItem(itemOuNome, tipoPrefer
     const pasta = pastaDaSubcategoria(subcategoria, tipo);
     const slug = gerarSlugImagemItem(nome || "item-sem-nome") || "item-sem-nome";
     const imagemRef = cat?.imagemRef || `${pasta}/${slug}.png`;
+    const imagemCustomUrl = String(cat?.imagemCustomUrl || src.imagemCustomUrl || "");
     const descricao = cat?.descricao || src.observacoes || "Item personalizado cadastrado manualmente na campanha.";
 
     return {
@@ -1350,10 +1526,17 @@ window.TWD.obterDetalhesItem = function obterDetalhesItem(itemOuNome, tipoPrefer
         subtipo: cat?.subtipo || "",
         descricao,
         imagemRef,
+        imagemCustomUrl,
         caminhoImagemPadrao: `assets/imagens/itens/${imagemRef}`,
         imagemInstalada: Boolean(cat?.imagemInstalada),
+        _ehBase: Boolean(cat?._ehBase),
+        _foiAlterado: Boolean(cat?._foiAlterado),
+        _ehCustom: Boolean(cat?._ehCustom),
         slug,
         atributosLista: montarListaAtributos(tipo, src.dadosOrigem ? { ...src.dadosOrigem, ...src } : src, cat),
         dadosCatalogo: cat
     };
 };
+
+// Inicializa estado padrão (base completa, sem overlay) na carga do script
+sincronizarCatalogoDinamico(null);

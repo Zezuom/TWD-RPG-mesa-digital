@@ -2234,6 +2234,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         criarNovoPnj,
         selecionarPj,
         obterPjAtivoId: () => pjAtivoId,
+        popularCatalogos,
         popularSelectVinculoRefugio,
         adicionarItemAoPj,
         recarregarCardsInventarioVisual: renderizarCardsInventarioVisual

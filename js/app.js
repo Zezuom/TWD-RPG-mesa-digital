@@ -290,6 +290,8 @@ window.TWDCampanha = window.TWDCampanha || {};
         atualizarEspelhoVisaoJogador();
         const camp = obterCampanha();
         if (!camp) return;
+        window.TWD?.sincronizarCatalogoDinamico?.(camp.catalogoPersonalizado);
+        ns.personagens?.popularCatalogos?.();
         document.getElementById("input-nome-campanha").value = camp.nomeCampanha || "";
         const elTopoDia = document.getElementById("topo-dia-texto");
         if (elTopoDia) elTopoDia.textContent = String(camp.diaAtual || 1);
@@ -310,6 +312,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         ns.tooltips?.hidratar(document);
         ns.icones?.aplicarEstaticos(document);
         ns.icons?.aplicar(document);
+        ns.catalogoVisual?.renderizarSeAberto?.();
         if (vistaAtiva === "ajuda") ns.ajuda?.atualizarDiagnostico();
     }
 
@@ -1624,6 +1627,11 @@ window.TWDCampanha = window.TWDCampanha || {};
             const btn = e.target.closest?.("[data-ir-vista]");
             if (btn?.dataset?.irVista) irParaVista(btn.dataset.irVista);
         });
+        document.getElementById("escudo-btn-catalogo-itens")?.addEventListener("click", () => {
+            if (!ns.permissions.ehMestre()) return;
+            ns.catalogoVisual?.abrirCatalogo({ destinoContexto: "gerenciar", categoriaInicial: "Todos" });
+        });
+
         document.getElementById("btn-painel-novo-pj")?.addEventListener("click", () => {
             if (!ns.permissions.ehMestre()) return;
             ns.personagens.criarNovoPj();
@@ -1663,6 +1671,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         ns.permissions.inicializarSessaoCliente();
         campanhaMestreLocal = await ns.db.carregarCampanhaAtiva();
         atualizarEspelhoVisaoJogador();
+        window.TWD?.sincronizarCatalogoDinamico?.(obterCampanha()?.catalogoPersonalizado);
 
         inicializarSubabas();
         vincularEventosGlobais();

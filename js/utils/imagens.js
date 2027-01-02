@@ -194,10 +194,58 @@ window.TWDCampanha = window.TWDCampanha || {};
         }
     }
 
+    function comprimirImagemItem(arquivo, maxDim = 384, qualidade = 0.82) {
+        return new Promise((resolve, reject) => {
+            const tiposValidos = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+            if (!arquivo || !tiposValidos.includes(arquivo.type)) {
+                reject(new Error("Formato inválido. Selecione uma imagem PNG, WebP, JPG ou GIF."));
+                return;
+            }
+            const leitor = new FileReader();
+            leitor.onerror = () => reject(new Error("Falha ao ler o arquivo de imagem."));
+            leitor.onload = () => {
+                const img = new Image();
+                img.onerror = () => reject(new Error("Arquivo de imagem inválido ou corrompido."));
+                img.onload = () => {
+                    let largura = img.naturalWidth || img.width;
+                    let altura = img.naturalHeight || img.height;
+                    if (largura > maxDim || altura > maxDim) {
+                        const escala = Math.min(maxDim / largura, maxDim / altura);
+                        largura = Math.max(1, Math.round(largura * escala));
+                        altura = Math.max(1, Math.round(altura * escala));
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = largura;
+                    canvas.height = altura;
+                    const ctx = canvas.getContext("2d");
+                    ctx.clearRect(0, 0, largura, altura);
+                    ctx.drawImage(img, 0, 0, largura, altura);
+
+                    const testeWebp = canvas.toDataURL("image/webp", qualidade);
+                    const mimeType = testeWebp.startsWith("data:image/webp") ? "image/webp" : "image/png";
+                    const extensao = mimeType === "image/webp" ? ".webp" : ".png";
+                    const dataUrl = mimeType === "image/webp" ? testeWebp : canvas.toDataURL("image/png");
+                    const tamanhoBytes = Math.round((dataUrl.length * 3) / 4);
+
+                    if (typeof canvas.toBlob === "function") {
+                        canvas.toBlob((blob) => {
+                            resolve({ blob, dataUrl, mimeType, extensao, largura, altura, tamanhoBytes });
+                        }, mimeType, qualidade);
+                    } else {
+                        resolve({ blob: null, dataUrl, mimeType, extensao, largura, altura, tamanhoBytes });
+                    }
+                };
+                img.src = String(leitor.result);
+            };
+            leitor.readAsDataURL(arquivo);
+        });
+    }
+
     ns.imagens = {
         PLACEHOLDER_FOTO,
         comprimirFotoWebP,
         comprimirIcone,
+        comprimirImagemItem,
         redimensionarCenarioParaUpload,
         enviarMidiaParaServidor
     };

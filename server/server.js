@@ -34,7 +34,7 @@ const MAX_BACKUPS_ARQUIVOS = 10;
 const INTERVALO_BACKUP_MS = 5 * 60 * 1000;
 let ultimoBackupMs = 0;
 const UPLOADS_DIR = path.join(__dirname, "uploads");
-const UPLOAD_CATEGORIAS = ["cenarios", "pnjs", "audio"];
+const UPLOAD_CATEGORIAS = ["cenarios", "pnjs", "audio", "itens"];
 const UPLOAD_MIMES_IMAGEM = {
     "image/webp": ".webp",
     "image/png": ".png",
@@ -1167,7 +1167,7 @@ const server = http.createServer((req, res) => {
     }
 
     if (pathname.startsWith("/uploads/")) {
-        const m = pathname.match(/^\/uploads\/(cenarios|pnjs|audio)\/([a-zA-Z0-9._-]+)$/);
+        const m = pathname.match(/^\/uploads\/(cenarios|pnjs|audio|itens)\/([a-zA-Z0-9._-]+)$/);
         if (!m) {
             res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
             res.end("Acesso negado.");

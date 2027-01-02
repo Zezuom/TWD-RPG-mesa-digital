@@ -1,12 +1,11 @@
 # Guia de Imagens de Itens — TWD RPG Mesa Digital
 
-Coloque suas imagens dentro da pasta `assets/imagens/itens/<subpasta>/` usando o **nome de arquivo referencia** listado abaixo.
-O aplicativo reconhece automaticamente arquivos **.png**, **.webp**, **.jpg** ou **.jpeg** (tanto pelo slug exato quanto pelo nome do item sem acentos) e atualiza os cards de inventario, o catalogo visual e o modal de detalhes expandidos.
+Coloque suas imagens dentro da pasta `assets/imagens/itens/<subpasta>/` usando o **nome de arquivo referencia** listado abaixo, **ou** adicione/edite itens e envie imagens diretamente pela interface do Mestre em **Catalogo Visual -> + Novo Item** (as imagens enviadas pelo Mestre sao salvas automaticamente em `server/uploads/itens/` na rede LAN ou na campanha offline).
 
 - **Recomendacao de tamanho:** mantenha imagens leves (ex.: 320x320 ate 420x420 px, fundo transparente em PNG ou WebP) para carregamento rapido na rede local.
-- **Total no catalogo:** 328 itens
+- **Total na base:** 365 itens
 - **Ja instaladas na pasta:** 42 imagens
-- **Pendentes para adicionar manualmente:** 286 imagens
+- **Pendentes para adicionar manualmente:** 323 imagens
 
 ## Municoes (`assets/imagens/itens/municoes/`) — 11/11 instaladas
 
@@ -65,7 +64,7 @@ O aplicativo reconhece automaticamente arquivos **.png**, **.webp**, **.jpg** ou
 | [PENDENTE] | Medicamentos e drogas | `medicamentos-e-drogas.png` | `assets/imagens/itens/remedios/medicamentos-e-drogas.png` |
 | [PENDENTE] | Estoque de drogas e medicamentos | `estoque-de-drogas-e-medicamentos.png` | `assets/imagens/itens/remedios/estoque-de-drogas-e-medicamentos.png` |
 
-## Alimentos e Bebidas (`assets/imagens/itens/alimentos/`) — 0/18 instaladas
+## Alimentos e Bebidas (`assets/imagens/itens/alimentos/`) — 0/55 instaladas
 
 | Status | Item | Arquivo Referencia | Caminho Completo |
 | --- | --- | --- | --- |
@@ -87,6 +86,43 @@ O aplicativo reconhece automaticamente arquivos **.png**, **.webp**, **.jpg** ou
 | [PENDENTE] | Garrafa de champanhe | `garrafa-de-champanhe.png` | `assets/imagens/itens/alimentos/garrafa-de-champanhe.png` |
 | [PENDENTE] | Garrafas de bebida artesanal | `garrafas-de-bebida-artesanal.png` | `assets/imagens/itens/alimentos/garrafas-de-bebida-artesanal.png` |
 | [PENDENTE] | Vinho e pão de altar | `vinho-e-pao-de-altar.png` | `assets/imagens/itens/alimentos/vinho-e-pao-de-altar.png` |
+| [PENDENTE] | Feijão enlatado | `feijao-enlatado.png` | `assets/imagens/itens/alimentos/feijao-enlatado.png` |
+| [PENDENTE] | Milho enlatado | `milho-enlatado.png` | `assets/imagens/itens/alimentos/milho-enlatado.png` |
+| [PENDENTE] | Ervilha enlatada | `ervilha-enlatada.png` | `assets/imagens/itens/alimentos/ervilha-enlatada.png` |
+| [PENDENTE] | Atum enlatado | `atum-enlatado.png` | `assets/imagens/itens/alimentos/atum-enlatado.png` |
+| [PENDENTE] | Sardinha enlatada | `sardinha-enlatada.png` | `assets/imagens/itens/alimentos/sardinha-enlatada.png` |
+| [PENDENTE] | Pêssego em calda | `pessego-em-calda.png` | `assets/imagens/itens/alimentos/pessego-em-calda.png` |
+| [PENDENTE] | Abacaxi em conserva | `abacaxi-em-conserva.png` | `assets/imagens/itens/alimentos/abacaxi-em-conserva.png` |
+| [PENDENTE] | Sopa enlatada | `sopa-enlatada.png` | `assets/imagens/itens/alimentos/sopa-enlatada.png` |
+| [PENDENTE] | Frango enlatado | `frango-enlatado.png` | `assets/imagens/itens/alimentos/frango-enlatado.png` |
+| [PENDENTE] | Ravioli enlatado | `ravioli-enlatado.png` | `assets/imagens/itens/alimentos/ravioli-enlatado.png` |
+| [PENDENTE] | Macarrão instantâneo | `macarrao-instantaneo.png` | `assets/imagens/itens/alimentos/macarrao-instantaneo.png` |
+| [PENDENTE] | Macarrão seco | `macarrao-seco.png` | `assets/imagens/itens/alimentos/macarrao-seco.png` |
+| [PENDENTE] | Arroz | `arroz.png` | `assets/imagens/itens/alimentos/arroz.png` |
+| [PENDENTE] | Aveia | `aveia.png` | `assets/imagens/itens/alimentos/aveia.png` |
+| [PENDENTE] | Bolacha salgada | `bolacha-salgada.png` | `assets/imagens/itens/alimentos/bolacha-salgada.png` |
+| [PENDENTE] | Chocolate | `chocolate.png` | `assets/imagens/itens/alimentos/chocolate.png` |
+| [PENDENTE] | Pasta de amendoim | `pasta-de-amendoim.png` | `assets/imagens/itens/alimentos/pasta-de-amendoim.png` |
+| [PENDENTE] | Granola | `granola.png` | `assets/imagens/itens/alimentos/granola.png` |
+| [PENDENTE] | Batata chips | `batata-chips.png` | `assets/imagens/itens/alimentos/batata-chips.png` |
+| [PENDENTE] | Carne seca | `carne-seca.png` | `assets/imagens/itens/alimentos/carne-seca.png` |
+| [PENDENTE] | Maçã | `maca.png` | `assets/imagens/itens/alimentos/maca.png` |
+| [PENDENTE] | Banana | `banana.png` | `assets/imagens/itens/alimentos/banana.png` |
+| [PENDENTE] | Laranja | `laranja.png` | `assets/imagens/itens/alimentos/laranja.png` |
+| [PENDENTE] | Batata | `batata.png` | `assets/imagens/itens/alimentos/batata.png` |
+| [PENDENTE] | Cenoura | `cenoura.png` | `assets/imagens/itens/alimentos/cenoura.png` |
+| [PENDENTE] | Pão | `pao.png` | `assets/imagens/itens/alimentos/pao.png` |
+| [PENDENTE] | Queijo | `queijo.png` | `assets/imagens/itens/alimentos/queijo.png` |
+| [PENDENTE] | Ovos | `ovos.png` | `assets/imagens/itens/alimentos/ovos.png` |
+| [PENDENTE] | Carne de Frango | `carne-de-frango.png` | `assets/imagens/itens/alimentos/carne-de-frango.png` |
+| [PENDENTE] | Carne Bovina | `carne-bovina.png` | `assets/imagens/itens/alimentos/carne-bovina.png` |
+| [PENDENTE] | Carne de Porco | `carne-de-porco.png` | `assets/imagens/itens/alimentos/carne-de-porco.png` |
+| [PENDENTE] | Água mineral | `agua-mineral.png` | `assets/imagens/itens/alimentos/agua-mineral.png` |
+| [PENDENTE] | Galão de água | `galao-de-agua.png` | `assets/imagens/itens/alimentos/galao-de-agua.png` |
+| [PENDENTE] | Suco de Laranja | `suco-de-laranja.png` | `assets/imagens/itens/alimentos/suco-de-laranja.png` |
+| [PENDENTE] | Suco de Maçã | `suco-de-maca.png` | `assets/imagens/itens/alimentos/suco-de-maca.png` |
+| [PENDENTE] | Leite | `leite.png` | `assets/imagens/itens/alimentos/leite.png` |
+| [PENDENTE] | Leite em Pó | `leite-em-po.png` | `assets/imagens/itens/alimentos/leite-em-po.png` |
 
 ## Armas (`assets/imagens/itens/armas/`) — 0/41 instaladas
 

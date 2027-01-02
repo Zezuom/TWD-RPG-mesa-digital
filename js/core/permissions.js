@@ -55,18 +55,45 @@
         return true;
     }
 
-    function pjPossuiItemMapa(pj, mapaId = "virginia") {
+    function buscarRevelaMapaCatalogoCustom(nomeItem, campanha) {
+        const cat = campanha?.catalogoPersonalizado;
+        if (!cat || typeof cat !== "object") return null;
+        const norm = normalizarTextoSimples(nomeItem).replace(/\s+/g, " ").trim();
+        if (!norm) return null;
+        if (Array.isArray(cat.itensAdicionados)) {
+            for (const it of cat.itensAdicionados) {
+                if (!it || !it.revelaMapa) continue;
+                if (normalizarTextoSimples(it.nome).replace(/\s+/g, " ").trim() === norm) {
+                    return it.revelaMapa;
+                }
+            }
+        }
+        if (cat.itensAlterados && typeof cat.itensAlterados === "object") {
+            for (const it of Object.values(cat.itensAlterados)) {
+                if (!it || !it.revelaMapa || !it.nome) continue;
+                if (normalizarTextoSimples(it.nome).replace(/\s+/g, " ").trim() === norm) {
+                    return it.revelaMapa;
+                }
+            }
+        }
+        return null;
+    }
+
+    function pjPossuiItemMapa(pj, mapaId = "virginia", campanha = null) {
         if (!pj || typeof pj !== "object") return false;
         const eq = Array.isArray(pj.equipamentos) ? pj.equipamentos : [];
         for (const it of eq) {
             if (!it || !String(it.nome || "").trim()) continue;
-            if (itemNomeRevelaMapa(it.nome, mapaId, it.revelaMapa)) return true;
+            const rev = it.revelaMapa || buscarRevelaMapaCatalogoCustom(it.nome, campanha);
+            if (itemNomeRevelaMapa(it.nome, mapaId, rev)) return true;
         }
         const min = String(pj.inventario?.itensMinusculos || "");
         if (min.trim()) {
             const partes = min.split(/[,;\n]+/);
             for (const p of partes) {
-                if (itemNomeRevelaMapa(p.trim(), mapaId, null)) return true;
+                const limpo = p.trim();
+                const rev = buscarRevelaMapaCatalogoCustom(limpo, campanha);
+                if (itemNomeRevelaMapa(limpo, mapaId, rev)) return true;
             }
         }
         return false;
@@ -119,7 +146,7 @@
         }
         const pjs = Array.isArray(campanha?.personagens) ? campanha.personagens : [];
         const pj = pjs.find(p => p && p.id === pjId);
-        const temMapaFisico = Boolean(pj && pjPossuiItemMapa(pj, mapaId));
+        const temMapaFisico = Boolean(pj && pjPossuiItemMapa(pj, mapaId, campanha));
         const exp = Array.isArray(campanha?.viagens?.expedicaoAtual) ? campanha.viagens.expedicaoAtual : [];
         const estaNaBase = Boolean(pj && !exp.includes(pj.id));
         const refMapa = campanha?.refugio?.coordenadaMapa?.mapa || "virginia";
@@ -133,7 +160,7 @@
                 if (c.mapa !== "todos" && c.mapa !== mapaId) return false;
                 if (c.origem === "mestre") return true;
                 const doador = pjs.find(p => p && p.id === c.dePjId);
-                return Boolean(doador && pjPossuiItemMapa(doador, mapaId) && pjsEstaoProximos(campanha, c.dePjId, pjId));
+                return Boolean(doador && pjPossuiItemMapa(doador, mapaId, campanha) && pjsEstaoProximos(campanha, c.dePjId, pjId));
             }) || null;
         }
         const temMapaCompartilhado = Boolean(compValido);
@@ -159,7 +186,7 @@
             if (c.origem === "mestre") return true;
             const doador = pjs.find(p => p && p.id === c.dePjId);
             if (!doador) return false;
-            const mapaCheck = c.mapa === "todos" ? (pjPossuiItemMapa(doador, "virginia") || pjPossuiItemMapa(doador, "georgia")) : pjPossuiItemMapa(doador, c.mapa);
+            const mapaCheck = c.mapa === "todos" ? (pjPossuiItemMapa(doador, "virginia", campanha) || pjPossuiItemMapa(doador, "georgia", campanha)) : pjPossuiItemMapa(doador, c.mapa, campanha);
             return Boolean(mapaCheck && pjsEstaoProximos(campanha, c.dePjId, c.paraPjId));
         });
         return nv.compartilhamentosAtivos.length !== antes;

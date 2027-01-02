@@ -1367,6 +1367,7 @@
                     <div class="botoes-ajuda-inline" style="margin-top:0;">
                         <button type="button" id="escudo-btn-refugios-externos" class="btn-mini btn-secundario">Refúgios Externos</button>
                         <button type="button" id="escudo-btn-icones" class="btn-mini btn-secundario">Ícones Personalizados</button>
+                        <button type="button" id="escudo-btn-catalogo-itens" class="btn-mini btn-secundario">Gerenciar Catálogo de Itens</button>
                         <button type="button" id="btn-escudo-vincular-arquivo" class="btn-mini btn-secundario">Auto-save em Arquivo</button>
                         <button type="button" id="btn-exportar-campanha" class="btn-mini btn-secundario">Exportar Campanha (.json)</button>
                         <button type="button" id="btn-importar-campanha" class="btn-mini btn-secundario">Importar JSON</button>
@@ -2074,6 +2075,12 @@
                 <button type="button" id="btn-cat-recarregar-imagens" class="btn-mini btn-secundario" title="Reescanear a pasta assets/imagens/itens/">
                     <span data-svg-icon="recarregar" data-svg-size="14"></span> Atualizar Pasta
                 </button>
+                <button type="button" id="btn-cat-novo-item-mestre" class="btn-mini btn-refugio apenas-mestre">
+                    <span data-svg-icon="mais-item" data-svg-size="14"></span> Novo Item
+                </button>
+                <button type="button" id="btn-cat-ver-removidos-mestre" class="btn-mini btn-secundario btn-cat-removidos apenas-mestre" aria-pressed="false">
+                    <span data-svg-icon="restaurar" data-svg-size="14"></span> Removidos (<span id="cat-removidos-contador">0</span>)
+                </button>
                 <span id="cat-visual-contador" class="badge-contador-cat">0 itens</span>
             </div>
 
@@ -2108,10 +2115,187 @@
                     <code id="detalhe-item-ref-path" class="detalhe-item-ref-path">assets/imagens/itens/...</code>
                     <span id="detalhe-item-ref-status" class="badge-ref-status pendente">Aguardando imagem manual na pasta</span>
                 </div>
-                <button type="button" id="btn-detalhe-copiar-ref" class="btn-mini btn-secundario">
-                    <span data-svg-icon="copiar" data-svg-size="14"></span> Copiar nome
-                </button>
+                <div class="linha-inline" style="flex-wrap:wrap;gap:6px;">
+                    <button type="button" id="btn-detalhe-editar-mestre" class="btn-mini btn-refugio apenas-mestre">
+                        <span data-svg-icon="editar-lapis" data-svg-size="14"></span> Editar no Catálogo
+                    </button>
+                    <button type="button" id="btn-detalhe-copiar-ref" class="btn-mini btn-secundario">
+                        <span data-svg-icon="copiar" data-svg-size="14"></span> Copiar nome
+                    </button>
+                </div>
             </div>
+        </div>
+    </dialog>
+
+    <!-- MODAL EDITOR DINÂMICO DE ITEM DO CATÁLOGO (SÓ MESTRE) -->
+    <dialog id="modal-editor-item-catalogo" class="modal-dialog modal-editor-item ocultar-impressao" aria-labelledby="editor-item-titulo">
+        <div class="modal-corpo">
+            <header class="modal-cabecalho">
+                <div>
+                    <span id="editor-item-origem-badge" class="badge-cat-item">Novo Item</span>
+                    <h1 id="editor-item-titulo" class="modal-titulo-h1">Adicionar Item ao Catálogo</h1>
+                </div>
+                <button type="button" class="btn-fechar-modal" data-fechar-modal="modal-editor-item-catalogo" aria-label="Fechar editor de item">&times;</button>
+            </header>
+
+            <form id="form-editor-item-catalogo">
+                <div class="editor-item-topo-midia">
+                    <div id="editor-item-preview-box" class="item-midia-box editor-item-preview-box">
+                        <img id="editor-item-img-preview" src="" alt="Prévia do item" hidden>
+                        <div id="editor-item-img-placeholder" class="item-placeholder-svg item-placeholder-thumb">
+                            <span data-svg-icon="cat-equipamento" data-svg-size="40"></span>
+                        </div>
+                    </div>
+                    <div class="editor-item-midia-controles">
+                        <div class="linha-inline" style="flex-wrap:wrap;gap:6px;">
+                            <input type="file" id="editor-item-input-img" accept="image/png,image/webp,image/jpeg,image/gif" hidden>
+                            <button type="button" id="btn-editor-item-upload-img" class="btn-mini btn-refugio">
+                                <span data-svg-icon="upload" data-svg-size="14"></span> Enviar Imagem
+                            </button>
+                            <button type="button" id="btn-editor-item-limpar-img" class="btn-mini btn-secundario" hidden>
+                                Remover Imagem Enviada
+                            </button>
+                        </div>
+                        <small id="editor-item-img-status" class="texto-suave">Opcional: PNG/WebP/JPG (redimensionada até 384×384 px mantendo transparência).</small>
+                        <label for="editor-item-ref">Arquivo referência na pasta (opcional):
+                            <input type="text" id="editor-item-ref" placeholder="Ex: alimentos/conserva-de-tomate.png">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="editor-item-grid-campos">
+                    <label for="editor-item-nome" style="grid-column: span 2;">Nome do Item *
+                        <input type="text" id="editor-item-nome" required placeholder="Ex: Kit de Costura, Cantil Militar, Escopeta Serrada...">
+                    </label>
+                    <label for="editor-item-subcategoria">Categoria
+                        <select id="editor-item-subcategoria">
+                            <option value="Alimentos">Alimentos</option>
+                            <option value="Armas">Armas</option>
+                            <option value="Armaduras">Armaduras</option>
+                            <option value="Munições">Munições</option>
+                            <option value="Remédios">Remédios</option>
+                            <option value="Equipamentos">Equipamentos</option>
+                            <option value="Ferramentas">Ferramentas</option>
+                            <option value="Combustíveis">Combustíveis</option>
+                            <option value="Peças de Veículos">Peças de Veículos</option>
+                            <option value="Veículos">Veículos</option>
+                            <option value="Companheiros">Companheiros</option>
+                        </select>
+                    </label>
+                    <label for="editor-item-espacos">Espaços (Sobrecarga)
+                        <input type="number" id="editor-item-espacos" step="0.25" min="0" value="0.5">
+                    </label>
+                </div>
+
+                <!-- CAMPOS CONDICIONAIS: ARMAS -->
+                <div id="editor-campos-arma" class="editor-bloco-condicional" hidden>
+                    <h2 class="detalhe-item-subtitulo">Atributos de Arma</h2>
+                    <div class="editor-item-grid-campos">
+                        <label for="editor-arma-subtipo">Tipo de Arma
+                            <select id="editor-arma-subtipo">
+                                <option value="Corpo a Corpo">Corpo a Corpo</option>
+                                <option value="Distância">Distância</option>
+                                <option value="Explosivo">Explosivo</option>
+                            </select>
+                        </label>
+                        <label for="editor-arma-dano">Dano
+                            <input type="text" id="editor-arma-dano" placeholder="Ex: 1, 2, 3, PE 8">
+                        </label>
+                        <label for="editor-arma-bonus">Bônus
+                            <input type="text" id="editor-arma-bonus" placeholder="Ex: +1, +2, +3">
+                        </label>
+                        <label for="editor-arma-alcance">Alcance
+                            <select id="editor-arma-alcance">
+                                <option value="Curto">Curto</option>
+                                <option value="Longo">Longo</option>
+                                <option value="Extremo">Extremo</option>
+                            </select>
+                        </label>
+                        <label for="editor-arma-pericia">Perícia de Combate
+                            <select id="editor-arma-pericia">
+                                <option value="combate-proximo">Combate Próximo</option>
+                                <option value="combate-distancia">Combate à Distância</option>
+                            </select>
+                        </label>
+                        <label for="editor-arma-calibre">Calibre / Munição
+                            <input type="text" id="editor-arma-calibre" placeholder="Ex: 9mm, Calibre 12">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- CAMPOS CONDICIONAIS: ARMADURAS -->
+                <div id="editor-campos-armadura" class="editor-bloco-condicional" hidden>
+                    <h2 class="detalhe-item-subtitulo">Atributos de Armadura</h2>
+                    <div class="editor-item-grid-campos">
+                        <label for="editor-amd-protecao">Proteção
+                            <input type="text" id="editor-amd-protecao" placeholder="Ex: 2, 4, 6, 8">
+                        </label>
+                        <label for="editor-amd-penalidade">Penalidade (Mobilidade)
+                            <input type="text" id="editor-amd-penalidade" placeholder="Ex: 0, -1, -2, -3">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- CAMPOS CONDICIONAIS: EQUIPAMENTOS / ALIMENTOS / SUPRIMENTOS / VEÍCULOS -->
+                <div id="editor-campos-equipamento" class="editor-bloco-condicional">
+                    <h2 class="detalhe-item-subtitulo">Atributos do Item / Equipamento</h2>
+                    <div class="editor-item-grid-campos">
+                        <label for="editor-eq-bonus">Bônus
+                            <input type="text" id="editor-eq-bonus" placeholder="Ex: 0, +1, +2, +3">
+                        </label>
+                        <label for="editor-eq-pericia">Perícia Associada
+                            <select id="editor-eq-pericia">
+                                <option value="">Nenhuma</option>
+                                <option value="forca">Força</option>
+                                <option value="combate-proximo">Combate Próximo</option>
+                                <option value="tolerancia">Tolerância</option>
+                                <option value="mobilidade">Mobilidade</option>
+                                <option value="combate-distancia">Combate à Distância</option>
+                                <option value="furtividade">Furtividade</option>
+                                <option value="reconhecimento">Reconhecimento</option>
+                                <option value="sobrevivencia">Sobrevivência</option>
+                                <option value="tecnologia">Tecnologia</option>
+                                <option value="lideranca">Liderança</option>
+                                <option value="manipulacao">Manipulação</option>
+                                <option value="medicina">Medicina</option>
+                            </select>
+                        </label>
+                        <label for="editor-eq-revela-mapa">Revela Mapa (Névoa de Guerra)
+                            <select id="editor-eq-revela-mapa">
+                                <option value="">Não</option>
+                                <option value="todos">Todos os Mapas</option>
+                                <option value="virginia">Virgínia</option>
+                                <option value="georgia">Geórgia</option>
+                            </select>
+                        </label>
+                        <label for="editor-eq-arma-vinculada">Arma Vinculada (opcional)
+                            <input type="text" id="editor-eq-arma-vinculada" placeholder="Ex: Pé de Cabra">
+                        </label>
+                    </div>
+                </div>
+
+                <label for="editor-item-descricao" style="margin-top:8px;">Descrição do Item
+                    <textarea id="editor-item-descricao" rows="3" placeholder="Explique brevemente o que este item faz e como é usado no jogo..."></textarea>
+                </label>
+                <label for="editor-item-observacao" style="margin-top:6px;">Observação / Efeito Especial (opcional)
+                    <input type="text" id="editor-item-observacao" placeholder="Ex: Longa validade, Silenciosa, Perecível...">
+                </label>
+
+                <div class="editor-item-rodape">
+                    <div class="linha-inline" style="flex-wrap:wrap;gap:6px;">
+                        <button type="button" id="btn-editor-item-restaurar" class="btn-mini btn-secundario" hidden>
+                            <span data-svg-icon="restaurar" data-svg-size="14"></span> Restaurar Padrão
+                        </button>
+                        <button type="button" id="btn-editor-item-remover" class="btn-mini btn-perigo" hidden>
+                            <span data-svg-icon="lixeira" data-svg-size="14"></span> Remover do Catálogo
+                        </button>
+                    </div>
+                    <div class="linha-inline" style="gap:6px;">
+                        <button type="button" class="btn-mini btn-secundario" data-fechar-modal="modal-editor-item-catalogo">Cancelar</button>
+                        <button type="submit" id="btn-editor-item-salvar" class="btn-destaque-medio btn-refugio">Salvar Item</button>
+                    </div>
+                </div>
+            </form>
         </div>
     </dialog>
 

@@ -92,7 +92,13 @@ window.TWDCampanha = window.TWDCampanha || {};
         "cat-ferramenta": `<path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4 17l3 3 4.9-4.9a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.4-2.4 2-3.2z" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/>`,
         "cat-combustivel": `<path d="M5 7h10l3.5 3.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V8.5A1.5 1.5 0 0 1 5 7z" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/><path d="M8 7V4.5h4V7M8 12.5l5 5M13 12.5l-5 5" stroke="currentColor" stroke-width="1.7"/>`,
         "cat-peca-veiculo": `<circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2" stroke="currentColor" stroke-width="2"/>`,
-        "cat-veiculo": `<path d="M3.5 13l2.2-5.2h12.6L20.5 13v5h-2.2v1.5h-2V18H7.7v1.5h-2V18H3.5v-5z" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 13h13M7.2 15.6h.8M16 15.6h.8" stroke="currentColor" stroke-width="1.9"/>`
+        "cat-veiculo": `<path d="M3.5 13l2.2-5.2h12.6L20.5 13v5h-2.2v1.5h-2V18H7.7v1.5h-2V18H3.5v-5z" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 13h13M7.2 15.6h.8M16 15.6h.8" stroke="currentColor" stroke-width="1.9"/>`,
+
+        // Gestão Dinâmica do Catálogo (Mestre)
+        "mais-item": `<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2"/>`,
+        "editar-lapis": `<path d="M4 20h4.2L19.4 8.8a2.1 2.1 0 0 0-3-3L5.2 17 4 20z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8"/><path d="M14.5 7.7l3 3" stroke="currentColor" stroke-width="1.7"/>`,
+        "lixeira": `<path d="M4 7h16M9.5 4h5M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
+        "restaurar": `<path d="M4 12a8 8 0 1 1 2.34 5.66L4 15.5M4 20v-4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.9"/>`
     };
 
     const SVG_NS = "http://www.w3.org/2000/svg";

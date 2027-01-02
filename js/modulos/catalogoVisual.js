@@ -1,9 +1,9 @@
 /* =====================================
-   CATÁLOGO VISUAL DE ITENS & MODAL DE DETALHES EXPANDIDOS
-   - Auto-detecção de imagens via /api/itens-imagens (sem 404!)
-   - Fallback inteligente .png -> .webp -> .jpg em modo file://
-   - Placeholder SVG rústico quando a imagem ainda não foi colocada na pasta
-   - Modal expandido com imagem maior, descrição, atributos e referência do arquivo
+   CATÁLOGO VISUAL DE ITENS, MODAL DE DETALHES & EDITOR DINÂMICO DO MESTRE
+   - Base imutável em data/equipamentos.js + overlay dinâmico por campanha
+   - Prioriza imagens enviadas pelo Mestre (imagemCustomUrl), depois /api/itens-imagens,
+     depois fallback offline file:// e placeholder SVG rústico
+   - Permite ao Mestre criar, editar, remover e restaurar qualquer item do catálogo
 ===================================== */
 
 window.TWDCampanha = window.TWDCampanha || {};
@@ -17,6 +17,9 @@ window.TWDCampanha = window.TWDCampanha || {};
     let indiceCarregado = false;
     let contextoCatalogo = null; // { destinoContexto, categoriaInicial, aoEscolherItem }
     let categoriaAtiva = "Todos";
+    let mostrandoRemovidos = false;
+    let ultimoDetalheItemAberto = null;
+    let estadoEditor = null; // { modo: 'novo'|'editar-base'|'editar-custom', idAlvo, imagemCustomUrlTemp, refEditadaManualmente }
 
     const ICONE_POR_SUBCAT = {
         "Armas": "cat-arma",
@@ -46,6 +49,21 @@ window.TWDCampanha = window.TWDCampanha || {};
         "Companheiros": "Geral"
     };
 
+    const NOMES_PERICIAS = {
+        "forca": "Força",
+        "combate-proximo": "Combate Próximo",
+        "tolerancia": "Tolerância",
+        "mobilidade": "Mobilidade",
+        "combate-distancia": "Combate à Distância",
+        "furtividade": "Furtividade",
+        "reconhecimento": "Reconhecimento",
+        "sobrevivencia": "Sobrevivência",
+        "tecnologia": "Tecnologia",
+        "lideranca": "Liderança",
+        "manipulacao": "Manipulação",
+        "medicina": "Medicina"
+    };
+
     function normalizarChaveIndice(s) {
         return String(s || "")
             .normalize("NFD")
@@ -58,6 +76,28 @@ window.TWDCampanha = window.TWDCampanha || {};
             .replace(/\/-/g, "/")
             .replace(/-\//g, "/")
             .replace(/^-|-$/g, "");
+    }
+
+    function obterCampanhaMestre() {
+        return ns.app?.obterCampanhaMestreCompleta?.() || ns.app?.obterCampanha?.() || null;
+    }
+
+    function garantirCatalogoPersonalizado(camp) {
+        if (!camp) return { itensAdicionados: [], itensAlterados: {}, itensRemovidos: [] };
+        if (!camp.catalogoPersonalizado || typeof camp.catalogoPersonalizado !== "object") {
+            camp.catalogoPersonalizado = { itensAdicionados: [], itensAlterados: {}, itensRemovidos: [] };
+        }
+        const cp = camp.catalogoPersonalizado;
+        if (!Array.isArray(cp.itensAdicionados)) cp.itensAdicionados = [];
+        if (!cp.itensAlterados || typeof cp.itensAlterados !== "object" || Array.isArray(cp.itensAlterados)) cp.itensAlterados = {};
+        if (!Array.isArray(cp.itensRemovidos)) cp.itensRemovidos = [];
+        return cp;
+    }
+
+    function tipoDaSubcategoria(subcat) {
+        if (subcat === "Armas") return "arma";
+        if (subcat === "Armaduras") return "armadura";
+        return "equipamento";
     }
 
     function obterIconeCategoria(subcategoria, tipo) {
@@ -96,6 +136,11 @@ window.TWDCampanha = window.TWDCampanha || {};
 
     function resolverUrlImagemItem(detalhes) {
         if (!detalhes) return "";
+        // Prioridade 1: imagem enviada dinamicamente pelo Mestre
+        const customUrl = String(detalhes.imagemCustomUrl || detalhes.dadosCatalogo?.imagemCustomUrl || "").trim();
+        if (customUrl) return customUrl;
+
+        // Prioridade 2: índice real escaneado pelo servidor LAN (evita 404)
         if (indiceCarregado) {
             const chaves = obterCandidatasChaves(detalhes);
             for (const c of chaves) {
@@ -105,7 +150,8 @@ window.TWDCampanha = window.TWDCampanha || {};
             }
             return "";
         }
-        // Em modo offline file://, tenta somente se marcada como instalada ou ainda não falhou
+
+        // Prioridade 3: modo offline file:// (tenta somente se marcada como instalada ou ainda não falhou)
         if (!detalhes.caminhoImagemPadrao) return "";
         if (!window.location.protocol.startsWith("http") && !detalhes.imagemInstalada) {
             return "";
@@ -136,9 +182,7 @@ window.TWDCampanha = window.TWDCampanha || {};
             });
             indiceCarregado = true;
             ns.personagens?.recarregarCardsInventarioVisual?.();
-            if (document.getElementById("modal-catalogo-visual")?.open) {
-                renderizarGridCatalogo();
-            }
+            renderizarSeAberto();
             if (!silencioso) {
                 ns.app?.definirStatus?.(`Pasta atualizada: ${data.total} imagem(ns) de item detectada(s).`);
             }
@@ -162,7 +206,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         if (tamanho === "showcase") {
             const txt = document.createElement("span");
             txt.className = "item-placeholder-legenda";
-            txt.textContent = "Imagem ainda não adicionada na pasta";
+            txt.textContent = "Imagem ainda não adicionada";
             wrap.appendChild(txt);
         }
         return wrap;
@@ -180,8 +224,9 @@ window.TWDCampanha = window.TWDCampanha || {};
         const url = resolverUrlImagemItem(detalhes);
         if (url) {
             const img = document.createElement("img");
+            const ehDataOuUpload = url.startsWith("data:") || url.startsWith("/uploads/");
             const baseSemExt = url.replace(/\.(png|webp|jpe?g)$/i, "");
-            const tentativas = window.location.protocol.startsWith("http")
+            const tentativas = (ehDataOuUpload || window.location.protocol.startsWith("http"))
                 ? [url]
                 : [url, `${baseSemExt}.webp`, `${baseSemExt}.jpg`].filter((v, i, a) => a.indexOf(v) === i);
             let idxTent = 0;
@@ -204,7 +249,7 @@ window.TWDCampanha = window.TWDCampanha || {};
                 if (idxTent < tentativas.length) {
                     img.src = tentativas[idxTent];
                 } else {
-                    falhasOffline.add(detalhes.caminhoImagemPadrao);
+                    if (!ehDataOuUpload) falhasOffline.add(detalhes.caminhoImagemPadrao);
                     box.replaceChildren(criarPlaceholderSVG(detalhes, tamanho));
                 }
             });
@@ -258,6 +303,7 @@ window.TWDCampanha = window.TWDCampanha || {};
         const modal = document.getElementById("modal-detalhe-item");
         if (!modal || !TWD.obterDetalhesItem) return;
         const det = TWD.obterDetalhesItem(itemOuNome, tipoPreferido);
+        ultimoDetalheItemAberto = det;
 
         document.getElementById("detalhe-item-titulo").textContent = det.nome;
         document.getElementById("detalhe-item-categoria").textContent = det.subtipo ? `${det.subcategoria} — ${det.subtipo}` : det.subcategoria;
@@ -283,11 +329,25 @@ window.TWDCampanha = window.TWDCampanha || {};
 
         const urlReal = resolverUrlImagemItem(det);
         const refPathEl = document.getElementById("detalhe-item-ref-path");
-        refPathEl.textContent = urlReal || det.caminhoImagemPadrao;
+        if (det.imagemCustomUrl) {
+            refPathEl.textContent = det.imagemCustomUrl.startsWith("data:")
+                ? "Imagem enviada e salva na campanha (WebP/PNG embutido)"
+                : det.imagemCustomUrl;
+        } else {
+            refPathEl.textContent = urlReal || det.caminhoImagemPadrao;
+        }
         const statusImgEl = document.getElementById("detalhe-item-ref-status");
         if (statusImgEl) {
-            statusImgEl.textContent = urlReal ? "Imagem encontrada na pasta" : "Aguardando imagem manual na pasta";
-            statusImgEl.className = "badge-ref-status " + (urlReal ? "ok" : "pendente");
+            if (det.imagemCustomUrl) {
+                statusImgEl.textContent = "Imagem personalizada ativa";
+                statusImgEl.className = "badge-ref-status ok";
+            } else if (urlReal) {
+                statusImgEl.textContent = "Imagem encontrada na pasta";
+                statusImgEl.className = "badge-ref-status ok";
+            } else {
+                statusImgEl.textContent = "Aguardando imagem manual ou envio pelo Mestre";
+                statusImgEl.className = "badge-ref-status pendente";
+            }
         }
 
         const btnCopiar = document.getElementById("btn-detalhe-copiar-ref");
@@ -295,16 +355,294 @@ window.TWDCampanha = window.TWDCampanha || {};
             const nomeArquivo = det.imagemRef.split("/").pop();
             btnCopiar.dataset.copyValue = nomeArquivo;
             btnCopiar.title = `Copiar nome do arquivo: ${nomeArquivo}`;
-            btnCopiar.lastChild && (btnCopiar.textContent = `Copiar "${nomeArquivo}"`);
+            btnCopiar.textContent = `Copiar "${nomeArquivo}"`;
             const ic = ns.icons?.criar("copiar", { tamanho: 14 });
             if (ic) btnCopiar.prepend(ic, document.createTextNode(" "));
         }
 
+        const btnEdit = document.getElementById("btn-detalhe-editar-mestre");
+        if (btnEdit) btnEdit.hidden = !ns.permissions?.ehMestre?.();
+
         if (!modal.open) modal.showModal();
+    }
+
+    /* -----------------------------
+       Sincronização & Persistência do Catálogo Dinâmico (Só Mestre)
+    ----------------------------- */
+
+    function persistirCatalogoPersonalizado(camp, mensagemStatus = "") {
+        if (!camp || !ns.permissions?.ehMestre?.()) return;
+        const cp = garantirCatalogoPersonalizado(camp);
+        TWD.sincronizarCatalogoDinamico?.(cp);
+        ns.personagens?.popularCatalogos?.();
+        ns.app?.emitirPatch?.("campanha", "", "catalogoPersonalizado", cp);
+        ns.app?.agendarSalvamento?.();
+        ns.personagens?.recarregarCardsInventarioVisual?.();
+        ns.refugio?.renderizar?.();
+        atualizarContadorRemovidos();
+        renderizarSeAberto();
+        if (mensagemStatus) ns.app?.definirStatus?.(mensagemStatus);
+    }
+
+    function removerItemDoCatalogo(itemCat) {
+        if (!ns.permissions?.ehMestre?.() || !itemCat) return;
+        const camp = obterCampanhaMestre();
+        if (!camp) return;
+        const ehBase = Boolean(itemCat._ehBase || TWD.obterItemBasePorId?.(itemCat.id));
+        const msg = ehBase
+            ? `Remover "${itemCat.nome}" do catálogo desta campanha? (Você pode restaurá-lo a qualquer momento em "Removidos".)`
+            : `Excluir permanentemente o item personalizado "${itemCat.nome}" do catálogo?`;
+        if (!confirm(msg)) return;
+
+        const cp = garantirCatalogoPersonalizado(camp);
+        if (ehBase) {
+            if (!cp.itensRemovidos.includes(itemCat.id)) {
+                cp.itensRemovidos.push(itemCat.id);
+            }
+            delete cp.itensAlterados[itemCat.id];
+        } else {
+            cp.itensAdicionados = cp.itensAdicionados.filter(x => x.id !== itemCat.id);
+        }
+        persistirCatalogoPersonalizado(camp, `"${itemCat.nome}" removido do catálogo.`);
+    }
+
+    function restaurarItemBaseNoCatalogo(idBase, { confirmar = false } = {}) {
+        if (!ns.permissions?.ehMestre?.() || !idBase) return;
+        const camp = obterCampanhaMestre();
+        if (!camp) return;
+        const base = TWD.obterItemBasePorId?.(idBase);
+        const nome = base?.nome || idBase;
+        if (confirmar && !confirm(`Restaurar "${nome}" aos valores originais do manual?`)) return;
+
+        const cp = garantirCatalogoPersonalizado(camp);
+        cp.itensRemovidos = cp.itensRemovidos.filter(x => x !== idBase);
+        delete cp.itensAlterados[idBase];
+        persistirCatalogoPersonalizado(camp, `"${nome}" restaurado ao padrão do manual!`);
+    }
+
+    /* -----------------------------
+       Modal Editor Dinâmico de Item (Criar / Editar)
+    ----------------------------- */
+
+    function atualizarVisibilidadeCamposEditor() {
+        const subcat = document.getElementById("editor-item-subcategoria")?.value || "Equipamentos";
+        const tipo = tipoDaSubcategoria(subcat);
+        const bArma = document.getElementById("editor-campos-arma");
+        const bAmd = document.getElementById("editor-campos-armadura");
+        const bEq = document.getElementById("editor-campos-equipamento");
+        if (bArma) bArma.hidden = tipo !== "arma";
+        if (bAmd) bAmd.hidden = tipo !== "armadura";
+        if (bEq) bEq.hidden = tipo !== "equipamento";
+    }
+
+    function atualizarPreviewEditor(url, subcat) {
+        const img = document.getElementById("editor-item-img-preview");
+        const ph = document.getElementById("editor-item-img-placeholder");
+        const btnLimpar = document.getElementById("btn-editor-item-limpar-img");
+        if (url) {
+            img.src = url;
+            img.hidden = false;
+            ph.hidden = true;
+            if (btnLimpar) btnLimpar.hidden = false;
+        } else {
+            img.src = "";
+            img.hidden = true;
+            ph.hidden = false;
+            const tipo = tipoDaSubcategoria(subcat || "Equipamentos");
+            const ic = ns.icons?.criar?.(obterIconeCategoria(subcat, tipo), { tamanho: 42 });
+            if (ic) ph.replaceChildren(ic);
+            if (btnLimpar) btnLimpar.hidden = true;
+        }
+    }
+
+    function abrirEditorItem(itemAlvo = null) {
+        if (!ns.permissions?.ehMestre?.()) return;
+        const modal = document.getElementById("modal-editor-item-catalogo");
+        if (!modal) return;
+
+        const ehEdicao = Boolean(itemAlvo && itemAlvo.nome);
+        const base = (ehEdicao && itemAlvo.id) ? TWD.obterItemBasePorId?.(itemAlvo.id) : null;
+        const ehBase = Boolean(ehEdicao && (itemAlvo._ehBase || base));
+        const camp = obterCampanhaMestre();
+        const cp = garantirCatalogoPersonalizado(camp);
+        const foiAlterado = Boolean(ehBase && itemAlvo.id && cp.itensAlterados[itemAlvo.id]);
+
+        const dados = ehEdicao
+            ? { ...(base || {}), ...(itemAlvo.dadosCatalogo || itemAlvo) }
+            : {
+                nome: "",
+                subcategoria: (categoriaAtiva && categoriaAtiva !== "Todos") ? categoriaAtiva : "Alimentos",
+                espacos: 0.5,
+                subtipo: "Corpo a Corpo",
+                dano: "1",
+                bonus: "0",
+                alcance: "Curto",
+                periciaId: "",
+                calibre: "",
+                protecao: "2",
+                penalidade: "0",
+                revelaMapa: "",
+                armaVinculada: "",
+                descricao: "",
+                observacao: "",
+                imagemRef: "",
+                imagemCustomUrl: ""
+            };
+
+        const subcat = dados.subcategoria || (dados.tipo === "arma" ? "Armas" : (dados.tipo === "armadura" ? "Armaduras" : "Equipamentos"));
+        estadoEditor = {
+            modo: !ehEdicao ? "novo" : (ehBase ? "editar-base" : "editar-custom"),
+            idAlvo: ehEdicao ? (dados.id || itemAlvo.id) : "",
+            imagemCustomUrlTemp: String(dados.imagemCustomUrl || ""),
+            refEditadaManualmente: Boolean(ehEdicao && dados.imagemRef)
+        };
+
+        document.getElementById("editor-item-titulo").textContent = ehEdicao ? `Editar: ${dados.nome}` : "Adicionar Item ao Catálogo";
+        document.getElementById("editor-item-origem-badge").textContent = !ehEdicao
+            ? "Novo Item Personalizado"
+            : (ehBase ? (foiAlterado ? "Item do Manual (Editado)" : "Item do Manual") : "Item Personalizado");
+
+        document.getElementById("editor-item-nome").value = dados.nome || "";
+        document.getElementById("editor-item-subcategoria").value = subcat;
+        document.getElementById("editor-item-espacos").value = dados.espacos !== undefined ? String(dados.espacos) : "0.5";
+        document.getElementById("editor-item-ref").value = dados.imagemRef || "";
+        document.getElementById("editor-item-descricao").value = dados.descricao || "";
+        document.getElementById("editor-item-observacao").value = dados.observacao || "";
+
+        document.getElementById("editor-arma-subtipo").value = dados.subtipo || "Corpo a Corpo";
+        document.getElementById("editor-arma-dano").value = dados.dano || "";
+        document.getElementById("editor-arma-bonus").value = dados.bonus || "+0";
+        document.getElementById("editor-arma-alcance").value = dados.alcance || "Curto";
+        document.getElementById("editor-arma-pericia").value = dados.periciaId || "combate-proximo";
+        document.getElementById("editor-arma-calibre").value = dados.calibre || "";
+
+        document.getElementById("editor-amd-protecao").value = dados.protecao || "";
+        document.getElementById("editor-amd-penalidade").value = dados.penalidade !== undefined ? String(dados.penalidade) : "0";
+
+        document.getElementById("editor-eq-bonus").value = dados.bonus || "0";
+        document.getElementById("editor-eq-pericia").value = dados.periciaId || "";
+        document.getElementById("editor-eq-revela-mapa").value = dados.revelaMapa || "";
+        document.getElementById("editor-eq-arma-vinculada").value = dados.armaVinculada || "";
+
+        const urlPrev = estadoEditor.imagemCustomUrlTemp || (ehEdicao ? resolverUrlImagemItem(TWD.obterDetalhesItem(dados, tipoDaSubcategoria(subcat))) : "");
+        atualizarPreviewEditor(urlPrev, subcat);
+        const statusEl = document.getElementById("editor-item-img-status");
+        if (statusEl) {
+            statusEl.textContent = estadoEditor.imagemCustomUrlTemp
+                ? "Imagem personalizada selecionada."
+                : "Opcional: PNG/WebP/JPG (redimensionada até 384×384 px mantendo transparência).";
+        }
+        document.getElementById("btn-editor-item-limpar-img").hidden = !estadoEditor.imagemCustomUrlTemp;
+        document.getElementById("btn-editor-item-restaurar").hidden = !foiAlterado;
+        document.getElementById("btn-editor-item-remover").hidden = !ehEdicao;
+
+        atualizarVisibilidadeCamposEditor();
+        if (!modal.open) modal.showModal();
+    }
+
+    function salvarFormularioEditor(e) {
+        e.preventDefault();
+        if (!ns.permissions?.ehMestre?.() || !estadoEditor) return;
+        const camp = obterCampanhaMestre();
+        if (!camp) return;
+
+        const nome = document.getElementById("editor-item-nome").value.trim();
+        if (!nome) {
+            alert("Informe o nome do item.");
+            return;
+        }
+        const subcategoria = document.getElementById("editor-item-subcategoria").value || "Equipamentos";
+        const tipo = tipoDaSubcategoria(subcategoria);
+        const slug = TWD.gerarSlugImagemItem?.(nome) || "item-custom";
+        const pasta = TWD.pastaDaSubcategoria?.(subcategoria, tipo) || "equipamentos";
+        const refInformada = document.getElementById("editor-item-ref").value.trim();
+        const imagemRef = refInformada || `${pasta}/${slug}.png`;
+        const espRaw = parseFloat(document.getElementById("editor-item-espacos").value);
+        const espacos = Number.isFinite(espRaw) && espRaw >= 0 ? espRaw : 0.5;
+        const descricao = document.getElementById("editor-item-descricao").value.trim() || "Item adicionado ao catálogo da campanha.";
+        const observacao = document.getElementById("editor-item-observacao").value.trim();
+
+        const obj = {
+            nome,
+            tipo,
+            subcategoria,
+            espacos,
+            descricao,
+            observacao,
+            imagemRef,
+            imagemCustomUrl: estadoEditor.imagemCustomUrlTemp || "",
+            categoria: subcategoria === "Veículos" ? "veiculo" : (subcategoria === "Companheiros" ? "companheiro" : "geral")
+        };
+
+        if (tipo === "arma") {
+            obj.subtipo = document.getElementById("editor-arma-subtipo").value || "Corpo a Corpo";
+            obj.dano = document.getElementById("editor-arma-dano").value.trim() || "1";
+            obj.bonus = document.getElementById("editor-arma-bonus").value.trim() || "+0";
+            obj.alcance = document.getElementById("editor-arma-alcance").value || "Curto";
+            obj.periciaId = document.getElementById("editor-arma-pericia").value || "combate-proximo";
+            obj.periciaNome = NOMES_PERICIAS[obj.periciaId] || "Combate Próximo";
+            obj.calibre = document.getElementById("editor-arma-calibre").value.trim();
+            obj.protecao = "";
+            obj.penalidade = "";
+            obj.revelaMapa = null;
+            obj.armaVinculada = null;
+        } else if (tipo === "armadura") {
+            obj.protecao = document.getElementById("editor-amd-protecao").value.trim() || "2";
+            obj.penalidade = document.getElementById("editor-amd-penalidade").value.trim() || "0";
+            obj.subtipo = "";
+            obj.dano = "";
+            obj.bonus = "";
+            obj.alcance = "";
+            obj.periciaId = null;
+            obj.periciaNome = null;
+            obj.calibre = "";
+            obj.revelaMapa = null;
+            obj.armaVinculada = null;
+        } else {
+            obj.bonus = document.getElementById("editor-eq-bonus").value.trim() || "0";
+            const pid = document.getElementById("editor-eq-pericia").value || "";
+            obj.periciaId = pid || null;
+            obj.periciaNome = pid ? (NOMES_PERICIAS[pid] || null) : null;
+            obj.revelaMapa = document.getElementById("editor-eq-revela-mapa").value || null;
+            obj.armaVinculada = document.getElementById("editor-eq-arma-vinculada").value.trim() || null;
+            obj.subtipo = "";
+            obj.dano = "";
+            obj.alcance = "";
+            obj.calibre = "";
+            obj.protecao = "";
+            obj.penalidade = "";
+        }
+
+        const cp = garantirCatalogoPersonalizado(camp);
+        if (estadoEditor.modo === "novo") {
+            obj.id = `custom-${slug}-${Date.now().toString(36).slice(-4)}`;
+            cp.itensAdicionados.push(obj);
+            persistirCatalogoPersonalizado(camp, `Item "${nome}" adicionado ao catálogo!`);
+        } else if (estadoEditor.modo === "editar-base") {
+            obj.id = estadoEditor.idAlvo;
+            cp.itensAlterados[estadoEditor.idAlvo] = obj;
+            cp.itensRemovidos = cp.itensRemovidos.filter(x => x !== estadoEditor.idAlvo);
+            persistirCatalogoPersonalizado(camp, `Alterações em "${nome}" salvas no catálogo!`);
+        } else {
+            obj.id = estadoEditor.idAlvo;
+            const idx = cp.itensAdicionados.findIndex(x => x.id === estadoEditor.idAlvo);
+            if (idx >= 0) cp.itensAdicionados[idx] = obj;
+            else cp.itensAdicionados.push(obj);
+            persistirCatalogoPersonalizado(camp, `Item personalizado "${nome}" atualizado!`);
+        }
+
+        document.getElementById("modal-editor-item-catalogo")?.close();
+        if (document.getElementById("modal-detalhe-item")?.open && ultimoDetalheItemAberto?.id === obj.id) {
+            abrirDetalhesItem(obj, obj.tipo);
+        }
     }
 
     function adicionarItemViaCatalogo(itemCat) {
         if (!contextoCatalogo) return;
+        if (contextoCatalogo.destinoContexto === "gerenciar") {
+            abrirEditorItem(itemCat);
+            return;
+        }
         if (typeof contextoCatalogo.aoEscolherItem === "function") {
             contextoCatalogo.aoEscolherItem(itemCat);
             return;
@@ -403,6 +741,24 @@ window.TWDCampanha = window.TWDCampanha || {};
         }
     }
 
+    function atualizarContadorRemovidos() {
+        const ehMestre = ns.permissions?.ehMestre?.();
+        const camp = obterCampanhaMestre();
+        const removidos = (ehMestre && TWD.obterItensBaseRemovidos)
+            ? TWD.obterItensBaseRemovidos(camp?.catalogoPersonalizado)
+            : [];
+        const span = document.getElementById("cat-removidos-contador");
+        if (span) span.textContent = String(removidos.length);
+        const btn = document.getElementById("btn-cat-ver-removidos-mestre");
+        if (btn) {
+            btn.hidden = !ehMestre;
+            btn.classList.toggle("ativo", mostrandoRemovidos);
+            btn.setAttribute("aria-pressed", String(mostrandoRemovidos));
+        }
+        const btnNovo = document.getElementById("btn-cat-novo-item-mestre");
+        if (btnNovo) btnNovo.hidden = !ehMestre;
+    }
+
     function renderizarFiltrosCategoria() {
         const cont = document.getElementById("cat-visual-filtros");
         if (!cont) return;
@@ -427,11 +783,17 @@ window.TWDCampanha = window.TWDCampanha || {};
         const contador = document.getElementById("cat-visual-contador");
         if (!grid || !TWD.obterTodosItensCatalogo) return;
 
+        atualizarContadorRemovidos();
+        const ehMestre = ns.permissions?.ehMestre?.();
+        const camp = obterCampanhaMestre();
         const busca = TWD.normalizarTextoItem(document.getElementById("cat-visual-busca")?.value || "");
         const apenasImg = Boolean(document.getElementById("cat-visual-apenas-img")?.checked);
-        const todos = TWD.obterTodosItensCatalogo();
 
-        const filtrados = todos.filter(it => {
+        const fonte = (mostrandoRemovidos && ehMestre && TWD.obterItensBaseRemovidos)
+            ? TWD.obterItensBaseRemovidos(camp?.catalogoPersonalizado)
+            : TWD.obterTodosItensCatalogo();
+
+        const filtrados = fonte.filter(it => {
             if (categoriaAtiva !== "Todos" && it.subcategoria !== categoriaAtiva) return false;
             if (busca) {
                 const alvo = TWD.normalizarTextoItem(`${it.nome} ${it.subcategoria} ${it.subtipo || ""} ${it.descricao || ""} ${it.observacao || ""}`);
@@ -445,23 +807,33 @@ window.TWDCampanha = window.TWDCampanha || {};
         });
 
         if (contador) {
-            contador.textContent = `${filtrados.length} de ${todos.length} item(ns)`;
+            contador.textContent = mostrandoRemovidos
+                ? `${filtrados.length} removido(s)`
+                : `${filtrados.length} de ${fonte.length} item(ns)`;
         }
 
         grid.innerHTML = "";
         if (filtrados.length === 0) {
-            grid.innerHTML = '<div class="empty-state-guiado" style="grid-column:1/-1;"><p>Nenhum item encontrado com os filtros atuais.</p></div>';
+            const msg = mostrandoRemovidos
+                ? "Nenhum item da base foi removido nesta campanha."
+                : "Nenhum item encontrado com os filtros atuais.";
+            grid.innerHTML = `<div class="empty-state-guiado" style="grid-column:1/-1;"><p>${msg}</p></div>`;
             return;
         }
 
         const frag = document.createDocumentFragment();
-        const rotuloAdd = contextoCatalogo?.destinoContexto === "loot" ? "Selecionar" : "+ Adicionar";
+        const modoGerir = contextoCatalogo?.destinoContexto === "gerenciar";
+        const rotuloAdd = contextoCatalogo?.destinoContexto === "loot"
+            ? "Selecionar"
+            : (modoGerir ? "Editar" : "+ Adicionar");
 
         filtrados.forEach(it => {
             const det = TWD.obterDetalhesItem(it, it.tipo);
             det._instancia = it;
+            if (it.imagemCustomUrl) det.imagemCustomUrl = it.imagemCustomUrl;
+
             const card = document.createElement("article");
-            card.className = "card-catalogo-item";
+            card.className = "card-catalogo-item" + (mostrandoRemovidos ? " card-item-removido" : "");
 
             const midia = criarElementoMidiaItem(det, {
                 tamanho: "thumb",
@@ -472,51 +844,122 @@ window.TWDCampanha = window.TWDCampanha || {};
             const corpo = document.createElement("div");
             corpo.className = "card-catalogo-corpo";
 
+            const topoBadges = document.createElement("div");
+            topoBadges.className = "card-catalogo-badges";
             const catTag = document.createElement("span");
             catTag.className = "badge-cat-item";
             catTag.textContent = it.subtipo ? `${it.subcategoria} • ${it.subtipo}` : it.subcategoria;
+            topoBadges.appendChild(catTag);
+
+            if (it._ehCustom) {
+                const bCustom = document.createElement("span");
+                bCustom.className = "badge-item-custom";
+                bCustom.textContent = "Personalizado";
+                topoBadges.appendChild(bCustom);
+            } else if (it._foiAlterado) {
+                const bEdit = document.createElement("span");
+                bEdit.className = "badge-item-editado";
+                bEdit.textContent = "Editado";
+                topoBadges.appendChild(bEdit);
+            }
 
             const titulo = document.createElement("strong");
             titulo.className = "card-catalogo-nome";
             titulo.textContent = it.nome;
 
             const chips = criarChipsAtributosResumo(det);
-            corpo.append(catTag, titulo, chips);
+            corpo.append(topoBadges, titulo, chips);
 
             const acoes = document.createElement("div");
             acoes.className = "card-catalogo-acoes";
 
-            const btnDet = document.createElement("button");
-            btnDet.type = "button";
-            btnDet.className = "btn-mini btn-secundario";
-            btnDet.title = "Expandir imagem e detalhes";
-            const icDet = ns.icons?.criar("zoom-in", { tamanho: 14 });
-            if (icDet) btnDet.append(icDet, document.createTextNode(" Detalhes"));
-            else btnDet.textContent = "Detalhes";
-            btnDet.addEventListener("click", () => abrirDetalhesItem(it, it.tipo));
+            if (mostrandoRemovidos && ehMestre) {
+                const btnRest = document.createElement("button");
+                btnRest.type = "button";
+                btnRest.className = "btn-mini btn-refugio";
+                const icR = ns.icons?.criar("restaurar", { tamanho: 14 });
+                if (icR) btnRest.append(icR, document.createTextNode(" Restaurar ao Catálogo"));
+                else btnRest.textContent = "Restaurar ao Catálogo";
+                btnRest.addEventListener("click", () => restaurarItemBaseNoCatalogo(it.id));
+                acoes.appendChild(btnRest);
+            } else {
+                const btnDet = document.createElement("button");
+                btnDet.type = "button";
+                btnDet.className = "btn-mini btn-secundario";
+                btnDet.title = "Expandir imagem e detalhes";
+                const icDet = ns.icons?.criar("zoom-in", { tamanho: 14 });
+                if (icDet) btnDet.append(icDet, document.createTextNode(" Detalhes"));
+                else btnDet.textContent = "Detalhes";
+                btnDet.addEventListener("click", () => abrirDetalhesItem(it, it.tipo));
 
-            const btnAdd = document.createElement("button");
-            btnAdd.type = "button";
-            btnAdd.className = "btn-mini btn-refugio";
-            btnAdd.textContent = rotuloAdd;
-            btnAdd.addEventListener("click", () => {
-                adicionarItemViaCatalogo(it);
-                if (contextoCatalogo?.destinoContexto !== "loot") {
-                    const orig = btnAdd.textContent;
-                    btnAdd.textContent = "Adicionado!";
-                    btnAdd.disabled = true;
-                    setTimeout(() => {
-                        btnAdd.textContent = orig;
-                        btnAdd.disabled = false;
-                    }, 700);
-                }
-            });
+                const btnAdd = document.createElement("button");
+                btnAdd.type = "button";
+                btnAdd.className = modoGerir ? "btn-mini btn-posicao" : "btn-mini btn-refugio";
+                btnAdd.textContent = rotuloAdd;
+                btnAdd.addEventListener("click", () => {
+                    adicionarItemViaCatalogo(it);
+                    if (!modoGerir && contextoCatalogo?.destinoContexto !== "loot") {
+                        const orig = btnAdd.textContent;
+                        btnAdd.textContent = "Adicionado!";
+                        btnAdd.disabled = true;
+                        setTimeout(() => {
+                            btnAdd.textContent = orig;
+                            btnAdd.disabled = false;
+                        }, 700);
+                    }
+                });
 
-            acoes.append(btnDet, btnAdd);
+                acoes.append(btnDet, btnAdd);
+            }
+
             card.append(midia, corpo, acoes);
+
+            // Barra compacta de gestão exclusiva do Mestre
+            if (ehMestre && !mostrandoRemovidos) {
+                const barraM = document.createElement("div");
+                barraM.className = "card-catalogo-barra-mestre";
+
+                const btnEd = document.createElement("button");
+                btnEd.type = "button";
+                btnEd.className = "btn-mini-icone";
+                btnEd.title = "Editar item no catálogo";
+                const icEd = ns.icons?.criar("editar-lapis", { tamanho: 13 });
+                if (icEd) btnEd.replaceChildren(icEd); else btnEd.textContent = "E";
+                btnEd.addEventListener("click", () => abrirEditorItem(it));
+                barraM.appendChild(btnEd);
+
+                if (it._foiAlterado) {
+                    const btnRs = document.createElement("button");
+                    btnRs.type = "button";
+                    btnRs.className = "btn-mini-icone";
+                    btnRs.title = "Restaurar padrão do manual";
+                    const icRs = ns.icons?.criar("restaurar", { tamanho: 13 });
+                    if (icRs) btnRs.replaceChildren(icRs); else btnRs.textContent = "R";
+                    btnRs.addEventListener("click", () => restaurarItemBaseNoCatalogo(it.id, { confirmar: true }));
+                    barraM.appendChild(btnRs);
+                }
+
+                const btnDel = document.createElement("button");
+                btnDel.type = "button";
+                btnDel.className = "btn-mini-icone btn-icone-perigo";
+                btnDel.title = it._ehCustom ? "Excluir item personalizado" : "Remover do catálogo desta campanha";
+                const icDl = ns.icons?.criar("lixeira", { tamanho: 13 });
+                if (icDl) btnDel.replaceChildren(icDl); else btnDel.textContent = "X";
+                btnDel.addEventListener("click", () => removerItemDoCatalogo(it));
+                barraM.appendChild(btnDel);
+
+                card.appendChild(barraM);
+            }
+
             frag.appendChild(card);
         });
         grid.appendChild(frag);
+    }
+
+    function renderizarSeAberto() {
+        if (document.getElementById("modal-catalogo-visual")?.open) {
+            renderizarGridCatalogo();
+        }
     }
 
     function abrirCatalogo({ destinoContexto = "personagem", categoriaInicial = "Todos", aoEscolherItem = null } = {}) {
@@ -524,11 +967,13 @@ window.TWDCampanha = window.TWDCampanha || {};
         if (!modal) return;
         contextoCatalogo = { destinoContexto, categoriaInicial, aoEscolherItem };
         categoriaAtiva = categoriaInicial || "Todos";
+        mostrandoRemovidos = false;
 
         const sub = document.getElementById("cat-visual-subtitulo");
         if (sub) {
             if (destinoContexto === "refugio") sub.textContent = "Clique em + Adicionar para enviar itens ao Estoque do Refúgio.";
             else if (destinoContexto === "loot") sub.textContent = "Clique em Selecionar para preencher os dados do Loot.";
+            else if (destinoContexto === "gerenciar") sub.textContent = "Gerencie o catálogo da campanha: crie, edite, envie imagens ou remova itens.";
             else sub.textContent = "Clique em + Adicionar para incluir no inventário do personagem ativo.";
         }
 
@@ -560,6 +1005,17 @@ window.TWDCampanha = window.TWDCampanha || {};
         document.getElementById("btn-cat-recarregar-imagens")?.addEventListener("click", () => {
             carregarIndiceImagensServidor({ silencioso: false });
         });
+        document.getElementById("btn-cat-novo-item-mestre")?.addEventListener("click", () => abrirEditorItem(null));
+        document.getElementById("btn-cat-ver-removidos-mestre")?.addEventListener("click", () => {
+            mostrandoRemovidos = !mostrandoRemovidos;
+            renderizarGridCatalogo();
+        });
+
+        document.getElementById("btn-detalhe-editar-mestre")?.addEventListener("click", () => {
+            if (!ultimoDetalheItemAberto) return;
+            const itemEdit = ultimoDetalheItemAberto.dadosCatalogo || ultimoDetalheItemAberto;
+            abrirEditorItem(itemEdit);
+        });
 
         document.getElementById("btn-detalhe-copiar-ref")?.addEventListener("click", async function () {
             const txt = this.dataset.copyValue || "";
@@ -582,12 +1038,99 @@ window.TWDCampanha = window.TWDCampanha || {};
                 if (ic) this.prepend(ic, document.createTextNode(" "));
             }, 1100);
         });
+
+        // Controles do Editor Dinâmico
+        document.getElementById("editor-item-subcategoria")?.addEventListener("change", () => {
+            atualizarVisibilidadeCamposEditor();
+            const subcat = document.getElementById("editor-item-subcategoria").value;
+            if (!estadoEditor?.imagemCustomUrlTemp) {
+                atualizarPreviewEditor("", subcat);
+            }
+            if (estadoEditor && !estadoEditor.refEditadaManualmente) {
+                const nome = document.getElementById("editor-item-nome").value.trim();
+                const pasta = TWD.pastaDaSubcategoria?.(subcat, tipoDaSubcategoria(subcat)) || "equipamentos";
+                const slug = TWD.gerarSlugImagemItem?.(nome) || "item";
+                document.getElementById("editor-item-ref").value = nome ? `${pasta}/${slug}.png` : "";
+            }
+        });
+        document.getElementById("editor-item-nome")?.addEventListener("input", function () {
+            if (estadoEditor && !estadoEditor.refEditadaManualmente) {
+                const subcat = document.getElementById("editor-item-subcategoria").value;
+                const pasta = TWD.pastaDaSubcategoria?.(subcat, tipoDaSubcategoria(subcat)) || "equipamentos";
+                const slug = TWD.gerarSlugImagemItem?.(this.value.trim()) || "";
+                document.getElementById("editor-item-ref").value = slug ? `${pasta}/${slug}.png` : "";
+            }
+        });
+        document.getElementById("editor-item-ref")?.addEventListener("input", () => {
+            if (estadoEditor) estadoEditor.refEditadaManualmente = true;
+        });
+
+        const inpImg = document.getElementById("editor-item-input-img");
+        document.getElementById("btn-editor-item-upload-img")?.addEventListener("click", () => inpImg?.click());
+        document.getElementById("btn-editor-item-limpar-img")?.addEventListener("click", () => {
+            if (!estadoEditor) return;
+            estadoEditor.imagemCustomUrlTemp = "";
+            const subcat = document.getElementById("editor-item-subcategoria").value;
+            atualizarPreviewEditor("", subcat);
+            const st = document.getElementById("editor-item-img-status");
+            if (st) st.textContent = "Imagem enviada removida (usará imagem da pasta se existir).";
+        });
+        inpImg?.addEventListener("change", async () => {
+            const arq = inpImg.files?.[0];
+            if (!arq || !estadoEditor) return;
+            const st = document.getElementById("editor-item-img-status");
+            if (st) st.textContent = "Otimizando imagem...";
+            try {
+                const res = await ns.imagens.comprimirImagemItem(arq, 384, 0.82);
+                let urlFinal = res.dataUrl;
+                const slug = TWD.gerarSlugImagemItem?.(document.getElementById("editor-item-nome").value || arq.name) || "item";
+                if (res.blob && ns.imagens.enviarMidiaParaServidor) {
+                    const up = await ns.imagens.enviarMidiaParaServidor("itens", res.blob, `${slug}${res.extensao}`);
+                    if (up.ok && up.url) {
+                        urlFinal = up.url;
+                    }
+                }
+                estadoEditor.imagemCustomUrlTemp = urlFinal;
+                atualizarPreviewEditor(urlFinal, document.getElementById("editor-item-subcategoria").value);
+                if (st) {
+                    const kb = Math.max(1, Math.round((res.tamanhoBytes || 0) / 1024));
+                    st.textContent = urlFinal.startsWith("/uploads/")
+                        ? `Salva no servidor LAN (${res.largura}×${res.altura} px, ~${kb} KB).`
+                        : `Pronta para salvar na campanha (${res.largura}×${res.altura} px, ~${kb} KB).`;
+                }
+            } catch (err) {
+                if (st) st.textContent = err.message || "Falha ao processar imagem.";
+                alert(err.message);
+            } finally {
+                inpImg.value = "";
+            }
+        });
+
+        document.getElementById("form-editor-item-catalogo")?.addEventListener("submit", salvarFormularioEditor);
+        document.getElementById("btn-editor-item-restaurar")?.addEventListener("click", () => {
+            if (!estadoEditor?.idAlvo) return;
+            restaurarItemBaseNoCatalogo(estadoEditor.idAlvo, { confirmar: true });
+            document.getElementById("modal-editor-item-catalogo")?.close();
+        });
+        document.getElementById("btn-editor-item-remover")?.addEventListener("click", () => {
+            if (!estadoEditor?.idAlvo) return;
+            const itemObj = TWD.obterTodosItensCatalogo?.().find(x => x.id === estadoEditor.idAlvo) || {
+                id: estadoEditor.idAlvo,
+                nome: document.getElementById("editor-item-nome").value.trim(),
+                _ehBase: estadoEditor.modo === "editar-base"
+            };
+            removerItemDoCatalogo(itemObj);
+            document.getElementById("modal-editor-item-catalogo")?.close();
+            document.getElementById("modal-detalhe-item")?.close();
+        });
     }
 
     ns.catalogoVisual = {
         inicializar,
         abrirCatalogo,
         abrirDetalhesItem,
+        abrirEditorItem,
+        renderizarSeAberto,
         criarElementoMidiaItem,
         criarChipsAtributosResumo,
         resolverUrlImagemItem,

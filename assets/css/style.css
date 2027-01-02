@@ -1917,9 +1917,83 @@ body[data-tema="escuro-contraste"] .detalhe-item-ref-box { background: #1a1d20; 
 body[data-tema="escuro-contraste"] .badge-ref-status.ok { background: rgba(114, 189, 126, 0.2); color: #b8f2bf; }
 body[data-tema="escuro-contraste"] .badge-ref-status.pendente { background: rgba(224, 166, 59, 0.22); color: #ffe3a3; }
 
+.card-catalogo-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.badge-item-custom,
+.badge-item-editado {
+    display: inline-block;
+    padding: 1px 5px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-radius: 2px;
+}
+.badge-item-custom { background: rgba(53, 94, 59, 0.2); color: #244329; border: 1px solid #355e3b; }
+.badge-item-editado { background: rgba(31, 78, 121, 0.2); color: #163754; border: 1px solid #1f4e79; }
+.card-catalogo-barra-mestre {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    padding-top: 5px;
+    border-top: 1px dashed rgba(145, 106, 83, 0.45);
+}
+.card-item-removido { opacity: 0.85; border-style: dashed; }
+.btn-cat-removidos.ativo { background: #8b3028; color: #fff; border-color: #30271f; }
+.btn-icone-perigo { color: #8b3028; }
+.btn-icone-perigo:hover { background: rgba(139, 48, 40, 0.14); border-color: #8b3028; }
+
+/* Modal Editor Dinâmico de Item do Catálogo */
+.modal-editor-item { width: min(720px, 95vw); max-width: 95vw; }
+.editor-item-topo-midia {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 10px;
+    margin-bottom: 12px;
+    border: 1px dashed #916a53;
+    background: rgba(241, 228, 206, 0.45);
+}
+.editor-item-preview-box { width: 112px; height: 112px; padding: 6px; flex-shrink: 0; }
+.editor-item-midia-controles { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.editor-item-grid-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 8px 10px;
+    margin-top: 6px;
+}
+.editor-bloco-condicional {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border: 1px solid #916a53;
+    background: rgba(255, 255, 255, 0.25);
+}
+.editor-item-rodape {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed #916a53;
+}
+
+body[data-tema="escuro-contraste"] .editor-item-topo-midia,
+body[data-tema="escuro-contraste"] .editor-bloco-condicional {
+    background: #1f2226;
+    border-color: #7c6750;
+}
+body[data-tema="escuro-contraste"] .badge-item-custom { background: rgba(114, 189, 126, 0.2); color: #b8f2bf; border-color: #5ca866; }
+body[data-tema="escuro-contraste"] .badge-item-editado { background: rgba(89, 152, 212, 0.22); color: #bddfff; border-color: #5998d4; }
+body[data-tema="escuro-contraste"] .btn-icone-perigo { color: #ff8e85; }
+
 @media (max-width: 720px) {
     .detalhe-item-layout { grid-template-columns: 1fr; }
     .item-midia-showcase { max-width: 100%; height: 240px; }
+    .editor-item-topo-midia { flex-direction: column; }
+    .editor-item-grid-campos label[style*="span 2"] { grid-column: auto !important; }
 }
 @media (max-width: 600px) {
     .grade-inventario-cards { grid-template-columns: 1fr; }
